@@ -41,17 +41,62 @@ function sky(){
  let grad=g.createLinearGradient(0,0,0,H);let palettes=[['#d9c6b7','#806d69'],['#e7d8c6','#a88d7e'],['#d9e3d5','#879b8b'],['#d6dfd0','#718d79'],['#d4dfd1','#829a80'],['#c8d8ca','#617f6d'],['#e6d9bd','#8ea58d'],['#ead9c3','#ad8a78']];
  let p=palettes[Math.min(scene,7)];grad.addColorStop(0,p[0]);grad.addColorStop(1,p[1]);g.fillStyle=grad;g.fillRect(0,0,W,H);
 }
-function hill(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w*.2,y-h,x+w*.55,y-h*.6);g.quadraticCurveTo(x+w*.85,y-h*1.1,x+w,y);g.lineTo(x+w,H);g.lineTo(x,H);g.fill()}
-function tree(x,y,s,phase=0){let sway=Math.sin(t*1.2+phase)*5;g.strokeStyle='#594d43';g.lineWidth=9*s;g.beginPath();g.moveTo(x,y);g.lineTo(x+sway,y-120*s);g.stroke();for(let i=0;i<5;i++){let yy=y-(65+i*20)*s;g.fillStyle=['#687f68','#80977a','#a4a982'][i%3];g.beginPath();g.ellipse(x+sway+(i-2)*19*s,yy,40*s,27*s,(i-2)*.12,0,Math.PI*2);g.fill()}}
-function mural(x,y,lit){g.fillStyle='#9c7d68';g.fillRect(x-100,y-190,200,190);g.strokeStyle='#d9b99a';g.lineWidth=7;g.strokeRect(x-88,y-178,176,168);g.fillStyle=lit?'#d7aa74':'#796e61';g.globalAlpha=lit?1:.5;g.beginPath();g.arc(x,y-112,42,Math.PI,0);g.lineTo(x+42,y-35);g.lineTo(x-42,y-35);g.closePath();g.fill();g.globalAlpha=1;g.strokeStyle='#c9a477';g.lineWidth=2;g.beginPath();g.arc(x,y-112,48,0,Math.PI*2);g.stroke()}
+function hill(x,y,w,h,col){
+ g.fillStyle=col;g.beginPath();g.moveTo(x,y);
+ g.bezierCurveTo(x+w*.13,y-h*.55,x+w*.23,y-h*1.1,x+w*.43,y-h*.78);
+ g.bezierCurveTo(x+w*.62,y-h*.42,x+w*.73,y-h*1.22,x+w,y);
+ g.lineTo(x+w,H);g.lineTo(x,H);g.closePath();g.fill();
+ g.globalAlpha=.16;g.strokeStyle='#f2e5d0';g.lineWidth=2;
+ for(let j=0;j<5;j++){g.beginPath();g.moveTo(x+w*.18+j*22,y-h*.48-j*8);g.quadraticCurveTo(x+w*.4+j*15,y-h*.75-j*4,x+w*.62+j*12,y-h*.45-j*8);g.stroke()}g.globalAlpha=1;
+}
+function tree(x,y,s,phase=0){
+ let sway=Math.sin(t*.7+phase)*4;
+ g.strokeStyle='#59483f';g.lineWidth=13*s;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-15*s,y-65*s,x+sway,y-150*s);g.stroke();
+ for(let b=0;b<4;b++){g.lineWidth=6*s;g.beginPath();g.moveTo(x+sway,y-(75+b*15)*s);g.quadraticCurveTo(x+(b-1)*35*s,y-(125+b*12)*s,x+(b-1)*58*s,y-(145+b*10)*s);g.stroke()}
+ const colors=['#8c7768','#a77c70','#71866f','#9a9b79','#b08b78'];
+ for(let i=0;i<19;i++){let a=i*2.399,rr=(18+(i%5)*13)*s,cx=x+sway+Math.cos(a)*rr,cy=y-(128+(i%4)*13)*s+Math.sin(a)*rr*.55;
+ g.globalAlpha=.35;g.fillStyle=colors[i%colors.length];g.beginPath();g.ellipse(cx,cy,24*s,15*s,a*.2,0,Math.PI*2);g.fill();
+ g.globalAlpha=.65;g.fillStyle=colors[(i+2)%colors.length];g.beginPath();g.ellipse(cx-5*s,cy-4*s,13*s,9*s,a*.2,0,Math.PI*2);g.fill()
+ }g.globalAlpha=1;
+}
+function mural(x,y,lit){
+ g.save();g.translate(x,y);
+ g.fillStyle='#766257';g.fillRect(-190,-260,380,260);
+ let wash=g.createLinearGradient(0,-260,0,0);wash.addColorStop(0,lit?'#d6b38d':'#9b8876');wash.addColorStop(1,'#65564f');g.fillStyle=wash;g.fillRect(-180,-250,360,240);
+ g.globalAlpha=.22;g.fillStyle='#e7d2b2';for(let i=0;i<16;i++){g.beginPath();g.ellipse(-150+i*21,-30-(i%4)*48,18,8,i*.3,0,7);g.fill()}g.globalAlpha=1;
+ // 壁画中的飞天：舒展的手臂、盘发、长裙与飘带
+ let a=lit?1:.48;g.globalAlpha=a;g.strokeStyle='#bd8d70';g.lineWidth=9;g.lineCap='round';
+ g.beginPath();g.moveTo(-25,-174);g.quadraticCurveTo(20,-220,62,-190);g.quadraticCurveTo(100,-163,126,-198);g.moveTo(-15,-170);g.quadraticCurveTo(-75,-220,-122,-204);g.stroke();
+ g.fillStyle='#b98570';g.beginPath();g.ellipse(6,-202,17,22,-.3,0,7);g.fill();
+ g.fillStyle='#365c58';g.beginPath();g.arc(-5,-221,16,0,7);g.fill();
+ g.fillStyle='#a96866';g.beginPath();g.moveTo(-12,-183);g.quadraticCurveTo(-50,-142,-18,-82);g.quadraticCurveTo(25,-62,61,-99);g.quadraticCurveTo(42,-145,20,-182);g.fill();
+ g.strokeStyle='#73958a';g.lineWidth=6;g.beginPath();g.moveTo(-5,-180);g.bezierCurveTo(-100,-160,-125,-120,-176,-142);g.moveTo(20,-177);g.bezierCurveTo(95,-154,120,-124,175,-150);g.stroke();
+ g.globalAlpha=1;g.strokeStyle='#d7b48c';g.lineWidth=3;g.strokeRect(-174,-244,348,230);
+ g.restore();
+}
 function fragment(x,y,i){let bob=Math.sin(t*2+i)*9;g.save();g.translate(x,y+bob);g.rotate(Math.sin(t+i)*.08);g.shadowColor='#fff0b0';g.shadowBlur=24;g.fillStyle='#e7d5a5';g.beginPath();g.moveTo(0,-24);g.lineTo(19,-4);g.lineTo(8,22);g.lineTo(-18,10);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle='#a77c59';g.stroke();g.restore()}
-function deer(x,y,s,king=false){let bob=Math.sin(t*3+(king?1:0))*3,leg=Math.sin(t*7+(king?1:0))*9;g.save();g.translate(x,y+bob);g.scale(s,s);g.fillStyle=king?'#a56f48':'#c18a57';g.beginPath();g.ellipse(0,-28,43,22,0,0,7);g.fill();g.beginPath();g.ellipse(35,-48,17,14,-.3,0,7);g.fill();g.strokeStyle='#70503b';g.lineWidth=5;for(let i of [-25,20]){g.beginPath();g.moveTo(i,-18);g.lineTo(i+leg*.25,-2);g.stroke()}g.strokeStyle='#805a3c';g.lineWidth=3;g.beginPath();g.moveTo(43,-57);g.lineTo(46,-78);g.lineTo(39,-89);g.moveTo(46,-78);g.lineTo(57,-90);g.moveTo(44,-70);g.lineTo(32,-80);g.stroke();if(king){g.strokeStyle='#e8d3a0';g.lineWidth=4;g.beginPath();g.moveTo(32,-59);g.lineTo(23,-91);g.lineTo(11,-105);g.moveTo(23,-91);g.lineTo(36,-108);g.moveTo(43,-60);g.lineTo(53,-91);g.lineTo(68,-103);g.stroke();g.shadowColor='#ffe6a4';g.shadowBlur=25;g.fillStyle='#f4d99b';g.beginPath();g.arc(0,-28,5,0,7);g.fill()}g.fillStyle='#392d28';g.beginPath();g.arc(41,-50,2.4,0,7);g.fill();g.restore()}
+function deer(x,y,s,king=false){
+ let bob=Math.sin(t*2.2+(king?1:0))*3,leg=Math.sin(t*5+(king?1:0))*7;
+ g.save();g.translate(x,y+bob);g.scale(s,s);
+ if(king){g.shadowColor='#ffe7a0';g.shadowBlur=35;g.fillStyle='#fff0c1';g.beginPath();g.ellipse(0,-45,65,58,0,0,7);g.fill();g.shadowBlur=0}
+ let body=g.createLinearGradient(-30,-75,30,-5);body.addColorStop(0,king?'#fff4d4':'#c9a47e');body.addColorStop(1,king?'#d7ad68':'#8c7059');g.fillStyle=body;
+ g.beginPath();g.ellipse(0,-38,46,24,-.08,0,7);g.fill();
+ g.beginPath();g.ellipse(34,-62,17,19,-.25,0,7);g.fill();
+ g.fillStyle=king?'#fff0c5':'#b68b65';g.beginPath();g.ellipse(47,-55,13,8,-.2,0,7);g.fill();
+ g.strokeStyle=king?'#d7b777':'#715747';g.lineWidth=4;g.lineCap='round';
+ for(let i of [-25,18]){g.beginPath();g.moveTo(i,-22);g.lineTo(i+leg*.2,-3);g.stroke()}
+ g.beginPath();g.moveTo(-43,-40);g.quadraticCurveTo(-57,-53,-61,-45);g.stroke();
+ if(king){g.strokeStyle='#f6d88e';g.lineWidth=4;g.shadowColor='#ffe9a8';g.shadowBlur=16;
+ g.beginPath();g.moveTo(28,-75);g.lineTo(18,-112);g.lineTo(4,-130);g.moveTo(18,-112);g.lineTo(36,-132);g.moveTo(42,-75);g.lineTo(54,-111);g.lineTo(70,-128);g.moveTo(54,-111);g.lineTo(43,-134);g.stroke();g.shadowBlur=0;
+ g.fillStyle='#fff3c9';for(let i=0;i<9;i++){g.beginPath();g.arc(-24+i*7,-42-(i%3)*7,2,0,7);g.fill()}}
+ g.fillStyle='#44352e';g.beginPath();g.arc(43,-65,2.2,0,7);g.fill();g.restore();
+}
 function drawGirl(){
  let x=player.x-cam,y=player.y+Math.abs(Math.sin(player.step))*1.5;
  let moving=Math.abs(player.vx)>.2, airborne=!player.on;
  let phase=player.step, stride=moving?Math.sin(phase)*7:Math.sin(t*1.6)*1.2;
  let cloth=Math.sin(t*2.2)*4+(moving?Math.sin(phase*1.15)*5:0);
- g.save();g.translate(x,y);g.scale(player.face*.92,.92);
+ g.save();g.translate(x,y);g.scale(player.face*1.35,1.35);
  // 轻柔的落地影与水彩晕染
  g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,3,26,5,0,0,Math.PI*2);g.fill();
  // 飞天飘带：两层矿物青绿与浅赭粉，随风连续摆动
@@ -108,10 +153,28 @@ function drawGirl(){
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
  if(scene<=1){hill(-100,430,700,220,'#88766e');hill(520,460,900,260,'#6d5b57');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===1)}
- else{hill(-120,480,750,210,'#84947a');hill(420,490,900,250,'#667d69');hill(950,510,600,210,'#526e60');for(let i=0;i<9;i++)tree(i*190+40,ground,1+(i%3)*.14,i);g.fillStyle='#a7c3a0';g.globalAlpha=.55;g.beginPath();g.moveTo(0,ground);g.quadraticCurveTo(400,ground-18,800,ground);g.quadraticCurveTo(1050,ground+20,1280,ground);g.lineTo(1280,H);g.lineTo(0,H);g.fill();g.globalAlpha=1;
+ else{
+ // 远山、峡谷与雾瀑：多层低饱和水彩空间
+ hill(-180,420,760,245,'#a99a88');hill(250,430,850,270,'#8e9584');hill(760,445,760,290,'#788879');
+ g.globalAlpha=.34;g.fillStyle='#eee3d1';g.fillRect(0,250,1280,210);g.globalAlpha=1;
+ // 远处高崖与瀑布
+ g.fillStyle='#7d8178';g.beginPath();g.moveTo(720,0);g.lineTo(850,0);g.lineTo(930,430);g.lineTo(690,430);g.closePath();g.fill();
+ let fall=g.createLinearGradient(790,180,840,600);fall.addColorStop(0,'#e7e0d1aa');fall.addColorStop(.5,'#f3eee1cc');fall.addColorStop(1,'#b8c5b6aa');g.fillStyle=fall;g.beginPath();g.moveTo(785,120);g.quadraticCurveTo(825,280,800,440);g.lineTo(900,510);g.quadraticCurveTo(870,310,850,120);g.closePath();g.fill();
+ g.globalAlpha=.38;for(let i=0;i<13;i++){g.strokeStyle='#f8f0df';g.lineWidth=2+(i%3);g.beginPath();g.moveTo(795+i*5,170);g.bezierCurveTo(820+i*4,280,790+i*6,390,830+i*6,520);g.stroke()}g.globalAlpha=1;
+ // 远景巨幅飞天壁画融入雾山
+ g.save();g.globalAlpha=.42;mural(330,385,true);g.restore();
+ // 古树与林间平台
+ for(let i=0;i<8;i++)tree(i*190+35,ground,1.05+(i%3)*.18,i);
+ // 石台前景：断层、苔藓和水彩边缘
+ let stone=g.createLinearGradient(0,500,0,720);stone.addColorStop(0,'#74675b');stone.addColorStop(1,'#514e47');g.fillStyle=stone;
+ g.beginPath();g.moveTo(0,475);g.lineTo(420,475);g.lineTo(470,520);g.lineTo(570,520);g.lineTo(625,570);g.lineTo(790,570);g.lineTo(830,610);g.lineTo(1280,610);g.lineTo(1280,720);g.lineTo(0,720);g.closePath();g.fill();
+ g.strokeStyle='#b3a087';g.lineWidth=5;g.globalAlpha=.55;g.beginPath();g.moveTo(0,478);g.lineTo(420,478);g.lineTo(470,523);g.lineTo(570,523);g.stroke();g.globalAlpha=1;
+ for(let i=0;i<34;i++){let x=(i*83)%1280,y=486+(i%5)*39;g.fillStyle=i%2?'#9a9b7b88':'#c1a58a66';g.beginPath();g.ellipse(x,y,12+(i%4)*4,3,0,0,7);g.fill()}
+ // 林间雾气与漂浮的微光
+ for(let i=0;i<7;i++){let x=(i*227+t*5)%1450-80,y=400+(i%3)*75;g.globalAlpha=.12;g.fillStyle='#fff1dc';g.beginPath();g.ellipse(x,y,110,24,0,0,7);g.fill()}g.globalAlpha=1;
  if(scene===3){[300,660,1000].forEach((x,i)=>{if(!collected[i])fragment(x,ground-100,i)})}
- if(scene>=4){deer(850,ground,.72,false);if(scene>=5)deer(1000,ground,.98,true)}
- if(scene>=6){for(let i=0;i<14;i++){let x=(i*107+t*15)%1280,y=220+Math.sin(t+i)*30;g.fillStyle='#f4dfa4aa';g.beginPath();g.arc(x,y,3,0,7);g.fill()}}
+ if(scene>=4){deer(850,ground,.86,false);if(scene>=5)deer(1000,ground,1.08,true)}
+ if(scene>=6){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#ffe6a5';g.shadowBlur=14;g.fillStyle='#f6dfaa';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
  if(scene===7)mural(1080,ground,true);
  }
  // 小鹿在第五阶段会呼吸、摆头；鹿王持续踏步，碎片持续漂浮
