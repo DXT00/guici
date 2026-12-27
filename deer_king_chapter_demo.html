@@ -15,7 +15,7 @@ document.querySelectorAll('.key').forEach(b=>{let k=b.dataset.key;b.onpointerdow
 function text(tag,words,hint){$('tag').textContent=tag;$('words').textContent=words;$('story').classList.add('show');$('hint').innerHTML='<span>'+hint+'</span>'}
 function hideText(){$('story').classList.remove('show')}
 function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;player.vy=0;player.on=true;hideText();let names=['序章 · 苏醒','触碰壁画','森林 · 墨迹感知','寻找壁画碎片','迷路的小鹿','鹿王','森林复苏'];$('progress').textContent=names[n]||'鹿王森林';}
-function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<100}
+function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
  else if(scene===1&&near(920,ground,170)){setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
