@@ -24,17 +24,33 @@ let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=f
 const key={left:false,right:false,jump:false,action:false};let actionWas=false, jumpStarted=0, torchUntil=0;
 /* Amo frame assets: keep the procedural renderer as a safe loading fallback. */
 const amoSpriteSpec={
- idle:{count:6,fps:7.5,path:'assets/Art/Characters/Amo/idle/amo_idle_'},
- walk:{count:8,fps:10,path:'assets/Art/Characters/Amo/walk/amo_walk_'},
- jump:{count:6,fps:9,path:'assets/Art/Characters/Amo/jump/amo_jump_'},
- torch:{count:6,fps:8,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
+ idle:{count:6,fps:3,path:'assets/Art/Characters/Amo/idle/amo_idle_'},
+ walk:{count:8,fps:8,path:'assets/Art/Characters/Amo/walk/amo_walk_'},
+ jump:{count:6,fps:7,path:'assets/Art/Characters/Amo/jump/amo_jump_'},
+ torch:{count:6,fps:5,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
 };
 const amoSprites={idle:[],walk:[],jump:[],torch:[]};
+const amoSpriteBounds=new WeakMap();
 let amoSpriteLoaded=0,amoSpriteFailed=0;
+/* Crop transparent margins per frame so the visible character, not the source canvas,
+   is scaled to a shared height and anchored on the player's foot position. */
+function measureAmoFrame(img){
+ const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+ const px=cx.getImageData(0,0,cv.width,cv.height).data;
+ let minX=cv.width,minY=cv.height,maxX=-1,maxY=-1;
+ for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+  if(px[(y*cv.width+x)*4+3]>12){
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  }
+ }
+ if(maxX>=minX&&maxY>=minY)amoSpriteBounds.set(img,{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1});
+}
 for(const [action,spec] of Object.entries(amoSpriteSpec)){
  for(let i=0;i<spec.count;i++){
   const img=new Image();img.decoding='async';
-  img.onload=()=>{amoSpriteLoaded++;};img.onerror=()=>{amoSpriteFailed++;};
+  img.onload=()=>{try{measureAmoFrame(img);amoSpriteLoaded++;}catch(e){amoSpriteFailed++;}};
+  img.onerror=()=>{amoSpriteFailed++;};
   img.src=spec.path+String(i).padStart(2,'0')+'.png';amoSprites[action].push(img);
  }
 }
@@ -62,7 +78,7 @@ function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;play
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
- else if(scene===1&&near(920,ground,170)){torchUntil=performance.now()+750;setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+ else if(scene===1&&near(920,ground,170)){torchUntil=performance.now()+1200;setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
  else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('THE LITTLE FAWN','一只小鹿被藤蔓与雾气困住，听见脚步便怯怯后退。阿墨放低灯火，等待它靠近。','走近小鹿，按 E / 伸出手');}
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
@@ -206,9 +222,12 @@ function drawGirl(){
  if(!img){drawGirlFallback();return;}
  const x=player.x-cam,y=player.y;
  g.save();g.translate(x,y);if(player.face<0)g.scale(-1,1);
- const drawHeight=178,drawWidth=drawHeight*(img.naturalWidth/img.naturalHeight);
+ const bounds=amoSpriteBounds.get(img)||{x:0,y:0,w:img.naturalWidth,h:img.naturalHeight};
+ const drawHeight=178,drawWidth=drawHeight*(bounds.w/bounds.h);
  g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,2,drawWidth*.19,4,0,0,Math.PI*2);g.fill();
- g.globalAlpha=.98;g.drawImage(img,-drawWidth*.5,-drawHeight,drawWidth,drawHeight);g.restore();
+ g.globalAlpha=.98;
+ g.drawImage(img,bounds.x,bounds.y,bounds.w,bounds.h,-drawWidth*.5,-drawHeight,drawWidth,drawHeight);
+ g.restore();
 }
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
