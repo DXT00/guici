@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>莲华窟 · 佛国地图</title>
+<style>
+:root{ --paper:#f4ecdc; --red:#a3472f; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;background:#1c1510;color:#3b2a1f;
+  display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;}
+#wrap{position:relative;width:100%;height:100%;max-width:1600px;overflow:hidden;background:#1c1510}
+canvas{display:block;width:100%;height:100%}
+
+.hud-top{position:absolute;top:0;left:0;right:0;padding:14px 20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:6}
+.brand{color:#f3e7d0;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.brand h1{font-size:19px;letter-spacing:.2em;font-weight:600}
+.brand .en{font-size:10px;letter-spacing:.24em;color:#d9b98f;font-family:Georgia,serif;margin-top:3px}
+.tools{display:flex;gap:8px;pointer-events:auto}
+.tbtn{font-family:inherit;font-size:12px;letter-spacing:.06em;padding:6px 12px;
+  border:1px solid rgba(243,231,208,.45);background:rgba(35,26,19,.5);color:#f3e7d0;
+  border-radius:3px;cursor:pointer;backdrop-filter:blur(3px);transition:background .2s}
+.tbtn:hover{background:rgba(163,71,47,.7)}
+
+.hud-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 20px 14px;pointer-events:none;z-index:6}
+.hintbar{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:#e7d3b0;font-size:12px;
+  letter-spacing:.08em;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.hintbar span{background:rgba(35,26,19,.4);border:1px solid rgba(231,204,160,.18);padding:5px 13px;border-radius:16px}
+
+/* 关卡标题卡 */
+.level-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);
+  text-align:center;color:#f6ecd8;opacity:0;pointer-events:none;z-index:8;
+  transition:opacity .9s,transform .9s}
+.level-title.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.level-title .k{font-size:11px;letter-spacing:.32em;color:#d8b98d;font-family:Georgia,serif}
+.level-title h2{font-size:30px;letter-spacing:.26em;font-weight:600;margin:8px 0 6px;text-shadow:0 3px 20px rgba(0,0,0,.7)}
+.level-title .s{font-size:13px;letter-spacing:.18em;color:#e3cda6}
+
+/* 线索卡 */
+.clue{position:absolute;left:50%;bottom:56px;transform:translateX(-50%) translateY(10px);
+  max-width:min(720px,86%);text-align:center;z-index:7;opacity:0;pointer-events:none;
+  transition:opacity .7s,transform .7s}
+.clue.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.clue .tag{display:inline-block;font-size:10px;letter-spacing:.28em;color:#f0c98a;
+  border:1px solid rgba(240,201,138,.4);padding:2px 10px;border-radius:10px;margin-bottom:7px}
+.clue .txt{color:#f7eeda;font-size:16px;letter-spacing:.1em;line-height:1.85;
+  text-shadow:0 2px 14px rgba(0,0,0,.9);padding:0 10px}
+
+/* 进度 */
+.marks{position:absolute;top:58px;left:20px;display:flex;gap:7px;z-index:6}
+.mark{width:9px;height:9px;border-radius:50%;border:1px solid rgba(231,204,160,.55);transition:all .5s}
+.mark.on{background:#e0a862;border-color:#f5d9a3;box-shadow:0 0 8px rgba(224,168,98,.8)}
+
+/* 关卡完成 */
+.done-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;
+  background:rgba(24,17,12,.62);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .8s}
+.done-card.show{opacity:1;pointer-events:auto}
+.done-inner{max-width:520px;text-align:center;padding:30px 34px;color:#f5ead6;
+  border:1px solid rgba(240,201,138,.28);border-radius:6px;background:rgba(35,26,19,.72)}
+.done-inner .k{font-size:11px;letter-spacing:.3em;color:#d8b98d;font-family:Georgia,serif}
+.done-inner h3{font-size:24px;letter-spacing:.22em;color:#f2d49c;margin:9px 0 14px}
+.done-inner p{font-size:13.5px;line-height:2.1;letter-spacing:.07em;color:#eee0c6}
+.done-inner .btn{margin-top:22px;font-family:inherit;font-size:13px;letter-spacing:.16em;
+  padding:9px 28px;background:var(--red);color:var(--paper);border:1px solid #7d3320;border-radius:3px;cursor:pointer}
+.done-inner .btn:hover{background:#b95338}
+
+/* 结局 */
+.ending{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(24,17,12,.74);backdrop-filter:blur(3px);opacity:0;pointer-events:none;
+  transition:opacity 1.5s;z-index:10;text-align:center;padding:24px}
+.ending.show{opacity:1;pointer-events:auto}
+.ending h2{color:#f2d49c;font-size:28px;letter-spacing:.32em;font-weight:600;margin-bottom:16px}
+.ending p{color:#f0e3cc;font-size:14px;line-height:2.4;letter-spacing:.1em;max-width:480px}
+.ending .btn{margin-top:26px;font-family:inherit;font-size:14px;letter-spacing:.18em;
+  padding:10px 32px;background:var(--red);color:var(--paper);border:1px solid #7d3320;border-radius:3px;cursor:pointer}
+
+/* 触屏 */
+.pad{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:7}
+.pad-side{display:flex;gap:10px;pointer-events:auto}
+.pk{width:48px;height:48px;border-radius:50%;border:1px solid rgba(243,231,208,.5);
+  background:rgba(35,26,19,.5);color:#f3e7d0;font-size:18px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;backdrop-filter:blur(3px);touch-action:none}
+.pk:active,.pk.on{background:rgba(163,71,47,.8)}
+@media(min-width:900px){.pad{display:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="hud-top">
+    <div class="brand"><h1 id="titleText">莲华窟 · 佛国</h1><div class="en" id="titleEn">THE BUDDHA LAND OF KIZIL</div></div>
+    <div class="tools"><button class="tbtn" id="soundBtn">音效：开</button><button class="tbtn" id="resetBtn">重游</button></div>
+  </div>
+  <div class="marks" id="marks"></div>
+  <div class="level-title" id="levelTitle"></div>
+  <div class="clue" id="clue"></div>
+  <div class="hud-bottom"><div class="hintbar" id="hints"></div></div>
+  <div class="done-card" id="doneCard"><div class="done-inner">
+    <div class="k">STORY RESTORED</div><h3 id="doneTitle"></h3><p id="doneText"></p>
+    <button class="btn" id="doneBtn">回到佛国</button>
+  </div></div>
+  <div class="ending" id="ending">
+    <h2>六壁重明</h2>
+    <p>尸毗王的秤、九色鹿的河、太子的崖、须大拏的象、<br>菩提树下的魔军、娑罗双树间的寂灭——<br>六则故事各归其色。<br>她沿着来时的路走出窟门，身后满壁莲花，静静开着。</p>
+    <button class="btn" id="againBtn">再游一次</button>
+  </div>
+  <div class="pad">
+    <div class="pad-side"><div class="pk" data-k="left">◀</div><div class="pk" data-k="right">▶</div></div>
+    <div class="pad-side"><div class="pk" data-k="action">↑</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+const W=1280,H=720,GROUND=588;
+let DPR=Math.min(window.devicePixelRatio||1,2);
+function resize(){const r=document.getElementById("wrap").getBoundingClientRect();
+  cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);}
+window.addEventListener("resize",resize);resize();
+
+const C={ink:"#3b2a1f",red:"#a3472f",red2:"#c46a48",green:"#4e7c66",green2:"#7aa38b",
+  ochre:"#c18644",blue:"#416673",chalk:"#efe5d0",faded:"#b7a68b",fadedLine:"#94826a",
+  wallTop:"#d9c7a7",wallBot:"#c8b48f"};
+
+/* 凹凸晕染调色板 */
+const PF={ink:C.ink,
+  skin:{l:"#f7e9cf",m:"#e2c49e",d:"#9c714b"},
+  red:{l:"#d67a58",m:C.red,d:"#6b2b19"},
+  green:{l:"#93b8a0",m:C.green,d:"#2c5040"},
+  ochre:{l:"#e3b16f",m:C.ochre,d:"#875423"},
+  blue:{l:"#719aa4",m:C.blue,d:"#25424b"},
+  chalk:"#f5eddd"};
+const PD={ink:"#7d6a52",
+  skin:{l:"#e2d6c0",m:"#c9b99e",d:"#9d8a6d"},
+  red:{l:"#dcd0b8",m:"#c3b295",d:"#9c896c"},
+  green:{l:"#dcd0b8",m:"#c3b295",d:"#9c896c"},
+  ochre:{l:"#dcd0b8",m:"#c3b295",d:"#9c896c"},
+  blue:{l:"#dcd0b8",m:"#c3b295",d:"#9c896c"},
+  chalk:"#e2d6c0"};
+
+/* 音效 */
+let soundOn=true,ac=null;
+function AC(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();return ac;}
+function tone(f,d,v,t){if(!soundOn)return;const c=AC(),n=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type=t||"sine";o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(.0001,n);
+  g.gain.exponentialRampToValueAtTime(v||.1,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);
+  o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+d+.03);}
+const SCALE=[293.66,329.63,392,440,523.25,587.33,659.25,783.99];
+let ni=0;
+function note(){tone(SCALE[ni++%SCALE.length],1.1,.06,"sine");}
+function chord(){[392,493.88,587.33,783.99].forEach((f,i)=>setTimeout(()=>tone(f,1.7,.055,"sine"),i*140));}
+function doorTone(){[261.63,329.63,392].forEach((f,i)=>setTimeout(()=>tone(f,1.2,.06,"sine"),i*110));}
+
+/* ---------- 通用绘制基元 ---------- */
+function shade(x,y,rx,ry,tri){
+  const g=ctx.createRadialGradient(x-rx*.28,y-ry*.32,rx*.06,x,y,Math.max(rx,ry)*1.08);
+  g.addColorStop(0,tri.l);g.addColorStop(.52,tri.m);g.addColorStop(1,tri.d);
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.28);ctx.fill();}
+function shadePath(p,bx,by,r,tri){
+  const g=ctx.createRadialGradient(bx-r*.3,by-r*.35,r*.08,bx,by,r*1.2);
+  g.addColorStop(0,tri.l);g.addColorStop(.55,tri.m);g.addColorStop(1,tri.d);
+  ctx.fillStyle=g;p();ctx.fill();}
+function halo(x,y,r,col){
+  ctx.strokeStyle=col.ink;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(x,y,r,0,6.28);ctx.stroke();
+  ctx.lineWidth=.7;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(x,y,r-6,0,6.28);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col.chalk;
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;ctx.beginPath();ctx.arc(x+(r-3)*Math.cos(a),y+(r-3)*Math.sin(a),1.3,0,6.28);ctx.fill();}}
+function crown(cx,cy,col){
+  ctx.fillStyle=col.ochre.m;ctx.strokeStyle=col.ink;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx-12,cy);ctx.lineTo(cx-14,cy-9);ctx.lineTo(cx-7,cy-5);
+  ctx.lineTo(cx,cy-15);ctx.lineTo(cx+7,cy-5);ctx.lineTo(cx+14,cy-9);ctx.lineTo(cx+12,cy);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=col.red.m;[-7,0,7].forEach(dx=>{ctx.beginPath();ctx.arc(cx+dx,cy-2,1.7,0,6.28);ctx.fill();});}
+function necklace(cx,cy,col){
+  ctx.strokeStyle=col.ochre.m;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(cx,cy,10,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle=col.chalk;
+  for(let i=0;i<=6;i++){const a=.2+i*(Math.PI-.4)/6;ctx.beginPath();ctx.arc(cx-10*Math.cos(a),cy+10*Math.sin(a),1.4,0,6.28);ctx.fill();}
+  ctx.beginPath();ctx.arc(cx,cy+12,2.3,0,6.28);ctx.fill();}
+function pearlBand(x,y,len){
+  ctx.strokeStyle="rgba(59,42,31,.32)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y);ctx.stroke();
+  for(let i=0;i<len;i+=14){ctx.fillStyle=C.faded;ctx.beginPath();ctx.arc(x+i+7,y,2.6,0,6.28);ctx.fill();}}
+function diamondBand(x,y,len){
+  for(let i=0;i+40<len;i+=44){
+    ctx.strokeStyle="rgba(148,130,106,.4)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x+i+22,y-11);ctx.lineTo(x+i+44,y);ctx.lineTo(x+i+22,y+11);ctx.lineTo(x+i,y);ctx.closePath();ctx.stroke();
+    ctx.fillStyle="rgba(163,71,47,.15)";ctx.beginPath();ctx.arc(x+i+22,y,2.2,0,6.28);ctx.fill();}}
+function motes(list,n){for(let i=0;i<n;i++)list.push({x:Math.random()*3000,y:Math.random()*H,s:.6+Math.random()*1.6,v:.12+Math.random()*.3,ph:Math.random()*6.28});}
+const DUST=[];motes(DUST,60);
+
+/* 壁面纹理 */
+const tex=document.createElement("canvas");tex.width=320;tex.height=320;
+(function(){const g=tex.getContext("2d");
+  for(let i=0;i<3000;i++){const x=Math.random()*320,y=Math.random()*320,r=Math.random()*2.4;
+    g.fillStyle=Math.random()>.5?"rgba(90,60,35,.055)":"rgba(255,245,225,.06)";
+    g.beginPath();g.arc(x,y,r,0,6.28);g.fill();}})();
+
+function wallBG(tint){
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,tint&&tint[0]||"#b39c7c");bg.addColorStop(.42,tint&&tint[1]||C.wallTop);bg.addColorStop(1,tint&&tint[2]||C.wallBot);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.globalAlpha=.7;
+  for(let x=0;x<W;x+=320)ctx.drawImage(tex,x,150,320,320);
+  ctx.restore();
+}
+function floorBG(){
+  const g=ctx.createLinearGradient(0,GROUND,0,H);
+  g.addColorStop(0,"#9c7f5c");g.addColorStop(1,"#6f5540");
+  ctx.fillStyle=g;ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,GROUND);ctx.lineTo(W,GROUND);ctx.stroke();
+  ctx.strokeStyle="rgba(240,220,185,.22)";ctx.lineWidth=1;
+  for(let x=0;x<W;x+=90){ctx.beginPath();ctx.moveTo(x+18,GROUND+18);ctx.lineTo(x+58,GROUND+18);ctx.stroke();}
+}
+function drawDust(t){
+  for(const m of DUST){
+    m.y-=m.v;m.x+=Math.sin(m.ph+=.01)*.15;
+    if(m.y<0){m.y=H;m.x=Math.random()*3000;}
+    ctx.fillStyle="rgba(255,242,214,.4)";
+    ctx.beginPath();ctx.arc(m.x,m.y,m.s,0,6.28);ctx.fill();}
+}
+function vignette(){
+  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.9);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(28,18,11,.5)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+
+/* ---------- 小女孩 ---------- */
+const P={x:150,y:GROUND,vx:0,vy:0,face:1,onGround:true,phase:0,bob:0,raise:0};
+function drawGirl(camX,t){
+  const x=P.x-camX,y=P.y-P.bob;
+  ctx.save();
+  ctx.fillStyle="rgba(59,42,31,.3)";ctx.beginPath();ctx.ellipse(x,P.y+2,15,4.5,0,0,6.28);ctx.fill();
+  ctx.translate(x,y);ctx.scale(P.face,1);
+  const step=Math.sin(P.phase)*10,r=P.raise;
+  ctx.strokeStyle="#e5d3b6";ctx.lineWidth=4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-3,-16);ctx.lineTo(-3+step,-1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(3,-16);ctx.lineTo(3-step,-1);ctx.stroke();
+  shadePath(()=>{ctx.beginPath();ctx.moveTo(-8,-34);ctx.lineTo(8,-34);ctx.quadraticCurveTo(13,-18,12+step*.2,-12);
+    ctx.quadraticCurveTo(0,-9,-12+step*.2,-12);ctx.quadraticCurveTo(-13,-18,-8,-34);ctx.closePath();},0,-22,18,PF.red);
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=C.chalk;ctx.beginPath();ctx.moveTo(-7,-34);ctx.lineTo(7,-34);ctx.lineTo(6,-47);ctx.lineTo(-6,-47);ctx.closePath();ctx.fill();ctx.stroke();
+  const sw=Math.sin(t*3+P.x*.02)*5;
+  ctx.strokeStyle=C.green;ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.moveTo(-6,-44);ctx.quadraticCurveTo(-20,-40+sw,-30,-22+sw);ctx.quadraticCurveTo(-36,-10+sw,-26,-6+sw);ctx.stroke();
+  ctx.strokeStyle="#e5d3b6";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-6,-43);ctx.lineTo(-10-r*3,-30+r*4);ctx.stroke();
+  const hx=6+(11+step*.3-6)*(1-r)+14*r, hy=-43+13*(1-r)-30*r;
+  ctx.beginPath();ctx.moveTo(6,-43);ctx.lineTo(hx,hy);ctx.stroke();
+  const bx=hx+6*(1-r)+4*r, by=hy-18;
+  ctx.strokeStyle=C.ochre;ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.fillStyle=C.red2;ctx.beginPath();ctx.arc(bx,by,2.3,0,6.28);ctx.fill();
+  if(r>.2){ctx.save();ctx.globalAlpha=r*.85;
+    const g=ctx.createRadialGradient(bx,by,1,bx,by,16);
+    g.addColorStop(0,"rgba(255,235,180,.95)");g.addColorStop(1,"rgba(255,235,180,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,16,0,6.28);ctx.fill();ctx.restore();}
+  const headY=-56-r*2;
+  shade(0,headY,10,10,PF.skin);
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,headY,10,0,6.28);ctx.stroke();
+  ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(0,headY-8,6,Math.PI,0);ctx.fill();
+  ctx.beginPath();ctx.arc(-7,headY-6,3.5,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(3,headY,1,0,6.28);ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- 六关数据 ---------- */
+const LEVELS=[
+{ id:"sibi", title:"尸毗王割肉饲鹰", sub:"本生 · 施度", en:"KING SIBI",
+  intro:"王座之上，鹰与鸽正相争。王的身体，是唯一的秤。",
+  story:"鹰逐白鸽，鸽逃入尸毗王怀中求护。鹰索鸽，王自割股肉以代偿；称肉犹轻，王遂举身投于秤上。天地震动，诸天赞其施度。",
+  targets:[
+    {key:"hawk",label:"鹰",x:640,y:250,r:58,clue:"空中盘旋者，翅如赭石。它要的是怀中之物。"},
+    {key:"dove",label:"鸽",x:430,y:430,r:46,clue:"雪白的一小团，正瑟缩在王的臂弯里。"},
+    {key:"king",label:"王",x:470,y:390,r:62,clue:"割股代鸽者，头光如满月，宝冠璎珞庄严。"},
+    {key:"scale",label:"秤",x:760,y:440,r:52,clue:"衡量一切轻重的，是这一杆秤。"}
+  ],
+  bg:"palace" },
+{ id:"deer", title:"九色鹿", sub:"本生 · 信义", en:"NINE-COLORED DEER",
+  intro:"恒河岸边，鹿王救起溺水的人，只求一件事：莫说见过我。",
+  story:"溺人于河中呼救，九色鹿王负之登岸。溺人贪赏，向国王泄露鹿之踪迹。鹿王当面陈情，王愧而放鹿，并禁捕之。",
+  targets:[
+    {key:"river",label:"河",x:400,y:470,r:66,clue:"水波起伏，青蓝之间，是它负人登岸的地方。"},
+    {key:"deer",label:"鹿",x:640,y:380,r:64,clue:"身有九色斑纹，角如珊瑚，回头望向河岸。"},
+    {key:"drowner",label:"溺人",x:860,y:450,r:48,clue:"被救起的人跪在沙上，低着头，不敢看鹿。"},
+    {key:"king",label:"王",x:1020,y:420,r:56,clue:"乘辇而来的王，闻鹿陈情，终于垂下弓弦。"}
+  ],
+  bg:"river" },
+{ id:"tiger", title:"萨埵太子舍身饲虎", sub:"本生 · 悲愍", en:"PRINCE MAHASATTVA",
+  intro:"山崖之下，母虎瘦得连幼崽都喂不饱。崖上站着一个愿意下来的人。",
+  story:"太子见母虎饥饿，将食其幼崽，遂刺颈投崖，以身肉饲虎，令得苏息。兄长收骨，起白塔以志其行。",
+  targets:[
+    {key:"cliff",label:"崖",x:520,y:330,r:70,clue:"赭石色的岩壁，层层叠叠，是他纵身而下的地方。"},
+    {key:"prince",label:"太子",x:470,y:470,r:50,clue:"仰面躺在崖下，红衣散开，神情安详。"},
+    {key:"tiger",label:"虎",x:700,y:490,r:56,clue:"瘦骨嶙峋的母虎，正伏在太子身侧。"},
+    {key:"stupa",label:"塔",x:920,y:420,r:52,clue:"一座白塔，收着他的骨，也收着这件事。"}
+  ],
+  bg:"mountain" },
+{ id:"sudana", title:"须大拏乐善好施", sub:"本生 · 布施", en:"PRINCE VESSANTARA",
+  intro:"他把白象给了人，把马给了人，最后连一双儿女也给了人。",
+  story:"须大拏太子乐善好施，将宝象施与婆罗门，又被逐出城，将马、将儿女相继施人。终得归还，举国叹其布施无碍。",
+  targets:[
+    {key:"elephant",label:"白象",x:520,y:430,r:66,clue:"六牙白象，站在城门口，即将被牵走。"},
+    {key:"prince",label:"太子",x:760,y:400,r:58,clue:"立在城市中央，双手合十，一切皆可施。"},
+    {key:"children",label:"子女",x:980,y:470,r:50,clue:"两个小的身影，牵着手，站在父亲身旁。"},
+    {key:"gate",label:"城门",x:1120,y:380,r:58,clue:"高大的城门，见证了这场倾其所有的布施。"}
+  ],
+  bg:"city" },
+{ id:"mara", title:"降魔成道", sub:"佛传 · 降魔", en:"MARA'S ASSAULT",
+  intro:"菩提树下，魔军放出的箭，在半空中开成了花。",
+  story:"魔王波旬率魔军挽弓放箭，箭至佛前皆化为莲花；魔女诱惑，佛陀不动；地神涌现，为佛作证，魔军溃散，佛成正觉。",
+  targets:[
+    {key:"buddha",label:"佛陀",x:640,y:350,r:66,clue:"结跏趺坐，触地印，魔不能动其分毫。"},
+    {key:"army",label:"魔军",x:380,y:330,r:64,clue:"张牙舞爪的一群，箭在弦上，却已在半途开花。"},
+    {key:"demon",label:"魔女",x:900,y:360,r:56,clue:"盛装而来，试图乱其心，却只照见自己的影子。"},
+    {key:"earth",label:"地神",x:760,y:500,r:52,clue:"从地里涌出的一位，为佛陀作证。"}
+  ],
+  bg:"bodhi" },
+{ id:"nirvana", title:"涅槃", sub:"佛传 · 寂灭", en:"MAHAPARINIRVANA",
+  intro:"娑罗双树之间，他侧身卧下，像只是要睡一会儿。",
+  story:"佛陀于娑罗双树间入灭。弟子悲恸，举哀礼拜；天人散花，供养世尊。寂灭为乐，法身常在。",
+  targets:[
+    {key:"buddha",label:"佛陀",x:560,y:400,r:80,clue:"右胁而卧，衣纹如水，安详如入定。"},
+    {key:"monks",label:"弟子",x:330,y:440,r:60,clue:"围在床榻边，有人掩面，有人合十。"},
+    {key:"deva",label:"天人",x:860,y:300,r:56,clue:"自空中散下曼陀罗花，纷纷扬扬。"},
+    {key:"tree",label:"娑罗树",x:1040,y:330,r:62,clue:"两株娑罗树，枝叶在寂灭之时微微低垂。"}
+  ],
+  bg:"nirvana" }
+];
+
+/* ---------- 场景状态 ---------- */
+let S={mode:"map",level:0,done:[false,false,false,false,false,false],
+  cam:0,targetsLeft:0,fade:1,entering:0,titleTimer:0,doneShown:false,endingShown:false,doorGlow:0};
+const keys={left:false,right:false,action:false};
+let narrT=null;
+
+const MAP_W=3400;
+const DOORS=LEVELS.map((l,i)=>({x:520+i*470,y:GROUND,lit:false}));
+
+/* ---------- 输入 ---------- */
+const KM={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"action",KeyW:"action",Space:"action",Enter:"action"};
+addEventListener("keydown",e=>{const k=KM[e.code];if(k){keys[k]=true;e.preventDefault();}});
+addEventListener("keyup",e=>{const k=KM[e.code];if(k){keys[k]=false;e.preventDefault();}});
+document.querySelectorAll(".pk").forEach(el=>{
+  const k=el.dataset.k;
+  const on=e=>{e.preventDefault();keys[k]=true;el.classList.add("on");};
+  const off=e=>{e.preventDefault();keys[k]=false;el.classList.remove("on");};
+  el.addEventListener("pointerdown",on);el.addEventListener("pointerup",off);
+  el.addEventListener("pointerleave",off);el.addEventListener("pointercancel",off);});
+document.getElementById("soundBtn").onclick=function(){soundOn=!soundOn;this.textContent="音效："+(soundOn?"开":"关");if(soundOn)chord();};
+document.getElementById("resetBtn").onclick=resetAll;
+document.getElementById("againBtn").onclick=resetAll;
+document.getElementById("doneBtn").onclick=()=>{
+  const door=DOORS[S.level]||DOORS[0];
+  S.mode="map";S.cam=Math.max(0,Math.min(MAP_W-W,door.x-W*.5));P.x=door.x-120;P.y=GROUND;P.vx=0;
+  document.getElementById("doneCard").classList.remove("show");
+  document.getElementById("clue").classList.remove("show");
+  document.getElementById("titleText").textContent="莲华窟 · 佛国";
+  document.getElementById("titleEn").textContent="THE BUDDHA LAND OF KIZIL";
+  updateHints();};
+
+function resetAll(){
+  S={mode:"map",level:0,done:[false,false,false,false,false,false],cam:0,targetsLeft:0,fade:1,
+     entering:0,titleTimer:0,doneShown:false,endingShown:false,doorGlow:0};
+  P.x=150;P.y=GROUND;P.vx=0;P.vy=0;P.face=1;P.phase=0;P.raise=0;
+  document.getElementById("doneCard").classList.remove("show");
+  document.getElementById("ending").classList.remove("show");
+  document.getElementById("levelTitle").classList.remove("show");
+  document.getElementById("clue").classList.remove("show");
+  updateHints();buildMarks();chord();
+}
+function buildMarks(){
+  const m=document.getElementById("marks");m.innerHTML="";
+  LEVELS.forEach(()=>{const d=document.createElement("div");d.className="mark";m.appendChild(d);});
+}
+function updateHints(){
+  const h=document.getElementById("hints");
+  if(S.mode==="map") h.innerHTML="<span>← → 行走</span><span>↑ 走近窟门进入</span><span>补完六壁，藻井自开</span>";
+  else h.innerHTML="<span>← → 行走</span><span>读线索，走到它所指的人或物前，驻足即上色</span><span>走错了也不会怎样，再看看线索</span>";
+}
+
+/* ---------- 关卡背景绘制 ---------- */
+function drawPalace(t){
+  wallBG(["#b39c7c","#d9c7a7","#c8b48f"]);
+  for(let i=0;i<4;i++){const x=140+i*300;
+    ctx.fillStyle="rgba(163,71,47,.16)";ctx.fillRect(x,150,26,GROUND-150);
+    ctx.strokeStyle="rgba(59,42,31,.3)";ctx.lineWidth=1.2;ctx.strokeRect(x,150,26,GROUND-150);
+    ctx.fillStyle="rgba(78,124,102,.3)";ctx.fillRect(x-10,150,46,14);}
+  diamondBand(0,120,W);
+  pearlBand(0,150,W);
+  ctx.fillStyle="rgba(78,124,102,.2)";
+  ctx.beginPath();ctx.moveTo(300,GROUND);ctx.lineTo(300,300);ctx.lineTo(760,300);ctx.lineTo(760,GROUND);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(59,42,31,.35)";ctx.lineWidth=1.5;ctx.stroke();
+  const g=ctx.createLinearGradient(300,300,760,300);
+  g.addColorStop(0,"rgba(255,240,205,.28)");g.addColorStop(1,"rgba(255,240,205,0)");
+  ctx.fillStyle=g;ctx.fillRect(300,300,460,GROUND-300);
+}
+function drawRiver(t){
+  wallBG(["#a8b8ad","#cbd3bd","#b7c2ac"]);
+  ctx.fillStyle="rgba(78,124,102,.16)";ctx.fillRect(0,150,W,GROUND-150);
+  for(let i=0;i<4;i++){const x=120+i*330;
+    ctx.strokeStyle="rgba(59,42,31,.25)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,GROUND);ctx.quadraticCurveTo(x-26,420,x+8,330);ctx.stroke();
+    ctx.fillStyle="rgba(78,124,102,.32)";
+    ctx.beginPath();ctx.ellipse(x+2,320,52,26,-.1,0,6.28);ctx.fill();}
+  ctx.fillStyle="rgba(65,102,115,.42)";
+  ctx.beginPath();ctx.moveTo(0,GROUND-30);ctx.quadraticCurveTo(W*.3,GROUND-56,W*.62,GROUND-26);
+  ctx.quadraticCurveTo(W*.85,GROUND-4,W,GROUND-34);ctx.lineTo(W,GROUND);ctx.lineTo(0,GROUND);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(230,240,238,.4)";ctx.lineWidth=1.4;
+  for(let i=0;i<5;i++){const y=GROUND-24+i*6;
+    ctx.beginPath();ctx.moveTo(40+i*80,y);ctx.quadraticCurveTo(120+i*80,y-6,200+i*80,y);ctx.stroke();}
+}
+function drawMountain(t){
+  wallBG(["#a89574","#c9b593","#b7a281"]);
+  for(let i=0;i<3;i++){const x=200+i*430;
+    ctx.fillStyle="rgba(140,110,80,.32)";
+    ctx.beginPath();ctx.moveTo(x-190,GROUND);ctx.lineTo(x,240+i*30);ctx.lineTo(x+200,GROUND);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(59,42,31,.3)";ctx.lineWidth=1.4;ctx.stroke();}
+  ctx.fillStyle="rgba(78,124,102,.24)";
+  for(let i=0;i<5;i++){const x=90+i*260;
+    ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+16,GROUND-46);ctx.lineTo(x+32,GROUND);ctx.closePath();ctx.fill();}
+  ctx.fillStyle="rgba(193,134,68,.2)";
+  ctx.beginPath();ctx.moveTo(380,GROUND);ctx.lineTo(520,320);ctx.lineTo(640,GROUND);ctx.closePath();ctx.fill();
+}
+function drawCity(t){
+  wallBG(["#b09a7a","#d5c1a0","#c2ae8b"]);
+  ctx.fillStyle="rgba(163,71,47,.18)";
+  ctx.fillRect(0,170,W,26);
+  diamondBand(0,170,W);
+  for(let i=0;i<5;i++){const x=90+i*280;
+    ctx.fillStyle="rgba(193,134,68,.26)";ctx.fillRect(x,300,64,GROUND-300);
+    ctx.strokeStyle="rgba(59,42,31,.32)";ctx.lineWidth=1.2;ctx.strokeRect(x,300,64,GROUND-300);
+    ctx.fillStyle="rgba(163,71,47,.34)";
+    ctx.beginPath();ctx.moveTo(x-12,300);ctx.lineTo(x+32,262);ctx.lineTo(x+76,300);ctx.closePath();ctx.fill();}
+  ctx.fillStyle="rgba(78,124,102,.24)";
+  ctx.beginPath();ctx.moveTo(1120,GROUND);ctx.lineTo(1120,330);ctx.lineTo(1200,330);ctx.lineTo(1200,GROUND);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(59,42,31,.4)";ctx.lineWidth=2;ctx.stroke();
+}
+/* 柔和的树枝：带弧度、逐段收细 */
+function branch(x0,y0,x1,y1,bend,w,col){
+  ctx.strokeStyle=col||"rgba(59,42,31,.42)";
+  ctx.lineCap="round";
+  const seg=6;
+  for(let i=0;i<seg;i++){
+    const t0=i/seg,t1=(i+1)/seg;
+    const pt=t=>({x:(1-t)*(1-t)*x0+2*(1-t)*t*(x0+(x1-x0)*.5+bend)+t*t*x1,
+                  y:(1-t)*(1-t)*y0+2*(1-t)*t*(y0+(y1-y0)*.35)+t*t*y1});
+    const a=pt(t0),b=pt(t1);
+    ctx.lineWidth=Math.max(.8,w*(1-t0*.65));
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+}
+function drawBodhi(t){
+  wallBG(["#9f8a6c","#c6b291","#b09c7a"]);
+  branch(640,GROUND,640,236,0,9);
+  [[-1,-40,150],[-.5,-90,120],[.5,-90,120],[1,-40,150]].forEach(([dx,dy,len])=>{
+    branch(640,330,640+dx*len,250+dy,dx*26,4.2);});
+  ctx.fillStyle="rgba(78,124,102,.38)";
+  [[-150,190],[150,190],[-90,150],[90,150],[0,120],[-60,215],[60,215]].forEach(([dx,dy])=>{
+    ctx.beginPath();ctx.ellipse(640+dx,250+dy,86,42,0,0,6.28);ctx.fill();});
+  ctx.fillStyle="rgba(35,26,19,.28)";
+  ctx.beginPath();ctx.ellipse(640,GROUND,180,26,0,0,6.28);ctx.fill();
+}
+function drawNirvana(t){
+  wallBG(["#a08a6a","#c8b492","#b2a07e"]);
+  [300,1020].forEach(x=>{
+    branch(x,GROUND,x,268,0,7);
+    [[-1,-40,110],[1,-40,110],[-1,-86,80],[1,-86,80]].forEach(([dx,dy,len])=>{
+      branch(x,330,x+dx*len,240+dy,dx*20,3.4);});});
+  ctx.fillStyle="rgba(78,124,102,.3)";
+  [[300,190],[1020,190],[300,140],[1020,140],[240,225],[1080,225]].forEach(([x,y])=>{
+    ctx.beginPath();ctx.ellipse(x,y,74,38,0,0,6.28);ctx.fill();});
+  ctx.fillStyle="rgba(255,240,205,.14)";
+  ctx.beginPath();ctx.ellipse(560,GROUND-40,260,90,0,0,6.28);ctx.fill();
+}
+const BG={palace:drawPalace,river:drawRiver,mountain:drawMountain,city:drawCity,bodhi:drawBodhi,nirvana:drawNirvana};
+
+/* ---------- 关卡目标绘制 ---------- */
+function drawTarget(tg,col,camX,t){
+  const x=tg.x-camX,y=tg.y;
+  if(tg.key==="hawk"){
+    ctx.save();ctx.translate(x,y);
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(-52,-16);ctx.quadraticCurveTo(-30,-44,-8,-16);ctx.quadraticCurveTo(-30,-6,-52,-16);ctx.closePath();},-30,-20,26,col.ochre);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(52,-16);ctx.quadraticCurveTo(30,-44,8,-16);ctx.quadraticCurveTo(30,-6,52,-16);ctx.closePath();},30,-20,26,col.ochre);
+    ctx.stroke();
+    shade(0,-2,10,7,col.skin);ctx.stroke();
+    ctx.fillStyle=col.ochre.m;ctx.beginPath();ctx.moveTo(-4,-8);ctx.lineTo(0,-16);ctx.lineTo(4,-8);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }else if(tg.key==="dove"){
+    shadePath(()=>{ctx.beginPath();ctx.ellipse(x,y,16,10,-.2,0,6.28);},x,y,20,col.chalk===C.chalk?{l:"#fffaf0",m:"#f3ead6",d:"#c9b48c"}:PD.skin);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=col.ochre.m;ctx.beginPath();ctx.moveTo(x+14,y-4);ctx.lineTo(x+22,y-2);ctx.lineTo(x+14,y+2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.beginPath();ctx.moveTo(x-2,y-8);ctx.quadraticCurveTo(x-14,y-20,x-22,y-14);ctx.stroke();
+  }else if(tg.key==="king"||tg.key==="prince"||tg.key==="buddha"){
+    const isB=tg.key==="buddha";
+    if(isB)halo(x,y-20,52,col);
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-24,y+42);ctx.quadraticCurveTo(x,y-12,x+24,y+42);ctx.closePath();},x,y+12,38,isB?col.red:col.red);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=col.green.m;ctx.fillRect(x-20,y+12,40,9);
+    necklace(x,y-2,col);
+    shade(x,y-26,15,16,col.skin);ctx.strokeStyle=col.ink;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-26,15,0,6.28);ctx.stroke();
+    if(!isB){ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x,y-38,7,Math.PI,0);ctx.fill();crown(x,y-39,col);}
+    else{ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x,y-38,7,Math.PI,0);ctx.fill();}
+    ctx.strokeStyle=col.skin.m;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x-18,y);ctx.lineTo(x-26,y+26);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+18,y);ctx.lineTo(x+26,y+26);ctx.stroke();
+  }else if(tg.key==="scale"){
+    ctx.strokeStyle=col.ink;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y+40);ctx.lineTo(x,y-30);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-34,y-30);ctx.lineTo(x+34,y-30);ctx.stroke();
+    ctx.lineWidth=1.2;
+    [[-34],[34]].forEach(([dx])=>{
+      ctx.beginPath();ctx.moveTo(x+dx,y-30);ctx.lineTo(x+dx,y-6);ctx.stroke();
+      ctx.beginPath();ctx.arc(x+dx,y-2,12,0,Math.PI);ctx.stroke();});
+    ctx.fillStyle=col.ochre.m;ctx.beginPath();ctx.arc(x,y-34,5,0,6.28);ctx.fill();
+  }else if(tg.key==="river"){
+    ctx.strokeStyle=col.blue.m;ctx.lineWidth=2;
+    for(let i=0;i<4;i++){
+      ctx.beginPath();ctx.moveTo(x-90,y-14+i*10);
+      ctx.quadraticCurveTo(x-40,y-22+i*10,x,y-14+i*10);
+      ctx.quadraticCurveTo(x+40,y-6+i*10,x+90,y-14+i*10);ctx.stroke();}
+  }else if(tg.key==="deer"){
+    shadePath(()=>{ctx.beginPath();ctx.ellipse(x,y,34,18,0,0,6.28);},x,y,38,col.ochre);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.3;ctx.stroke();
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x+24,y-6);ctx.quadraticCurveTo(x+36,y-34,x+44,y-40);ctx.lineTo(x+58,y-38);ctx.lineTo(x+44,y-30);
+      ctx.quadraticCurveTo(x+36,y-4,x+30,y+8);ctx.closePath();},x+42,y-20,22,col.ochre);
+    ctx.stroke();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(x+44,y-42);ctx.lineTo(x+40,y-64);ctx.moveTo(x+42,y-52);ctx.lineTo(x+30,y-60);
+    ctx.moveTo(x+44,y-48);ctx.lineTo(x+56,y-58);ctx.stroke();
+    ctx.lineWidth=2;[-20,-6,14,26].forEach(dx=>{ctx.beginPath();ctx.moveTo(x+dx,y+14);ctx.lineTo(x+dx-2,y+40);ctx.stroke();});
+    ctx.fillStyle=col.green.l;[[-16,-4],[0,-7],[16,-2],[-8,7],[12,5]].forEach(([dx,dy])=>{
+      ctx.beginPath();ctx.arc(x+dx,y+dy,2.8,0,6.28);ctx.fill();});
+  }else if(tg.key==="drowner"){
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-18,y+34);ctx.quadraticCurveTo(x,y-8,x+18,y+34);ctx.closePath();},x,y+10,30,col.blue);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    shade(x,y-22,13,14,col.skin);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-22,13,0,6.28);ctx.stroke();
+    ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x,y-32,6,Math.PI,0);ctx.fill();
+  }else if(tg.key==="cliff"){
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-70,y-58);ctx.lineTo(x-26,y-50);ctx.lineTo(x-36,y+30);ctx.lineTo(x-70,y+30);ctx.closePath();},x-48,y-10,42,col.ochre);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(x-66,y-34);ctx.lineTo(x-32,y-28);ctx.moveTo(x-66,y-6);ctx.lineTo(x-34,y-2);ctx.stroke();
+  }else if(tg.key==="tiger"){
+    shadePath(()=>{ctx.beginPath();ctx.ellipse(x,y,26,13,0,0,6.28);},x,y,30,col.ochre);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    shade(x+26,y-6,10,10,col.ochre);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+26,y-6,10,0,6.28);ctx.stroke();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(x-26,y);ctx.quadraticCurveTo(x-40,y-12,x-46,y-22);ctx.stroke();
+    ctx.lineWidth=1.1;[-8,2,12].forEach(dx=>{ctx.beginPath();ctx.moveTo(x+dx,y-11);ctx.lineTo(x+dx-2,y+11);ctx.stroke();});
+  }else if(tg.key==="stupa"){
+    ctx.fillStyle=col.chalk;ctx.strokeStyle=col.ink;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(x-34,y+44);ctx.lineTo(x+34,y+44);ctx.lineTo(x+22,y+10);ctx.lineTo(x-22,y+10);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-6,22,Math.PI,0);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x,y-52);ctx.stroke();
+    ctx.fillStyle=col.ochre.m;ctx.beginPath();ctx.arc(x,y-54,5,0,6.28);ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(x,y-6,22,0,Math.PI);ctx.stroke();
+  }else if(tg.key==="elephant"){
+    shadePath(()=>{ctx.beginPath();ctx.ellipse(x,y,44,26,0,0,6.28);},x,y,50,col.chalk===C.chalk?{l:"#fffaf0",m:"#efe3c8",d:"#b8a37c"}:PD.skin);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.3;ctx.stroke();
+    shade(x+40,y-18,20,18,col.chalk===C.chalk?{l:"#fffaf0",m:"#efe3c8",d:"#b8a37c"}:PD.skin);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+40,y-18,20,0,6.28);ctx.stroke();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(x+52,y-4);ctx.quadraticCurveTo(x+66,y+16,x+58,y+34);ctx.stroke();
+    ctx.fillStyle=col.ochre.m;
+    ctx.beginPath();ctx.moveTo(x+56,y-24);ctx.lineTo(x+62,y-40);ctx.lineTo(x+48,y-34);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=2.2;
+    [[-28,0],[26,0]].forEach(([dx])=>{ctx.beginPath();ctx.moveTo(x+dx,y+22);ctx.lineTo(x+dx,y+44);ctx.stroke();});
+  }else if(tg.key==="children"){
+    [[-16,0],[16,0]].forEach(([dx])=>{
+      shadePath(()=>{ctx.beginPath();ctx.moveTo(x+dx-11,y+26);ctx.quadraticCurveTo(x+dx,y-4,x+dx+11,y+26);ctx.closePath();},x+dx,y+8,18,col.green);
+      ctx.strokeStyle=col.ink;ctx.lineWidth=1;ctx.stroke();
+      shade(x+dx,y-16,9,10,col.skin);ctx.beginPath();ctx.arc(x+dx,y-16,9,0,6.28);ctx.stroke();
+      ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x+dx,y-23,4.5,Math.PI,0);ctx.fill();});
+  }else if(tg.key==="gate"){
+    ctx.fillStyle=col.red.m;ctx.strokeStyle=col.ink;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(x-46,y+56);ctx.lineTo(x-46,y-20);ctx.lineTo(x-26,y-44);ctx.lineTo(x+26,y-44);
+    ctx.lineTo(x+46,y-20);ctx.lineTo(x+46,y+56);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=col.chalk;
+    ctx.beginPath();ctx.moveTo(x-20,y+56);ctx.lineTo(x-20,y+6);ctx.quadraticCurveTo(x,y-16,x+20,y+6);ctx.lineTo(x+20,y+56);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+  }else if(tg.key==="army"){
+    for(let i=0;i<4;i++){
+      const dx=-36+i*24,dy=(i%2)*12;
+      shadePath(()=>{ctx.beginPath();ctx.moveTo(x+dx-9,y+dy+22);ctx.quadraticCurveTo(x+dx,y+dy-6,x+dx+9,y+dy+22);ctx.closePath();},x+dx,y+dy+6,14,col.red);
+      ctx.strokeStyle=col.ink;ctx.lineWidth=1;ctx.stroke();
+      shade(x+dx,y+dy-12,7,7,col.skin);
+      ctx.strokeStyle=col.ink;ctx.beginPath();ctx.arc(x+dx,y+dy-12,7,0,6.28);ctx.stroke();
+      ctx.strokeStyle=col.ink;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x+dx+6,y+dy-16);ctx.lineTo(x+dx+18,y+dy-30);ctx.stroke();}
+  }else if(tg.key==="demon"){
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-20,y+40);ctx.quadraticCurveTo(x,y-10,x+20,y+40);ctx.closePath();},x,y+12,34,col.green);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    necklace(x,y,col);
+    shade(x,y-24,14,15,col.skin);ctx.strokeStyle=col.ink;ctx.beginPath();ctx.arc(x,y-24,14,0,6.28);ctx.stroke();
+    ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x,y-36,7,Math.PI,0);ctx.fill();
+    ctx.fillStyle=col.red.m;ctx.beginPath();ctx.arc(x-6,y-24,1.5,0,6.28);ctx.fill();
+    ctx.beginPath();ctx.arc(x+6,y-24,1.5,0,6.28);ctx.fill();
+    ctx.strokeStyle=col.green.l;ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.moveTo(x-18,y-6);ctx.quadraticCurveTo(x-42,y+10,x-34,y+34);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+18,y-6);ctx.quadraticCurveTo(x+42,y+10,x+34,y+34);ctx.stroke();
+  }else if(tg.key==="earth"){
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-22,y+36);ctx.quadraticCurveTo(x,y-8,x+22,y+36);ctx.closePath();},x,y+10,32,col.ochre);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    shade(x,y-22,13,14,col.skin);ctx.strokeStyle=col.ink;ctx.beginPath();ctx.arc(x,y-22,13,0,6.28);ctx.stroke();
+    ctx.fillStyle=col.ochre.m;
+    ctx.beginPath();ctx.moveTo(x-16,y-34);ctx.quadraticCurveTo(x,y-50,x+16,y-34);ctx.lineTo(x+12,y-28);ctx.lineTo(x-12,y-28);ctx.closePath();ctx.fill();
+  }else if(tg.key==="monks"){
+    [[-24,0],[0,6],[24,0]].forEach(([dx,dy])=>{
+      shadePath(()=>{ctx.beginPath();ctx.moveTo(x+dx-13,y+dy+30);ctx.quadraticCurveTo(x+dx,y+dy-4,x+dx+13,y+dy+30);ctx.closePath();},x+dx,y+dy+10,20,col.red);
+      ctx.strokeStyle=col.ink;ctx.lineWidth=1;ctx.stroke();
+      shade(x+dx,y+dy-14,9,10,col.skin);
+      ctx.strokeStyle=col.ink;ctx.beginPath();ctx.arc(x+dx,y+dy-14,9,0,6.28);ctx.stroke();
+      ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x+dx,y+dy-20,4.5,Math.PI,0);ctx.fill();});
+  }else if(tg.key==="deva"){
+    halo(x,y-18,40,col);
+    shadePath(()=>{ctx.beginPath();ctx.moveTo(x-18,y+34);ctx.quadraticCurveTo(x,y-10,x+18,y+34);ctx.closePath();},x,y+10,30,col.green);
+    ctx.strokeStyle=col.ink;ctx.lineWidth=1.2;ctx.stroke();
+    shade(x,y-24,12,13,col.skin);ctx.strokeStyle=col.ink;ctx.beginPath();ctx.arc(x,y-24,12,0,6.28);ctx.stroke();
+    ctx.fillStyle=col.ink;ctx.beginPath();ctx.arc(x,y-34,6,Math.PI,0);ctx.fill();
+    ctx.fillStyle=col.ochre.m;
+    for(let i=0;i<7;i++){const a=-1.2+i*.4;
+      ctx.beginPath();ctx.arc(x+34*Math.cos(a),y-60+22*Math.sin(a),2.4,0,6.28);ctx.fill();}
+  }else if(tg.key==="tree"){
+    ctx.strokeStyle=col.ink;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x-34,y+50);ctx.lineTo(x-34,y-10);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+34,y+50);ctx.lineTo(x+34,y-10);ctx.stroke();
+    ctx.fillStyle=col.green.m;
+    [[-34,-24],[34,-24],[0,-40]].forEach(([dx,dy])=>{
+      ctx.beginPath();ctx.ellipse(x+dx,y+dy,46,26,0,0,6.28);ctx.fill();
+      ctx.strokeStyle=col.ink;ctx.lineWidth=1;ctx.stroke();});
+  }
+}
+
+/* ---------- 世界地图绘制 ---------- */
+function drawMap(t){
+  wallBG(["#b39c7c","#d9c7a7","#c8b48f"]);
+  const first=Math.floor(S.cam/440)*440;
+  for(let wx=first-440;wx<S.cam+W+440;wx+=440){
+    ctx.strokeStyle="rgba(92,68,44,.2)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(wx-S.cam,GROUND);ctx.quadraticCurveTo(wx-S.cam+220,-150,wx-S.cam+440,GROUND);ctx.stroke();
+    diamondBand(wx-S.cam,118,440);}
+  pearlBand(0,150,W);
+  const gateX=90-S.cam;
+  if(gateX>-400){
+    const lg=ctx.createLinearGradient(gateX,0,gateX+380,H);
+    lg.addColorStop(0,"rgba(255,238,195,.26)");lg.addColorStop(1,"rgba(255,238,195,0)");
+    ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(gateX-40,0);ctx.lineTo(gateX+130,0);ctx.lineTo(gateX+500,H);ctx.lineTo(gateX+170,H);ctx.closePath();ctx.fill();
+  }
+  DOORS.forEach((d,i)=>{
+    const x=d.x-S.cam;
+    if(x<-200||x>W+200)return;
+    const lit=S.done[i],near=Math.abs(P.x-d.x)<105;
+    ctx.save();
+    if(lit||near){
+      const g=ctx.createRadialGradient(x,d.y-70,10,x,d.y-70,150);
+      g.addColorStop(0,`rgba(245,215,150,${lit?.34:.16})`);g.addColorStop(1,"rgba(245,215,150,0)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,d.y-70,150,0,6.28);ctx.fill();
+    }
+    ctx.fillStyle=lit?"rgba(163,71,47,.5)":"rgba(120,95,68,.35)";
+    ctx.strokeStyle=lit?C.red:C.fadedLine;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-54,d.y);ctx.lineTo(x-54,d.y-96);
+    ctx.quadraticCurveTo(x,d.y-168,x+54,d.y-96);ctx.lineTo(x+54,d.y);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle="rgba(240,220,185,.35)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x-42,d.y);ctx.lineTo(x-42,d.y-92);
+    ctx.quadraticCurveTo(x,d.y-152,x+42,d.y-92);ctx.lineTo(x+42,d.y);ctx.stroke();
+    if(lit){
+      ctx.fillStyle="#f0c98a";
+      for(let k=0;k<7;k++){const a=-2.4+k*.4;
+        ctx.beginPath();ctx.arc(x+70*Math.cos(a),d.y-110+30*Math.sin(a),2.4,0,6.28);ctx.fill();}
+    }
+    ctx.fillStyle=lit?"rgba(244,236,220,.95)":"rgba(244,236,220,.6)";
+    ctx.font="14px 'Songti SC',serif";ctx.textAlign="center";
+    if(near&&!lit){
+      ctx.fillStyle="rgba(245,225,190,.9)";ctx.font="12px 'Songti SC',serif";
+      ctx.fillText("↑ 入窟",x,d.y-186);
+    }
+    ctx.restore();
+  });
+  // 终点藻井
+  const lx=MAP_W-160-S.cam;
+  if(lx>-300&&lx<W+300){
+    const all=S.done.every(Boolean);
+    ctx.strokeStyle=all?C.green:C.fadedLine;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(lx,330,74,0,6.28);ctx.stroke();
+    for(let i=0;i<12;i++){
+      ctx.save();ctx.translate(lx,330);ctx.rotate(i*Math.PI/6);
+      ctx.fillStyle=all?(i%2?C.green2:C.red2):C.faded;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-16,-34,-16,-62,0,-72);
+      ctx.bezierCurveTo(16,-62,16,-34,0,0);ctx.fill();
+      ctx.strokeStyle=all?C.ink:C.fadedLine;ctx.lineWidth=1;ctx.stroke();
+      ctx.restore();}
+    ctx.fillStyle=all?C.green:C.faded;
+    ctx.beginPath();ctx.arc(lx,330,14,0,6.28);ctx.fill();
+    ctx.fillStyle="rgba(244,236,220,.9)";ctx.font="14px 'Songti SC',serif";ctx.textAlign="center";
+    ctx.fillText("藻井",lx,432);
+    if(all&&Math.abs(P.x-(MAP_W-160))<80){
+      ctx.fillStyle="rgba(245,225,190,.95)";ctx.font="12px 'Songti SC',serif";
+      ctx.fillText("↑ 仰观",lx,270);
+    }
+  }
+  floorBG();
+  // 门下榜题（画在地面之后，以免被遮住）
+  DOORS.forEach((d,i)=>{
+    const x=d.x-S.cam;
+    if(x<-200||x>W+200)return;
+    ctx.fillStyle=S.done[i]?"rgba(255,240,214,.96)":"rgba(244,236,220,.72)";
+    ctx.font="14px 'Songti SC',serif";ctx.textAlign="center";
+    ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=6;
+    ctx.fillText((S.done[i]?"✓ ":"")+LEVELS[i].title,x,d.y+34);
+    ctx.shadowBlur=0;
+  });
+  drawDust(t);
+}
+
+/* ---------- 关卡绘制 ---------- */
+function drawLevel(t){
+  const L=LEVELS[S.level];
+  BG[L.bg](t);
+  floorBG();
+  const camX=S.cam;
+  L.targets.forEach(tg=>{
+    const x=tg.x-camX;
+    if(x<-200||x>W+200)return;
+    ctx.save();
+    if(!tg.colored){
+      // 未上色：柔和虚线圈提示此处可补
+      ctx.save();
+      ctx.setLineDash([4,7]);
+      ctx.strokeStyle="rgba(240,215,165,.42)";
+      ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.arc(x,tg.y,tg.r*.98,0,6.28);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      ctx.globalAlpha=.8;drawTarget(tg,PD,camX,t);ctx.restore();
+      ctx.save();
+      const R=tg.r*1.5;
+      ctx.beginPath();ctx.arc(x,tg.y,Math.max(.1,(tg.prog||0)*R),0,6.28);ctx.clip();
+      drawTarget(tg,PF,camX,t);
+      ctx.restore();
+      if(tg.prog>0&&tg.prog<1){
+        const g=ctx.createRadialGradient(x,tg.y,Math.max(0,tg.prog*R-24),x,tg.y,tg.prog*R+8);
+        g.addColorStop(0,"rgba(240,210,150,0)");g.addColorStop(1,"rgba(240,210,150,.26)");
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,tg.y,tg.prog*R+8,0,6.28);ctx.fill();}
+    }else{
+      ctx.globalAlpha=1;drawTarget(tg,PF,camX,t);ctx.restore();
+      const g=ctx.createRadialGradient(x,tg.y,20,x,tg.y,tg.r*1.6);
+      g.addColorStop(0,"rgba(245,215,150,.2)");g.addColorStop(1,"rgba(245,215,150,0)");
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,tg.y,tg.r*1.6,0,6.28);ctx.fill();
+    }
+  });
+  drawDust(t);
+}
+
+/* ---------- 主循环 ---------- */
+let last=performance.now(),DT=1,currentClueIdx=-1,clueEl=document.getElementById("clue");
+function showClue(i){
+  const L=LEVELS[S.level];
+  if(i>=L.targets.length){clueEl.classList.remove("show");return;}
+  clueEl.innerHTML=`<div class="tag">线索 ${i+1} / ${L.targets.length}</div><div class="txt">${L.targets[i].clue}</div>`;
+  clueEl.classList.add("show");
+}
+function update(){
+  const t=performance.now()/1000;
+  const acc=keys.left?-1:keys.right?1:0;
+  P.vx+=(acc*3.5-P.vx)*.18;
+  if(Math.abs(P.vx)<.03)P.vx=0;
+  P.x+=P.vx;
+  if(acc!==0)P.face=acc;
+  if(Math.abs(P.vx)>.3)P.phase+=Math.abs(P.vx)*.09;
+  P.bob=Math.abs(P.vx)>.3?Math.abs(Math.sin(P.phase))*2.5:0;
+  P.vy+=.55;P.y+=P.vy;
+  if(P.y>=GROUND){P.y=GROUND;P.vy=0;P.onGround=true;}
+  const maxX=S.mode==="map"?MAP_W-60:1280;
+  P.x=Math.max(40,Math.min(maxX,P.x));
+
+  if(S.mode==="map"){
+    const target=Math.max(0,Math.min(MAP_W-W,P.x-W*.42));
+    S.cam+=(target-S.cam)*.08;
+    // 门交互
+    let nearDoor=-1;
+    DOORS.forEach((d,i)=>{if(Math.abs(P.x-d.x)<105)nearDoor=i;});
+    S.doorGlow+=((nearDoor>=0?1:0)-S.doorGlow)*.1;
+    P.raise+=((nearDoor>=0?1:0)-P.raise)*.09;
+    if(nearDoor>=0&&keys.action&&!S.done[nearDoor]){
+      keys.action=false;
+      S.mode="level";S.level=nearDoor;S.cam=0;P.x=120;P.vx=0;
+      LEVELS[nearDoor].targets.forEach(tg=>{tg.colored=false;tg.prog=0;});
+      S.targetsLeft=LEVELS[nearDoor].targets.length;
+      S.entering=1;currentClueIdx=-1;
+      document.getElementById("levelTitle").innerHTML=
+        `<div class="k">STORY ${nearDoor+1} · ${LEVELS[nearDoor].en}</div><h2>${LEVELS[nearDoor].title}</h2><div class="s">${LEVELS[nearDoor].sub}</div>`;
+      document.getElementById("levelTitle").classList.add("show");
+      document.getElementById("titleText").textContent=LEVELS[nearDoor].title;
+      document.getElementById("titleEn").textContent=LEVELS[nearDoor].en;
+      setTimeout(()=>document.getElementById("levelTitle").classList.remove("show"),1900);
+      doorTone();updateHints();
+    }
+    // 终点
+    if(S.done.every(Boolean)&&Math.abs(P.x-(MAP_W-160))<90&&keys.action&&!S.endingShown){
+      keys.action=false;S.endingShown=true;chord();
+      setTimeout(()=>document.getElementById("ending").classList.add("show"),900);
+    }
+    if(nearDoor>=0&&S.done[nearDoor]){
+      const el=document.getElementById("clue");
+      el.innerHTML=`<div class="tag">已补壁</div><div class="txt">「${LEVELS[nearDoor].title}」的颜色，已经回来了。</div>`;
+      el.classList.add("show");
+    }
+  }else{
+    S.cam=Math.max(0,Math.min(1280-W,P.x-W*.42));
+    const L=LEVELS[S.level];
+    // 只有「当前线索所指」的目标才能上色：走到别处只是安静地不动，不判错
+    const ci=L.targets.findIndex(tg=>!tg.colored);
+    const tg=L.targets[ci];
+    const near=!!tg&&Math.abs(P.x-tg.x)<110;
+    P.raise+=((near?1:0)-P.raise)*.09;
+    if(near&&Math.abs(P.vx)<1.6){
+      tg.prog=Math.min(1,(tg.prog||0)+.012*DT);
+      if(Math.floor(tg.prog*8)!==Math.floor((tg.prog-.012)*8))note();
+      if(tg.prog>=1&&!tg.colored){
+        tg.colored=true;chord();
+        S.targetsLeft--;
+        setTimeout(()=>{
+          if(S.targetsLeft<=0){
+            S.done[S.level]=true;
+            document.getElementById("doneTitle").textContent=L.title;
+            document.getElementById("doneText").textContent=L.story;
+            document.getElementById("doneCard").classList.add("show");
+            buildMarks();updateMarks();
+          }else{
+            showClue(ci+1);
+          }
+        },420);
+      }
+    }
+    if(currentClueIdx===-1){currentClueIdx=0;showClue(0);}
+  }
+  drawDust(t);
+}
+function updateMarks(){
+  const ms=document.getElementById("marks").children;
+  S.done.forEach((d,i)=>{if(ms[i])ms[i].classList.toggle("on",d);});
+}
+function frame(now){
+  DT=Math.min(3,Math.max(.25,(now-last)/16.667));last=now;
+  update();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const cw=cv.width/DPR,ch=cv.height/DPR,scale=Math.max(cw/W,ch/H);
+  ctx.translate((cw-W*scale)/2,(ch-H*scale)/2);ctx.scale(scale,scale);
+  const t=now/1000;
+  if(S.mode==="map")drawMap(t);else drawLevel(t);
+  drawGirl(S.cam,t);
+  vignette();
+  requestAnimationFrame(frame);
+}
+buildMarks();updateHints();
+document.getElementById("clue").innerHTML=`<div class="tag">莲华窟</div><div class="txt">她循着风沙，误入了一座褪色的佛国。走近窟门，按 ↑ 入内补壁。</div>`;
+document.getElementById("clue").classList.add("show");
+setTimeout(()=>{if(S.mode==="map")document.getElementById("clue").classList.remove("show");},5200);
+window.__game={S,LEVELS,P,DOORS};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

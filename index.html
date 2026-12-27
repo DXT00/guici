@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>莲华窟 · 补壁</title>
+<style>
+:root{
+  --wall:#e7dcc6;      /* 壁底 白垩土黄 */
+  --wall-2:#d9c9ab;    /* 壁底深 */
+  --wall-3:#cbb692;
+  --ink:#3b2a1f;       /* 墨线 */
+  --red:#a3472f;       /* 土红 */
+  --red-2:#c46a48;
+  --green:#4e7c66;     /* 石绿 */
+  --green-2:#7aa38b;
+  --ochre:#c18644;     /* 赭石 */
+  --blue:#416673;      /* 青金 */
+  --faded:#b7a68b;     /* 褪色 */
+  --faded-line:#9c8b72;
+  --paper:#f4ecdc;
+  --shadow:rgba(59,42,31,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+  color:var(--ink);
+  background:#cfc0a4;
+  background-image:
+    radial-gradient(ellipse at 20% 10%,rgba(255,250,238,.35),transparent 55%),
+    radial-gradient(ellipse at 85% 80%,rgba(90,60,35,.15),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(80,60,40,.025) 0 2px,transparent 2px 5px);
+  min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:22px 14px 40px;
+}
+.app{
+  width:100%;max-width:980px;
+  background:var(--wall);
+  border:1px solid #b9a583;
+  box-shadow:0 14px 50px var(--shadow), inset 0 0 90px rgba(120,90,55,.12);
+  border-radius:6px;
+  overflow:hidden;
+  position:relative;
+}
+/* 联珠纹顶边 */
+.pearl-top{
+  height:14px;
+  background:var(--red);
+  background-image:radial-gradient(circle,var(--paper) 2.2px,transparent 2.5px);
+  background-size:14px 14px;
+  background-position:0 50%;
+  border-bottom:2px solid var(--ink);
+}
+header.top{
+  padding:22px 28px 16px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  border-bottom:1px solid rgba(59,42,31,.18);
+  background:linear-gradient(180deg,rgba(255,250,238,.35),transparent);
+}
+.title-wrap h1{
+  font-size:26px;font-weight:600;letter-spacing:.18em;color:var(--red);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.title-wrap .sub{
+  margin-top:6px;font-size:13px;color:#6c5742;letter-spacing:.08em;
+}
+.title-wrap .en{
+  margin-top:3px;font-size:11px;color:#8c775c;letter-spacing:.22em;font-family:Georgia,serif;
+}
+.tools{display:flex;gap:8px;flex-shrink:0}
+.btn-mini{
+  font-family:inherit;font-size:12px;letter-spacing:.06em;
+  padding:6px 11px;border:1px solid var(--faded-line);
+  background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;
+  transition:background .2s,border-color .2s;
+}
+.btn-mini:hover{background:#fff;border-color:var(--red)}
+.btn-mini.off{opacity:.55}
+
+/* 绕窟右旋 进度 */
+nav.path{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 28px;gap:6px;
+  background:var(--wall-2);
+  border-bottom:1px solid rgba(59,42,31,.2);
+}
+.station{
+  display:flex;align-items:center;gap:9px;cursor:pointer;
+  padding:6px 10px;border-radius:4px;transition:background .2s;
+  border:1px solid transparent;
+}
+.station:hover.unlocked{background:rgba(255,250,238,.5)}
+.station .num{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;border:1.5px solid var(--faded-line);
+  color:var(--faded-line);background:var(--wall);transition:all .3s;
+}
+.station .lab{font-size:13px;letter-spacing:.06em;color:#8a765b;white-space:nowrap}
+.station.active .num{border-color:var(--red);background:var(--red);color:var(--paper)}
+.station.active .lab{color:var(--red);font-weight:600}
+.station.done .num{border-color:var(--green);background:var(--green);color:var(--paper)}
+.station.done .lab{color:var(--green)}
+.station.locked{cursor:not-allowed;opacity:.55}
+.conn{flex:1;height:1px;background:var(--faded-line);min-width:10px;max-width:60px;position:relative}
+.conn.lit{background:var(--green)}
+.conn.lit::after{content:"";position:absolute;right:-1px;top:-3px;border-left:6px solid var(--green);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+
+/* 舞台 */
+.stage{padding:30px 32px 34px;min-height:470px;position:relative}
+.scene{display:none;animation:fade .45s ease}
+.scene.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scene-head{text-align:center;margin-bottom:22px}
+.scene-head .kicker{font-size:11px;letter-spacing:.28em;color:var(--ochre);font-family:Georgia,serif}
+.scene-head h2{font-size:21px;letter-spacing:.16em;color:var(--red);margin:5px 0 7px;font-weight:600}
+.scene-head p{font-size:13px;color:#6c5742;line-height:1.8;max-width:640px;margin:0 auto}
+
+/* 通用按钮 */
+.btn{
+  font-family:inherit;font-size:14px;letter-spacing:.14em;
+  padding:11px 30px;border-radius:3px;cursor:pointer;
+  background:var(--red);color:var(--paper);border:1px solid #7d3320;
+  box-shadow:0 3px 0 rgba(90,35,20,.35);
+  transition:transform .12s,box-shadow .12s,background .2s;
+}
+.btn:hover{background:#b95338}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(90,35,20,.35)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--red);box-shadow:none}
+.btn.ghost:hover{background:rgba(163,71,47,.08)}
+.center{text-align:center}
+
+/* 窟门引子 */
+.intro-art{width:100%;max-width:560px;margin:0 auto 18px;display:block}
+.intro-quote{
+  max-width:540px;margin:0 auto 24px;padding:16px 22px;
+  border-left:3px solid var(--red);background:rgba(255,250,238,.45);
+  font-size:14px;line-height:2;color:#5c4634;letter-spacing:.05em;
+}
+
+/* 本生菱格 */
+.diamonds{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.diamond-card{
+  width:210px;cursor:pointer;text-align:center;
+  padding:10px;border:1px solid transparent;border-radius:6px;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.diamond-card:hover{background:rgba(255,250,238,.45);transform:translateY(-2px)}
+.diamond-card.active{border-color:var(--red);background:rgba(255,250,238,.6)}
+.diamond-card svg{width:150px;height:150px;display:block;margin:0 auto}
+.diamond-card .dtitle{font-size:14px;letter-spacing:.1em;color:var(--ink);margin-top:4px}
+.diamond-card.active .dtitle{color:var(--red);font-weight:600}
+.diamond-card .dstate{font-size:11px;color:#8a765b;margin-top:3px;letter-spacing:.06em}
+.diamond-card.complete .dstate{color:var(--green)}
+
+.puzzle-box{
+  background:var(--paper);border:1px solid #c9b590;border-radius:5px;
+  padding:20px 22px;box-shadow:inset 0 0 30px rgba(150,110,60,.06);
+}
+.puzzle-box h3{font-size:16px;letter-spacing:.12em;color:var(--red);margin-bottom:3px}
+.puzzle-box .story-sub{font-size:12px;color:#8a765b;margin-bottom:14px;letter-spacing:.06em}
+.beats{display:flex;flex-direction:column;gap:9px}
+.beat{
+  display:flex;align-items:center;gap:13px;
+  padding:11px 14px;border:1px solid #d2c0a2;border-radius:4px;
+  background:#fbf6ea;cursor:pointer;transition:all .2s;
+}
+.beat:hover:not(.locked){border-color:var(--ochre);background:#fdfaf2}
+.beat.locked{cursor:default;background:#eef3ec;border-color:var(--green-2)}
+@keyframes floatBack{
+  0%{transform:translateY(0);opacity:1}
+  35%{transform:translateY(-7px);opacity:.68}
+  100%{transform:translateY(0);opacity:1}
+}
+.float-back{animation:floatBack .9s cubic-bezier(.22,.61,.36,1)}
+.beat .seal{
+  width:34px;height:34px;border-radius:3px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;color:var(--faded-line);border:1.5px solid var(--faded-line);
+  transition:all .3s;
+}
+.beat.locked .seal{background:var(--green);color:var(--paper);border-color:var(--green)}
+.beat .btxt{font-size:14px;letter-spacing:.04em;line-height:1.5;color:#6c5742;flex:1}
+.beat.locked .btxt{color:var(--ink)}
+.beat .order{
+  font-size:13px;color:var(--green);font-weight:600;width:20px;text-align:center;
+}
+.puzzle-hint{font-size:12px;color:#9c8b72;margin-top:11px;min-height:18px;letter-spacing:.06em;transition:opacity .4s}
+.puzzle-hint.ok{color:var(--green-2)}
+
+/* 伎乐奏乐 */
+.music-layout{display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.devas{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.deva{width:92px;text-align:center}
+.deva svg{width:92px;height:110px;display:block}
+.deva .dn{font-size:11px;color:#8a765b;letter-spacing:.08em;margin-top:2px}
+.deva.lit .dn{color:var(--green)}
+.instruments{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.inst{
+  width:96px;padding:12px 8px 10px;border:1px solid #c5b08e;border-radius:6px;
+  background:var(--paper);cursor:pointer;text-align:center;
+  transition:all .15s;user-select:none;
+}
+.inst:hover{background:#fff;border-color:var(--red)}
+.inst .ico{font-size:26px;display:block;height:34px;line-height:34px;color:var(--ink)}
+.inst .iname{font-size:13px;letter-spacing:.1em;color:var(--ink);margin-top:4px}
+.inst .ipitch{font-size:10px;color:#9c8b72;font-family:Georgia,serif;margin-top:2px}
+.inst.flash{background:var(--red);border-color:var(--red);transform:translateY(-3px)}
+.inst.flash .ico,.inst.flash .iname,.inst.flash .ipitch{color:var(--paper)}
+.inst.playable:hover{border-color:var(--green)}
+.music-status{
+  background:var(--paper);border:1px solid #c9b590;border-radius:5px;
+  padding:16px 20px;max-width:560px;margin:0 auto;text-align:center;
+}
+.music-status .mline{font-size:14px;letter-spacing:.08em;color:var(--ink);min-height:24px}
+.music-status .mline em{color:var(--red);font-style:normal;font-weight:600}
+.music-status .mseq{font-size:12px;color:#8a765b;margin-top:8px;letter-spacing:.18em;min-height:18px}
+.music-status .mseq b{color:var(--green)}
+
+/* 藻井莲华 */
+.lotus-wrap{text-align:center}
+.lotus-svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+.petal{fill:var(--wall-3);stroke:var(--faded-line);stroke-width:1.3;transition:fill .55s ease,stroke .55s ease}
+.petal.lit{fill:var(--red-2);stroke:var(--ink)}
+.petal.lit.alt{fill:var(--green-2)}
+.inner-petal{fill:var(--wall-2);stroke:var(--faded-line);stroke-width:1.1;transition:fill .55s ease,stroke .55s ease}
+.inner-petal.lit{fill:var(--ochre);stroke:var(--ink)}
+.core{fill:var(--wall-3);stroke:var(--faded-line);stroke-width:1.5;transition:fill .6s ease}
+.core.lit{fill:var(--green);stroke:var(--ink)}
+.halo-fig{opacity:.25;transition:opacity .6s ease}
+.halo-fig.lit{opacity:1}
+.ending{
+  margin:20px auto 0;max-width:560px;padding:18px 24px;
+  background:var(--paper);border:1px solid #c9b590;border-radius:5px;
+  opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s;
+}
+.ending.show{opacity:1;transform:none}
+.ending h3{font-size:18px;letter-spacing:.2em;color:var(--red);margin-bottom:8px}
+.ending p{font-size:13px;line-height:2;color:#5c4634;letter-spacing:.05em}
+.ending .stat{margin-top:12px;font-size:12px;color:var(--green);letter-spacing:.1em}
+
+footer.foot{
+  padding:12px 28px;border-top:1px solid rgba(59,42,31,.15);
+  background:var(--wall-2);font-size:11px;color:#8a765b;letter-spacing:.05em;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+@media(max-width:680px){
+  header.top{padding:16px 18px 12px;flex-direction:column}
+  .title-wrap h1{font-size:21px}
+  nav.path{padding:12px 14px}
+  .station .lab{font-size:11px}
+  .station .num{width:24px;height:24px;font-size:11px}
+  .stage{padding:20px 16px 26px;min-height:400px}
+  .diamond-card{width:160px}
+  .diamond-card svg{width:120px;height:120px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="pearl-top"></div>
+  <header class="top">
+    <div class="title-wrap">
+      <h1>莲华窟 · 补壁</h1>
+      <div class="sub">龟兹壁画世界观 · 一座褪色洞窟的修复小记</div>
+      <div class="en">KIZIL · RESTORING THE LOTUS CEILING</div>
+    </div>
+    <div class="tools">
+      <button class="btn-mini" id="soundBtn" title="开关音效">音效：开</button>
+      <button class="btn-mini" id="resetBtn" title="重新开始">重游</button>
+    </div>
+  </header>
+
+  <nav class="path" id="path"></nav>
+
+  <main class="stage" id="stage">
+    <!-- 场景 0：窟门入画 -->
+    <section class="scene show" id="scene0">
+      <div class="scene-head">
+        <div class="kicker">STATION I · THE GATE</div>
+        <h2>窟门 · 入画</h2>
+        <p>风沙漫过库车河岸，窟中的石绿与土红已褪成一片灰褐。你是一位入窟补壁的画师，循着右旋的礼拜之路，把散佚的颜色一点点请回来。</p>
+      </div>
+      <svg class="intro-art" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="20" width="520" height="160" rx="4" fill="#d9c9ab" stroke="#9c8b72" stroke-width="1.5"/>
+        <path d="M20 130 Q150 60 280 120 T540 100 L540 180 L20 180 Z" fill="#cbb692" opacity=".7"/>
+        <path d="M210 20 L210 150 Q280 170 350 150 L350 20 Z" fill="#8c7a60" opacity=".35"/>
+        <path d="M240 20 L240 140 Q280 152 320 140 L320 20 Z" fill="#b7a68b"/>
+        <circle cx="280" cy="78" r="34" fill="none" stroke="#9c8b72" stroke-width="1.5"/>
+        <circle cx="280" cy="78" r="26" fill="none" stroke="#9c8b72" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M280 62 C270 70 268 86 280 96 C292 86 290 70 280 62 Z" fill="#b7a68b" stroke="#9c8b72" stroke-width="1.3"/>
+        <g fill="#9c8b72" opacity=".7">
+          <circle cx="70" cy="52" r="3"/><circle cx="86" cy="52" r="3"/><circle cx="102" cy="52" r="3"/>
+          <circle cx="458" cy="52" r="3"/><circle cx="474" cy="52" r="3"/><circle cx="490" cy="52" r="3"/>
+        </g>
+        <path d="M40 44 H520" stroke="#9c8b72" stroke-width="1" stroke-dasharray="2 6"/>
+        <text x="280" y="170" text-anchor="middle" font-size="12" fill="#6c5742" letter-spacing="4">右 旋 而 入</text>
+      </svg>
+      <div class="intro-quote">「壁非死物，色归则龙天复起。」<br>四壁本生、券顶伎乐、窟顶莲华——三处补毕，藻井自会重开。</div>
+      <div class="center"><button class="btn" id="enterBtn">右旋入窟</button></div>
+    </section>
+
+    <!-- 场景 1：四壁本生 -->
+    <section class="scene" id="scene1">
+      <div class="scene-head">
+        <div class="kicker">STATION II · JATAKA DIAMONDS</div>
+        <h2>四壁 · 本生</h2>
+        <p>菱格之中，本生故事的画面与次第已然散乱。点选一格，依「因 → 缘 → 果」的顺序归位残片，壁画便会重新显色。</p>
+      </div>
+      <div class="diamonds" id="diamonds"></div>
+      <div class="puzzle-box" id="puzzleBox"></div>
+      <div class="center" style="margin-top:20px" id="toMusicWrap" hidden>
+        <button class="btn" id="toMusicBtn">上行 · 至券顶</button>
+      </div>
+    </section>
+
+    <!-- 场景 2：券顶伎乐 -->
+    <section class="scene" id="scene2">
+      <div class="scene-head">
+        <div class="kicker">STATION III · CELESTIAL MUSIC</div>
+        <h2>券顶 · 伎乐</h2>
+        <p>伎乐天手中的琵琶、箜篌、五弦、腰鼓与拍板失了声。听一遍龟兹乐的次第，再依样奏出，乐声一起，天众便次第显形。</p>
+      </div>
+      <div class="devas" id="devas"></div>
+      <div class="instruments" id="instruments"></div>
+      <div class="music-status">
+        <div class="mline" id="mline">按下「示范乐句」静听</div>
+        <div class="mseq" id="mseq"></div>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn ghost" id="demoBtn">示范乐句</button>
+          <button class="btn" id="startRoundBtn" hidden>开始奏乐</button>
+        </div>
+      </div>
+      <div class="center" style="margin-top:20px" id="toLotusWrap" hidden>
+        <button class="btn" id="toLotusBtn">仰观 · 藻井莲华</button>
+      </div>
+    </section>
+
+    <!-- 场景 3：藻井莲华 -->
+    <section class="scene" id="scene3">
+      <div class="scene-head">
+        <div class="kicker">STATION IV · THE LOTUS CEILING</div>
+        <h2>藻井 · 莲华</h2>
+        <p>三处补壁已毕。抬头，窟顶中央那朵大莲花，正一瓣一瓣地重新绽开。</p>
+      </div>
+      <div class="lotus-wrap">
+        <svg class="lotus-svg" id="lotusSvg" viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="ending" id="ending">
+          <h3>莲华重明</h3>
+          <p>土红归土红，石绿归石绿。<br>本生的因果、伎乐的余响，都回到了这方穹顶之上。<br>你收起画笔，右旋一周，退出窟门——身后的莲花仍在静静开着。</p>
+          <div class="stat" id="statLine"></div>
+          <div style="margin-top:16px"><button class="btn" id="againBtn">再游一次</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>取意于龟兹（克孜尔）壁画：菱格本生 · 凹凸晕染 · 龟兹乐舞 · 莲花藻井</span>
+    <span>世界观为艺术化演绎，非宗教供奉用途</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- 状态 ---------- */
+let S;
+function freshState(){
+  return {
+    station:0, unlocked:[true,false,false,false], done:[false,false,false,false],
+    activeStory:0,
+    storyOrder:[ [], [], [] ],   // 每个故事当前已归位的 beat 原始索引序列
+    storyDone:[false,false,false],
+    musicRound:0, musicSeqIdx:0, musicBusy:false, musicInput:false,
+    bloomed:false
+  };
+}
+S = freshState();
+let soundOn = true;
+let audioCtx = null;
+
+/* ---------- 音效：WebAudio 合成拨弦/打击 ---------- */
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function pluck(freq, dur, type){
+  if(!soundOn) return;
+  const c = ac(), t = c.currentTime;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || "triangle";
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.22, t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t+dur+0.02);
+}
+function noiseHit(dur, freq){
+  if(!soundOn) return;
+  const c = ac(), t = c.currentTime;
+  const len = Math.floor(c.sampleRate*dur);
+  const buf = c.createBuffer(1,len,c.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+  const src = c.createBufferSource(); src.buffer = buf;
+  const f = c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq;
+  const g = c.createGain(); g.gain.setValueAtTime(0.35,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f); f.connect(g); g.connect(c.destination);
+  src.start(t);
+}
+function chime(){ pluck(587.33,0.9,"sine"); setTimeout(()=>pluck(880,1.0,"sine"),110); }
+function thud(){ if(!soundOn)return; const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(70,t+0.16);
+  g.gain.setValueAtTime(0.28,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.2);
+}
+
+/* ---------- 数据 ---------- */
+const STORIES = [
+  {
+    title:"尸毗王割肉饲鹰", sub:"施 · 不吝身命",
+    beats:[
+      {seal:"护", txt:"鹰逐白鸽，鸽飞入王怀中求救护"},
+      {seal:"割", txt:"鹰索鸽，王自割股肉以相代偿"},
+      {seal:"秤", txt:"称肉犹轻，王遂举身投于秤上"}
+    ],
+    // 菱格内三个显色区（狗狗/鹰/王）配色
+    colors:["#a3472f","#c18644","#4e7c66"]
+  },
+  {
+    title:"九色鹿", sub:"信 · 不负誓言",
+    beats:[
+      {seal:"救", txt:"溺人于河中呼救，鹿王负之登岸"},
+      {seal:"告", txt:"溺人贪赏，向国王泄露鹿之踪迹"},
+      {seal:"陈", txt:"鹿王当面陈情，王愧而放鹿禁捕"}
+    ],
+    colors:["#416673","#c18644","#4e7c66"]
+  },
+  {
+    title:"萨埵太子舍身饲虎", sub:"悲 · 舍身济物",
+    beats:[
+      {seal:"见", txt:"太子见母虎饥饿，将食其幼崽"},
+      {seal:"舍", txt:"刺颈投崖，以身肉饲虎令得苏息"},
+      {seal:"塔", txt:"兄长收骨，起白塔以志其行"}
+    ],
+    colors:["#c18644","#a3472f","#4e7c66"]
+  }
+];
+
+const INSTRUMENTS = [
+  {id:"pipa", name:"琵琶", pitch:"D4", ico:"♩", freq:293.66, dur:0.9, kind:"pluck"},
+  {id:"konghou", name:"箜篌", pitch:"E4", ico:"♪", freq:329.63, dur:1.1, kind:"pluck"},
+  {id:"wuxian", name:"五弦", pitch:"G4", ico:"♫", freq:392.00, dur:0.9, kind:"pluck"},
+  {id:"yaogu", name:"腰鼓", pitch:"低", ico:"◉", freq:0, dur:0.2, kind:"drum"},
+  {id:"paiban", name:"拍板", pitch:"击", ico:"▮", freq:0, dur:0.12, kind:"clap"}
+];
+function playInst(i){
+  const it = INSTRUMENTS[i];
+  if(it.kind==="pluck") pluck(it.freq,it.dur,"triangle");
+  else if(it.kind==="drum"){ thud(); noiseHit(0.12,220); }
+  else noiseHit(0.09,1600);
+}
+const ROUNDS = [ [0,2,1], [0,3,2,4], [1,4,0,2,3] ]; // 3 轮乐句
+
+/* ---------- 导航 ---------- */
+const STATION_META = [
+  {n:"一", lab:"窟门·入画"},
+  {n:"二", lab:"四壁·本生"},
+  {n:"三", lab:"券顶·伎乐"},
+  {n:"四", lab:"藻井·莲华"}
+];
+function renderNav(){
+  const el = $("#path"); el.innerHTML="";
+  STATION_META.forEach((m,i)=>{
+    if(i>0){
+      const c=document.createElement("div");
+      c.className="conn"+(S.done[i-1]?" lit":"");
+      el.appendChild(c);
+    }
+    const d=document.createElement("div");
+    const cls = !S.unlocked[i] ? "locked" : S.done[i] ? "done" : "";
+    d.className = "station "+(S.station===i?"active ":"")+cls;
+    d.innerHTML = `<span class="num">${S.done[i]?"✓":m.n}</span><span class="lab">${m.lab}</span>`;
+    if(S.unlocked[i]) d.onclick = ()=>go(i);
+    el.appendChild(d);
+  });
+}
+function go(i){
+  if(!S.unlocked[i]) return;
+  S.station=i;
+  document.querySelectorAll(".scene").forEach((s,k)=>s.classList.toggle("show",k===i));
+  renderNav();
+  if(i===1) renderDiamonds(), renderPuzzle();
+  if(i===2) renderMusic();
+  if(i===3) renderLotus();
+}
+function unlock(i){ if(!S.unlocked[i]) S.unlocked[i]=true; }
+function complete(i){ S.done[i]=true; unlock(i+1); renderNav(); }
+
+/* ---------- 场景 1：本生菱格 ---------- */
+function diamondSVG(idx){
+  const st = S.storyOrder[idx], done = S.storyDone[idx];
+  const cols = STORIES[idx].colors;
+  // 三个区域：上(鹰/鹿/虎)、左下(鸽/溺人/太子)、右下(王/王/塔)
+  const active = S.activeStory===idx;
+  let s = `<svg viewBox="0 0 160 160" xmlns="${NS}">`;
+  s += `<polygon points="80,8 152,80 80,152 8,80" fill="#d9c9ab" stroke="${active?'#a3472f':'#9c8b72'}" stroke-width="${active?2:1.4}"/>`;
+  s += `<polygon points="80,18 142,80 80,142 18,80" fill="none" stroke="#9c8b72" stroke-width="1" stroke-dasharray="2 4"/>`;
+  // 三个三角/扇形分区，按已归位数量显色
+  const zones = [
+    "M80,24 L116,60 L44,60 Z",
+    "M32,80 L68,44 L68,116 Z",
+    "M128,80 L92,116 L92,44 Z"
+  ];
+  zones.forEach((d,k)=>{
+    const lit = st.includes(k);
+    s += `<path d="${d}" fill="${lit?cols[k]:'#cbb692'}" stroke="${lit?'#3b2a1f':'#9c8b72'}" stroke-width="1" style="transition:fill .5s"/>`;
+  });
+  // 中心圆（凹凸晕染的头光感）
+  s += `<circle cx="80" cy="80" r="18" fill="${done?'#e7dcc6':'#cbb692'}" stroke="${done?'#a3472f':'#9c8b72'}" stroke-width="1.4"/>`;
+  s += `<circle cx="80" cy="80" r="10" fill="${done?'#4e7c66':'#b7a68b'}" opacity="${done?'.9':'.6'}"/>`;
+  if(done) s += `<text x="80" y="85" text-anchor="middle" font-size="12" fill="#f4ecdc">✓</text>`;
+  s += "</svg>";
+  return s;
+}
+function renderDiamonds(){
+  const el=$("#diamonds"); el.innerHTML="";
+  STORIES.forEach((st,i)=>{
+    const card=document.createElement("div");
+    card.className="diamond-card"+(S.activeStory===i?" active":"")+(S.storyDone[i]?" complete":"");
+    card.innerHTML = diamondSVG(i)
+      + `<div class="dtitle">${st.title}</div>`
+      + `<div class="dstate">${S.storyDone[i]?"已显色":`已归位 ${S.storyOrder[i].length}/3`}</div>`;
+    card.onclick = ()=>{ S.activeStory=i; renderDiamonds(); renderPuzzle(); };
+    el.appendChild(card);
+  });
+}
+function renderPuzzle(hintText, hintOk){
+  const idx=S.activeStory, st=STORIES[idx], order=S.storyOrder[idx];
+  const box=$("#puzzleBox");
+  let h = `<h3>${st.title}</h3><div class="story-sub">${st.sub} · 依因果次第，轻触残片</div><div class="beats">`;
+  // 打乱展示：按固定乱序 [2,0,1] 排列未归位者
+  const displayOrder=[2,0,1];
+  displayOrder.forEach(bi=>{
+    const b=st.beats[bi], locked=order.includes(bi), pos=order.indexOf(bi);
+    h += `<div class="beat${locked?' locked':''}" data-bi="${bi}">
+      <div class="seal">${b.seal}</div>
+      <div class="btxt">${b.txt}</div>
+      <div class="order">${locked?['①','②','③'][pos]:''}</div>
+    </div>`;
+  });
+  h += `</div><div class="puzzle-hint${hintOk?' ok':''}">${hintText||''}</div>`;
+  box.innerHTML=h;
+  box.querySelectorAll(".beat:not(.locked)").forEach(node=>{
+    node.onclick=()=>{
+      const bi=+node.dataset.bi, cur=S.storyOrder[idx];
+      if(cur.includes(bi)) return;
+      if(bi===cur.length){ // 顺次归位
+        cur.push(bi);
+        chime();
+        if(cur.length===3){
+          S.storyDone[idx]=true;
+          renderDiamonds();
+          renderPuzzle(`「${st.title}」已补壁显色。`, true);
+          if(S.storyDone.every(Boolean)){
+            complete(1);
+            $("#toMusicWrap").hidden=false;
+          }
+        } else {
+          renderDiamonds();
+          renderPuzzle("色，一点点回来了。", true);
+        }
+      } else {
+        // 没有「错」：这张残片还没到它该回的时刻，轻轻浮起、落回原处
+        node.classList.remove("float-back"); void node.offsetWidth; node.classList.add("float-back");
+        const hint=$("#puzzleBox .puzzle-hint");
+        if(hint) hint.textContent="且待它该回的那一笔。";
+      }
+    };
+  });
+  $("#toMusicWrap").hidden = !S.storyDone.every(Boolean);
+}
+
+/* ---------- 场景 2：伎乐奏乐 ---------- */
+function devaSVG(lit, name){
+  const halo = lit?"#4e7c66":"#b7a68b", body=lit?"#a3472f":"#cbb692", skin=lit?"#e7dcc6":"#cbb692";
+  return `<svg viewBox="0 0 92 110" xmlns="${NS}">
+    <circle cx="46" cy="34" r="24" fill="none" stroke="${halo}" stroke-width="2"/>
+    <circle cx="46" cy="34" r="19" fill="none" stroke="${halo}" stroke-width="0.8" stroke-dasharray="2 3"/>
+    <circle cx="46" cy="34" r="11" fill="${skin}" stroke="#3b2a1f" stroke-width="1"/>
+    <path d="M32 52 Q46 46 60 52 L64 92 Q46 100 28 92 Z" fill="${body}" stroke="#3b2a1f" stroke-width="1"/>
+    <path d="M34 56 Q46 66 58 56" fill="none" stroke="${halo}" stroke-width="2"/>
+    <path d="M26 60 Q18 72 30 76" fill="none" stroke="#3b2a1f" stroke-width="1.2"/>
+    <path d="M66 60 Q74 72 62 76" fill="none" stroke="#3b2a1f" stroke-width="1.2"/>
+  </svg>`;
+}
+function renderMusic(){
+  // 伎乐天
+  const dv=$("#devas"); dv.innerHTML="";
+  ["天后","伎乐","飞天"].forEach((n,i)=>{
+    const lit=i<S.musicRound;
+    const d=document.createElement("div"); d.className="deva"+(lit?" lit":"");
+    d.innerHTML=devaSVG(lit,n)+`<div class="dn">${n}${lit?' · 显形':''}</div>`;
+    dv.appendChild(d);
+  });
+  // 乐器
+  const ins=$("#instruments");
+  if(!ins.childElementCount){
+    INSTRUMENTS.forEach((it,i)=>{
+      const b=document.createElement("div"); b.className="inst";
+      b.innerHTML=`<span class="ico">${it.ico}</span><div class="iname">${it.name}</div><div class="ipitch">${it.pitch}</div>`;
+      b.onclick=()=>{ if(S.musicInput){ onPlayerNote(i); } else { flash(i); playInst(i); } };
+      ins.appendChild(b);
+    });
+  }
+  if(S.musicRound>=ROUNDS.length){
+    $("#mline").innerHTML="乐声已合，<em>伎乐天众尽皆显形</em>。";
+    $("#mseq").innerHTML = ROUNDS.map(r=>r.map(i=>INSTRUMENTS[i].name).join("·")).join("　/　");
+    $("#demoBtn").hidden=true; $("#startRoundBtn").hidden=true;
+    $("#toLotusWrap").hidden=false;
+  } else {
+    $("#toLotusWrap").hidden=true;
+    $("#mline").innerHTML=`第 <em>${S.musicRound+1}</em> / ${ROUNDS.length} 乐句 · 静听，而后随手应和`;
+    $("#demoBtn").hidden=false;
+    $("#startRoundBtn").hidden=true;
+    $("#mseq").textContent="";
+  }
+}
+function flash(i){
+  const node=$("#instruments").children[i];
+  if(!node) return;
+  node.classList.add("flash");
+  setTimeout(()=>node.classList.remove("flash"),300);
+}
+function demoSequence(){
+  if(S.musicBusy || S.musicRound>=ROUNDS.length) return;
+  S.musicBusy=true; S.musicInput=false;
+  $("#startRoundBtn").hidden=true;
+  const seq=ROUNDS[S.musicRound];
+  $("#mline").innerHTML="静听龟兹乐句……";
+  $("#mseq").textContent=seq.map(i=>"·").join(" ");
+  let k=0;
+  function step(){
+    if(k>=seq.length){
+      $("#mline").innerHTML="轮到你了，<em>随手应和</em>。";
+      $("#mseq").innerHTML=seq.map(()=>"○").join(" ");
+      S.musicInput=true; S.musicSeqIdx=0; S.musicBusy=false;
+      return;
+    }
+    flash(seq[k]); playInst(seq[k]); k++;
+    setTimeout(step,520);
+  }
+  setTimeout(step,420);
+}
+function onPlayerNote(i){
+  const seq=ROUNDS[S.musicRound];
+  if(i===seq[S.musicSeqIdx]){
+    flash(i); playInst(i);
+    S.musicSeqIdx++;
+    const marks=seq.map((_,k)=>k<S.musicSeqIdx?"●":"○").join(" ");
+    $("#mseq").innerHTML=marks;
+    if(S.musicSeqIdx>=seq.length){
+      S.musicInput=false;
+      S.musicRound++;
+      chime();
+      if(S.musicRound>=ROUNDS.length){
+        complete(2);
+      }
+      renderMusic();
+    }
+  } else {
+    // 没有「错音」：这一声尚未轮到，轻轻浮回，静静等下一声
+    const node=$("#instruments").children[i];
+    if(node){ node.classList.remove("float-back"); void node.offsetWidth; node.classList.add("float-back"); }
+  }
+}
+
+/* ---------- 场景 3：藻井莲华 ---------- */
+function buildLotus(){
+  const svg=$("#lotusSvg");
+  let s=`<circle cx="230" cy="230" r="214" fill="#d9c9ab" stroke="#9c8b72" stroke-width="2"/>`;
+  s+=`<circle cx="230" cy="230" r="204" fill="none" stroke="#9c8b72" stroke-width="1" stroke-dasharray="2 5"/>`;
+  // 环列 8 尊天人
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4 - Math.PI/2, x=230+182*Math.cos(a), y=230+182*Math.sin(a);
+    s+=`<g class="halo-fig" data-i="${i}">
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="none" stroke="#5c8468" stroke-width="1.4"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#a3472f" stroke="#3b2a1f" stroke-width="0.8"/>
+      <path d="M${(x-9).toFixed(1)},${(y+20).toFixed(1)} Q${x.toFixed(1)},${(y+12).toFixed(1)} ${(x+9).toFixed(1)},${(y+20).toFixed(1)}" fill="none" stroke="#3b2a1f" stroke-width="1.2"/>
+    </g>`;
+  }
+  // 外层 16 瓣
+  for(let i=0;i<16;i++){
+    const ang=i*22.5;
+    const alt = i%2 ? " alt" : "";
+    s+=`<g transform="rotate(${ang} 230 230)">
+      <path class="petal${alt}" data-i="${i}" d="M230,230 C206,168 206,102 230,66 C254,102 254,168 230,230 Z"/>
+    </g>`;
+  }
+  // 内层 8 瓣
+  for(let i=0;i<8;i++){
+    const ang=i*45+22.5;
+    s+=`<g transform="rotate(${ang} 230 230)">
+      <path class="inner-petal" data-i="${i}" d="M230,230 C216,190 216,148 230,124 C244,148 244,190 230,230 Z"/>
+    </g>`;
+  }
+  s+=`<circle class="core" cx="230" cy="230" r="30"/>`;
+  s+=`<circle cx="230" cy="230" r="18" fill="none" stroke="#9c8b72" stroke-width="1"/>`;
+  svg.innerHTML=s;
+}
+function renderLotus(){
+  const svg=$("#lotusSvg");
+  if(!svg.childElementCount) buildLotus();
+  const ending=$("#ending");
+  if(S.bloomed){ ending.classList.add("show"); return; }
+  // 逐瓣绽放
+  S.bloomed=true;
+  const petals=[...svg.querySelectorAll(".petal,.inner-petal")];
+  const figs=[...svg.querySelectorAll(".halo-fig")];
+  let step=0;
+  const timer=setInterval(()=>{
+    if(step<petals.length){
+      petals[step].classList.add("lit");
+      if(step%4===0) pluck([293.66,329.63,392,440,523.25][(step/4)%5],0.6,"sine");
+    }
+    step++;
+    if(step>=petals.length){
+      clearInterval(timer);
+      svg.querySelector(".core").classList.add("lit");
+      figs.forEach((f,k)=>setTimeout(()=>f.classList.add("lit"),k*90));
+      chime();
+      $("#statLine").textContent="补壁三处 · 本生 3 / 3 · 伎乐 3 / 3 · 莲华重开";
+      setTimeout(()=>ending.classList.add("show"),700);
+    }
+  },75);
+}
+
+/* ---------- 绑定 ---------- */
+$("#enterBtn").onclick=()=>{ complete(0); go(1); chime(); };
+$("#toMusicBtn").onclick=()=>{ go(2); };
+$("#toLotusBtn").onclick=()=>{ go(3); };
+$("#demoBtn").onclick=demoSequence;
+$("#startRoundBtn").onclick=demoSequence;
+$("#againBtn").onclick=()=>{
+  S=freshState();
+  document.querySelectorAll(".scene").forEach((s,k)=>s.classList.toggle("show",k===0));
+  $("#lotusSvg").innerHTML="";
+  $("#ending").classList.remove("show");
+  $("#instruments").innerHTML="";
+  $("#toMusicWrap").hidden=true; $("#toLotusWrap").hidden=true;
+  renderNav(); chime();
+};
+$("#soundBtn").onclick=function(){
+  soundOn=!soundOn; this.textContent="音效："+(soundOn?"开":"关"); this.classList.toggle("off",!soundOn);
+  if(soundOn) chime();
+};
+$("#resetBtn").onclick=()=>$("#againBtn").click();
+
+renderNav();
+})();
+</script>
+</body>
+</html>
