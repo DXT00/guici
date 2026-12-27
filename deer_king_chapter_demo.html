@@ -47,28 +47,62 @@ function mural(x,y,lit){g.fillStyle='#9c7d68';g.fillRect(x-100,y-190,200,190);g.
 function fragment(x,y,i){let bob=Math.sin(t*2+i)*9;g.save();g.translate(x,y+bob);g.rotate(Math.sin(t+i)*.08);g.shadowColor='#fff0b0';g.shadowBlur=24;g.fillStyle='#e7d5a5';g.beginPath();g.moveTo(0,-24);g.lineTo(19,-4);g.lineTo(8,22);g.lineTo(-18,10);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle='#a77c59';g.stroke();g.restore()}
 function deer(x,y,s,king=false){let bob=Math.sin(t*3+(king?1:0))*3,leg=Math.sin(t*7+(king?1:0))*9;g.save();g.translate(x,y+bob);g.scale(s,s);g.fillStyle=king?'#a56f48':'#c18a57';g.beginPath();g.ellipse(0,-28,43,22,0,0,7);g.fill();g.beginPath();g.ellipse(35,-48,17,14,-.3,0,7);g.fill();g.strokeStyle='#70503b';g.lineWidth=5;for(let i of [-25,20]){g.beginPath();g.moveTo(i,-18);g.lineTo(i+leg*.25,-2);g.stroke()}g.strokeStyle='#805a3c';g.lineWidth=3;g.beginPath();g.moveTo(43,-57);g.lineTo(46,-78);g.lineTo(39,-89);g.moveTo(46,-78);g.lineTo(57,-90);g.moveTo(44,-70);g.lineTo(32,-80);g.stroke();if(king){g.strokeStyle='#e8d3a0';g.lineWidth=4;g.beginPath();g.moveTo(32,-59);g.lineTo(23,-91);g.lineTo(11,-105);g.moveTo(23,-91);g.lineTo(36,-108);g.moveTo(43,-60);g.lineTo(53,-91);g.lineTo(68,-103);g.stroke();g.shadowColor='#ffe6a4';g.shadowBlur=25;g.fillStyle='#f4d99b';g.beginPath();g.arc(0,-28,5,0,7);g.fill()}g.fillStyle='#392d28';g.beginPath();g.arc(41,-50,2.4,0,7);g.fill();g.restore()}
 function drawGirl(){
- let x=player.x-cam,y=player.y+Math.abs(Math.sin(player.step))*2,walk=Math.sin(player.step)*5;
- g.save();g.translate(x,y);g.scale(player.face*.9,.9);
- // 飞天式长飘带：从肩后舒展，不戴帽冠
- g.strokeStyle='#83a99d';g.lineWidth=5;g.lineCap='round';
- g.beginPath();g.moveTo(-5,-52);g.bezierCurveTo(-48,-75,-64,-34,-92,-48+Math.sin(t*2)*9);g.bezierCurveTo(-68,-8,-42,-23,-30,-7);g.stroke();
- g.strokeStyle='#c79a78';g.lineWidth=3;g.beginPath();g.moveTo(7,-48);g.bezierCurveTo(44,-82,70,-58,91,-78+Math.sin(t*1.7)*10);g.bezierCurveTo(70,-27,45,-28,27,-10);g.stroke();
- // 酒红色长裙，壁画式简化衣褶
- g.fillStyle='#713f49';g.beginPath();g.moveTo(-9,-47);g.quadraticCurveTo(-24,-26,-30,0);g.quadraticCurveTo(0,10,31,0);g.quadraticCurveTo(18,-28,10,-47);g.closePath();g.fill();
- g.strokeStyle='#b17b68';g.lineWidth=1.5;g.beginPath();g.moveTo(-5,-37);g.quadraticCurveTo(-3,-16,-16,0);g.moveTo(5,-36);g.quadraticCurveTo(10,-17,17,0);g.stroke();
- // 纤细手臂与小腿
- g.strokeStyle='#b98e79';g.lineWidth=4;g.beginPath();g.moveTo(-7,-42);g.quadraticCurveTo(-23,-32,-30,-20);g.moveTo(8,-42);g.quadraticCurveTo(20,-36,27,-26);g.stroke();
- g.strokeStyle='#513b3b';g.lineWidth=3;g.beginPath();g.moveTo(-8,-7);g.lineTo(-12,7+walk);g.moveTo(8,-7);g.lineTo(13,7-walk);g.stroke();
- // 头发自然盘起，无帽子、无头巾、无现代配饰
- g.fillStyle='#477d76';g.beginPath();g.ellipse(0,-56,10,12,0,0,Math.PI*2);g.fill();g.beginPath();g.arc(0,-66,5,0,Math.PI*2);g.fill();
- g.fillStyle='#c49a83';g.beginPath();g.ellipse(0,-49,7,9,0,0,Math.PI*2);g.fill();
- // 举起的古朴火炬：木柄、铜托、真实火焰形
- g.strokeStyle='#72513a';g.lineWidth=4;g.beginPath();g.moveTo(27,-26);g.lineTo(39,-62);g.stroke();
- g.fillStyle='#a77a4e';g.beginPath();g.moveTo(32,-55);g.lineTo(44,-55);g.lineTo(42,-49);g.lineTo(30,-49);g.closePath();g.fill();
- let flick=Math.sin(t*13)*3;
- g.shadowColor='#ffbf68';g.shadowBlur=22;g.fillStyle='#f2a64e';g.beginPath();g.moveTo(31,-57);g.quadraticCurveTo(23,-72,36,-84-flick);g.quadraticCurveTo(48,-70,40,-57);g.closePath();g.fill();
- g.fillStyle='#ffe5a0';g.beginPath();g.moveTo(35,-57);g.quadraticCurveTo(31,-68,37,-75-flick*.5);g.quadraticCurveTo(43,-65,39,-57);g.closePath();g.fill();g.shadowBlur=0;
- let glow=g.createRadialGradient(37,-67,2,37,-67,78);glow.addColorStop(0,'#ffdb8b66');glow.addColorStop(1,'#ffe5a000');g.fillStyle=glow;g.beginPath();g.arc(37,-67,78,0,Math.PI*2);g.fill();
+ let x=player.x-cam,y=player.y+Math.abs(Math.sin(player.step))*1.5;
+ let moving=Math.abs(player.vx)>.2, airborne=!player.on;
+ let phase=player.step, stride=moving?Math.sin(phase)*7:Math.sin(t*1.6)*1.2;
+ let cloth=Math.sin(t*2.2)*4+(moving?Math.sin(phase*1.15)*5:0);
+ g.save();g.translate(x,y);g.scale(player.face*.92,.92);
+ // 轻柔的落地影与水彩晕染
+ g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,3,26,5,0,0,Math.PI*2);g.fill();
+ // 飞天飘带：两层矿物青绿与浅赭粉，随风连续摆动
+ function ribbon(color,width,offset,amp){
+   g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';
+   g.beginPath();g.moveTo(-7,-57+offset);
+   g.bezierCurveTo(-36,-78+Math.sin(t*1.7+offset)*amp,-55,-38+Math.sin(t*1.4+offset)*amp,-91,-51+Math.sin(t*2+offset)*amp);
+   g.bezierCurveTo(-69,-13+Math.sin(t*1.8+offset)*amp,-45,-30+Math.sin(t*1.3+offset)*amp,-27,-14);
+   g.stroke();
+ }
+ ribbon('#6f9c91aa',5,0,9);ribbon('#9bbab0aa',2.2,4,8);
+ ribbon('#c98e80aa',4,7,10);
+ // 后摆长裙：层叠水彩色面与柔软衣褶
+ let hem=cloth+(airborne?-9:0);
+ let robe=g.createLinearGradient(-24,-52,25,5);robe.addColorStop(0,'#9b5b5c');robe.addColorStop(.52,'#793e4b');robe.addColorStop(1,'#563843');
+ g.fillStyle=robe;g.beginPath();g.moveTo(-8,-53);g.quadraticCurveTo(-25,-36,-29,-12);g.quadraticCurveTo(-35,-2,-25,2);g.quadraticCurveTo(-8,8,7,4);g.quadraticCurveTo(22,8,30,1);g.quadraticCurveTo(22,-18,12,-51);g.closePath();g.fill();
+ // 飘动裙角，跑跳时向后扬起
+ g.fillStyle='#a96868a8';g.beginPath();g.moveTo(-17,-20);g.quadraticCurveTo(-37,-8,-49,hem-4);g.quadraticCurveTo(-27,8,-9,2);g.quadraticCurveTo(-17,-7,-17,-20);g.fill();
+ g.fillStyle='#c18478a0';g.beginPath();g.moveTo(-7,-18);g.quadraticCurveTo(-15,-3,-26,4);g.quadraticCurveTo(-3,9,10,2);g.quadraticCurveTo(2,-7,-7,-18);g.fill();
+ // 金赭色腰带与衣褶
+ g.strokeStyle='#d2aa78';g.lineWidth=2;g.beginPath();g.moveTo(-10,-39);g.quadraticCurveTo(0,-34,12,-40);g.stroke();
+ g.strokeStyle='#d7aa8a88';g.lineWidth=1.5;g.beginPath();g.moveTo(-5,-33);g.quadraticCurveTo(-13,-15,-19,0);g.moveTo(4,-32);g.quadraticCurveTo(7,-14,15,1);g.moveTo(10,-28);g.quadraticCurveTo(20,-12,24,-2);g.stroke();
+ // 身体与肩袖，保持明确的右向侧身轮廓
+ g.fillStyle='#b98170';g.beginPath();g.moveTo(-7,-58);g.quadraticCurveTo(1,-64,10,-55);g.lineTo(13,-39);g.quadraticCurveTo(3,-34,-10,-42);g.closePath();g.fill();
+ g.fillStyle='#a96761';g.beginPath();g.moveTo(-8,-53);g.quadraticCurveTo(-19,-46,-22,-36);g.quadraticCurveTo(-10,-33,-3,-43);g.closePath();g.fill();
+ // 侧身手臂：后臂随步伐摆动，前臂举起火炬
+ g.strokeStyle='#bd8d78';g.lineCap='round';g.lineWidth=4;
+ g.beginPath();g.moveTo(-7,-48);g.quadraticCurveTo(-18,-39,-23,-29+stride*.25);g.stroke();
+ g.beginPath();g.moveTo(8,-49);g.quadraticCurveTo(19,-47,27,-57);g.lineTo(35,-74);g.stroke();
+ // 小腿与足部，左右腿交替迈步
+ g.strokeStyle='#604447';g.lineWidth=3.2;
+ g.beginPath();g.moveTo(-8,-5);g.lineTo(-12+stride,-1);g.lineTo(-18+stride,2);g.moveTo(8,-5);g.lineTo(11-stride,-1);g.lineTo(18-stride,2);g.stroke();
+ g.strokeStyle='#c18d78';g.lineWidth=2.2;g.beginPath();g.moveTo(-18+stride,2);g.lineTo(-12+stride,2);g.moveTo(18-stride,2);g.lineTo(23-stride,2);g.stroke();
+ // 颈部与脸部：鼻尖朝右，只有极简壁画式五官
+ g.fillStyle='#c9957d';g.beginPath();g.moveTo(-2,-65);g.lineTo(8,-65);g.lineTo(10,-55);g.lineTo(3,-50);g.closePath();g.fill();
+ g.fillStyle='#d7a58d';g.beginPath();g.moveTo(-4,-79);g.quadraticCurveTo(7,-85,14,-76);g.quadraticCurveTo(19,-69,13,-61);g.quadraticCurveTo(9,-55,1,-61);g.quadraticCurveTo(-5,-68,-4,-79);g.fill();
+ g.fillStyle='#513b38';g.beginPath();g.arc(11,-72,1.3,0,Math.PI*2);g.fill();
+ g.strokeStyle='#a36f63';g.lineWidth=1;g.beginPath();g.moveTo(15,-68);g.lineTo(18,-66);g.stroke();
+ // 青绿色盘发与后梳发束，不加帽子或头巾
+ g.fillStyle='#315f5b';g.beginPath();g.ellipse(-3,-82,12,8,-.25,0,Math.PI*2);g.fill();
+ g.beginPath();g.arc(-8,-87,6,0,Math.PI*2);g.fill();
+ g.fillStyle='#477f75';g.beginPath();g.ellipse(-13,-77,8,4,-.45,0,Math.PI*2);g.fill();
+ g.strokeStyle='#83a99b';g.lineWidth=1.3;g.beginPath();g.arc(-8,-87,4,.2,Math.PI*1.5);g.stroke();
+ // 木柄、铜托与双层火焰
+ g.strokeStyle='#65472f';g.lineWidth=4;g.beginPath();g.moveTo(29,-55);g.lineTo(42,-88);g.stroke();
+ g.fillStyle='#b18a58';g.beginPath();g.moveTo(37,-79);g.lineTo(49,-76);g.lineTo(47,-71);g.lineTo(35,-74);g.closePath();g.fill();
+ let flick=Math.sin(t*13)*3+Math.sin(t*7)*1.5;
+ g.shadowColor='#ffc36d';g.shadowBlur=18;g.fillStyle='#e99a43';g.beginPath();g.moveTo(37,-80);g.quadraticCurveTo(29,-94,43,-108-flick);g.quadraticCurveTo(55,-94,47,-78);g.closePath();g.fill();
+ g.fillStyle='#ffe8a6';g.beginPath();g.moveTo(41,-80);g.quadraticCurveTo(38,-91,45,-99-flick*.4);g.quadraticCurveTo(50,-89,46,-79);g.closePath();g.fill();g.shadowBlur=0;
+ // 火炬照亮脸侧与前襟的暖色反光
+ g.globalAlpha=.22;g.fillStyle='#f6bd76';g.beginPath();g.ellipse(12,-54,9,17,-.25,0,Math.PI*2);g.fill();g.globalAlpha=1;
  g.restore()
 }
 function draw(){
