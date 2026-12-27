@@ -21,7 +21,37 @@ $('closeFullscreenHelp').addEventListener('click',()=>$('fullscreenHelp').classL
 function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!document.fullscreenElement);document.body.classList.toggle('is-standalone',!!(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone));}
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
 let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
-const key={left:false,right:false,jump:false,action:false};let actionWas=false;
+const key={left:false,right:false,jump:false,action:false};let actionWas=false, jumpStarted=0, torchUntil=0;
+/* Amo frame assets: keep the procedural renderer as a safe loading fallback. */
+const amoSpriteSpec={
+ idle:{count:6,fps:7.5,path:'assets/Art/Characters/Amo/idle/amo_idle_'},
+ walk:{count:8,fps:10,path:'assets/Art/Characters/Amo/walk/amo_walk_'},
+ jump:{count:6,fps:9,path:'assets/Art/Characters/Amo/jump/amo_jump_'},
+ torch:{count:6,fps:8,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
+};
+const amoSprites={idle:[],walk:[],jump:[],torch:[]};
+let amoSpriteLoaded=0,amoSpriteFailed=0;
+for(const [action,spec] of Object.entries(amoSpriteSpec)){
+ for(let i=0;i<spec.count;i++){
+  const img=new Image();img.decoding='async';
+  img.onload=()=>{amoSpriteLoaded++;};img.onerror=()=>{amoSpriteFailed++;};
+  img.src=spec.path+String(i).padStart(2,'0')+'.png';amoSprites[action].push(img);
+ }
+}
+function getAmoFrame(now){
+ let action='idle';
+ if(now<torchUntil)action='torch';
+ else if(!player.on)action='jump';
+ else if(Math.abs(player.vx)>.2)action='walk';
+ const spec=amoSpriteSpec[action],frames=amoSprites[action];
+ let frame;
+ if(action==='jump'||action==='torch'){
+  const started=action==='jump'?jumpStarted:(torchUntil-6*1000/spec.fps);
+  frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-started)*spec.fps/1000));
+ }else frame=Math.floor(now*spec.fps/1000)%spec.count;
+ const img=frames[frame];return img&&img.complete&&img.naturalWidth?img:null;
+}
+
 
 function resize(){dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr}addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k){key[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k)key[k]=false});
@@ -32,7 +62,7 @@ function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;play
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
- else if(scene===1&&near(920,ground,170)){setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+ else if(scene===1&&near(920,ground,170)){torchUntil=performance.now()+750;setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
  else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('THE LITTLE FAWN','一只小鹿被藤蔓与雾气困住，听见脚步便怯怯后退。阿墨放低灯火，等待它靠近。','走近小鹿，按 E / 伸出手');}
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
@@ -45,7 +75,7 @@ function update(dt){
  if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  let a=(key.right?1:0)-(key.left?1:0);player.vx=a*5.2;player.x+=player.vx*dt;if(a)player.face=a;
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
- if(key.jump&&player.on){player.vy=-11;player.on=false}
+ if(key.jump&&player.on){player.vy=-11;player.on=false;jumpStarted=performance.now()}
  player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true}
  player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
  if(scene===3){
@@ -112,7 +142,7 @@ function deer(x,y,s,king=false){
  g.fillStyle='#fff3c9';for(let i=0;i<9;i++){g.beginPath();g.arc(-24+i*7,-42-(i%3)*7,2,0,7);g.fill()}}
  g.fillStyle='#44352e';g.beginPath();g.arc(43,-65,2.2,0,7);g.fill();g.restore();
 }
-function drawGirl(){
+function drawGirlFallback(){
  let x=player.x-cam,y=player.y+Math.abs(Math.sin(player.step))*1.5;
  let moving=Math.abs(player.vx)>.2, airborne=!player.on;
  let phase=player.step, stride=moving?Math.sin(phase)*7:Math.sin(t*1.6)*1.2;
@@ -170,6 +200,15 @@ function drawGirl(){
  // 火炬照亮脸侧与前襟的暖色反光
  g.globalAlpha=.22;g.fillStyle='#f6bd76';g.beginPath();g.ellipse(12,-54,9,17,-.25,0,Math.PI*2);g.fill();g.globalAlpha=1;
  g.restore()
+}
+function drawGirl(){
+ const img=getAmoFrame(performance.now());
+ if(!img){drawGirlFallback();return;}
+ const x=player.x-cam,y=player.y;
+ g.save();g.translate(x,y);if(player.face<0)g.scale(-1,1);
+ const drawHeight=178,drawWidth=drawHeight*(img.naturalWidth/img.naturalHeight);
+ g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,2,drawWidth*.19,4,0,0,Math.PI*2);g.fill();
+ g.globalAlpha=.98;g.drawImage(img,-drawWidth*.5,-drawHeight,drawWidth,drawHeight);g.restore();
 }
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
