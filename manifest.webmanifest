@@ -1,0 +1,23 @@
+{
+  "name": "龟兹：壁中梦",
+  "short_name": "壁中梦",
+  "description": "龟兹壁画主题横版探索游戏",
+  "start_url": "/deer_king_chapter_demo.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#211b1b",
+  "theme_color": "#211b1b",
+  "icons": [
+    {
+      "src": "/kucha-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
