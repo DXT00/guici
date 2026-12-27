@@ -31,7 +31,7 @@ function update(dt){
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
  if(key.jump&&player.on){player.vy=-11;player.on=false}
  player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true}
- player.x=Math.max(40,Math.min(1200,player.x));cam=Math.max(0,Math.min(560,player.x-640));
+ player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
  if(scene===3){for(let i=0;i<3;i++){let x=[300,660,1000][i];if(!collected[i]&&near(x,ground-100,48)){collected[i]=true;shards++;}}}
  if(key.action&&!actionWas)interact();actionWas=key.action;
  if(scene===0&&player.x>760)text('AWAKENING','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她举起一支古朴火炬，火焰在幽暗石窟里轻轻摇曳。','向右走，靠近石窟深处'); 
