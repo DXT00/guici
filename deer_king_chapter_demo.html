@@ -8,6 +8,7 @@
 <script>
 (()=>{'use strict';
 const c=document.querySelector('#c'),g=c.getContext('2d'),W=1280,H=720,ground=590;
+const $=id=>document.getElementById(id);
 // 全屏必须由用户手势触发；Android/桌面支持 Fullscreen API，iOS Safari 需添加到主屏幕。
 async function enterImmersive(){
  let entered=false;
@@ -21,7 +22,7 @@ function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!d
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
 let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
 const key={left:false,right:false,jump:false,action:false};let actionWas=false;
-const $=id=>document.getElementById(id);
+
 function resize(){dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr}addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k){key[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k)key[k]=false});
 document.querySelectorAll('.key').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();key[k]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{key[k]=false}))});
