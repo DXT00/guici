@@ -167,8 +167,8 @@ function draw(){
  for(let i=0;i<8;i++)tree(i*190+35,ground,1.05+(i%3)*.18,i);
  // 石台前景：断层、苔藓和水彩边缘
  let stone=g.createLinearGradient(0,500,0,720);stone.addColorStop(0,'#74675b');stone.addColorStop(1,'#514e47');g.fillStyle=stone;
- g.beginPath();g.moveTo(0,475);g.lineTo(420,475);g.lineTo(470,520);g.lineTo(570,520);g.lineTo(625,570);g.lineTo(790,570);g.lineTo(830,610);g.lineTo(1280,610);g.lineTo(1280,720);g.lineTo(0,720);g.closePath();g.fill();
- g.strokeStyle='#b3a087';g.lineWidth=5;g.globalAlpha=.55;g.beginPath();g.moveTo(0,478);g.lineTo(420,478);g.lineTo(470,523);g.lineTo(570,523);g.stroke();g.globalAlpha=1;
+ g.beginPath();g.moveTo(0,585);g.lineTo(260,585);g.quadraticCurveTo(340,580,420,586);g.lineTo(700,586);g.quadraticCurveTo(920,591,1080,585);g.lineTo(1280,585);g.lineTo(1280,720);g.lineTo(0,720);g.closePath();g.fill();
+ g.strokeStyle='#b3a087';g.lineWidth=5;g.globalAlpha=.55;g.beginPath();g.moveTo(0,585);g.quadraticCurveTo(340,580,700,586);g.quadraticCurveTo(980,591,1280,585);g.stroke();g.globalAlpha=1;
  for(let i=0;i<34;i++){let x=(i*83)%1280,y=486+(i%5)*39;g.fillStyle=i%2?'#9a9b7b88':'#c1a58a66';g.beginPath();g.ellipse(x,y,12+(i%4)*4,3,0,0,7);g.fill()}
  // 林间雾气与漂浮的微光
  for(let i=0;i<7;i++){let x=(i*227+t*5)%1450-80,y=400+(i%3)*75;g.globalAlpha=.12;g.fillStyle='#fff1dc';g.beginPath();g.ellipse(x,y,110,24,0,0,7);g.fill()}g.globalAlpha=1;
