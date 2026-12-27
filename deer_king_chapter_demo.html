@@ -41,6 +41,8 @@ function interact(){
  else if(scene===7&&near(1060,ground,200)){$('ending').classList.add('show')}
 }
 function update(dt){
+ // 墨迹感知阶段：沿着浮起的墨迹走到森林深处后自动进入碎片收集，不再要求玩家额外按一次互动键。
+ if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  let a=(key.right?1:0)-(key.left?1:0);player.vx=a*5.2;player.x+=player.vx*dt;if(a)player.face=a;
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
  if(key.jump&&player.on){player.vy=-11;player.on=false}
