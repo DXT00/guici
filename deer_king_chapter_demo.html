@@ -51,7 +51,7 @@ function update(dt){
 }
 const collected=[false,false,false];
 function sky(){
- let grad=g.createLinearGradient(0,0,0,H);let palettes=[['#d9c6b7','#806d69'],['#e7d8c6','#a88d7e'],['#d9e3d5','#879b8b'],['#d6dfd0','#718d79'],['#d4dfd1','#829a80'],['#c8d8ca','#617f6d'],['#e6d9bd','#8ea58d'],['#ead9c3','#ad8a78']];
+ let grad=g.createLinearGradient(0,0,0,H);let palettes=[['#dce5df','#a5b8ad'],['#e7d8c6','#a88d7e'],['#d9e3d5','#879b8b'],['#d6dfd0','#718d79'],['#d4dfd1','#829a80'],['#c8d8ca','#617f6d'],['#e6d9bd','#8ea58d'],['#ead9c3','#ad8a78']];
  let p=palettes[Math.min(scene,7)];grad.addColorStop(0,p[0]);grad.addColorStop(1,p[1]);g.fillStyle=grad;g.fillRect(0,0,W,H);
 }
 function hill(x,y,w,h,col){
@@ -165,7 +165,7 @@ function drawGirl(){
 }
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
- if(scene<=1){hill(-100,430,700,220,'#88766e');hill(520,460,900,260,'#6d5b57');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===1)}
+ if(scene<=1){hill(-100,430,700,220,'#9eafa2');hill(520,460,900,260,'#718b80');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===1)}
  else{
  // 远山、峡谷与雾瀑：多层低饱和水彩空间
  hill(-180,420,760,245,'#a99a88');hill(250,430,850,270,'#8e9584');hill(760,445,760,290,'#788879');
