@@ -52,7 +52,7 @@ function update(dt){
 }
 const collected=[false,false,false];
 function sky(){
- let grad=g.createLinearGradient(0,0,0,H);let palettes=[['#dce5df','#a5b8ad'],['#e7d8c6','#a88d7e'],['#d9e3d5','#879b8b'],['#d6dfd0','#718d79'],['#d4dfd1','#829a80'],['#c8d8ca','#617f6d'],['#e6d9bd','#8ea58d'],['#ead9c3','#ad8a78']];
+ let grad=g.createLinearGradient(0,0,0,H);let palettes=[['#d9c6b7','#806d69'],['#e7d8c6','#a88d7e'],['#d9e3d5','#879b8b'],['#d6dfd0','#718d79'],['#d4dfd1','#829a80'],['#c8d8ca','#617f6d'],['#e6d9bd','#8ea58d'],['#ead9c3','#ad8a78']];
  let p=palettes[Math.min(scene,7)];grad.addColorStop(0,p[0]);grad.addColorStop(1,p[1]);g.fillStyle=grad;g.fillRect(0,0,W,H);
 }
 function hill(x,y,w,h,col){
