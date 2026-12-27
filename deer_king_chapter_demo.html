@@ -48,7 +48,12 @@ function update(dt){
  if(key.jump&&player.on){player.vy=-11;player.on=false}
  player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true}
  player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
- if(scene===3){for(let i=0;i<3;i++){let x=[300,660,1000][i];if(!collected[i]&&near(x,ground-100,48)){collected[i]=true;shards++;}}}
+ if(scene===3){
+   for(let i=0;i<3;i++){let x=[300,660,1000][i];if(!collected[i]&&near(x,ground-100,48)){collected[i]=true;shards++;}}
+   // 实时显示收集进度；集齐三枚后自动进入小鹿阶段，避免仍停留在“收集碎片”提示。
+   if(shards<3){$('hint').innerHTML='<span>壁画碎片 '+shards+' / 3</span><span>触碰漂浮的碎片</span>';}
+   else{setScene(4);text('THE LITTLE FAWN','三枚壁画碎片重新汇聚。林间传来细微的呼唤，一只迷路的小鹿正等待帮助。','走近小鹿，按 E / 伸出手');}
+ }
  if(key.action&&!actionWas)interact();actionWas=key.action;
  if(scene===0&&player.x>760)text('AWAKENING','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她举起一支古朴火炬，火焰在幽暗石窟里轻轻摇曳。','向右走，靠近石窟深处'); 
 }
