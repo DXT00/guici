@@ -186,7 +186,8 @@ function draw(){
  // 林间雾气与漂浮的微光
  for(let i=0;i<7;i++){let x=(i*227+t*5)%1450-80,y=400+(i%3)*75;g.globalAlpha=.12;g.fillStyle='#fff1dc';g.beginPath();g.ellipse(x,y,110,24,0,0,7);g.fill()}g.globalAlpha=1;
  if(scene===3){[300,660,1000].forEach((x,i)=>{if(!collected[i])fragment(x,ground-100,i)})}
- if(scene>=4){deer(850,ground,.86,false);if(scene>=5)deer(1000,ground,1.08,true)}
+ // 小鹿从进入森林时就出现在远处；碎片阶段仍可看见它，完成收集后才开放靠近互动。
+ if(scene>=2){let fawnX=850+Math.sin(t*.62)*18;deer(fawnX,ground,.86,false);if(scene>=5)deer(1000,ground,1.08,true)}
  if(scene>=6){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#ffe6a5';g.shadowBlur=14;g.fillStyle='#f6dfaa';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
  if(scene===7)mural(1080,ground,true);
  }
