@@ -1,5 +1,16 @@
 # 开发变更历史
 
+## 2026-12-28 — 第一章美术提示词与参考资料补全
+
+- 文件：`docs/art-prompts/chapter01-character-animation-prompts.md`、`docs/art-assets/prompt-archive/README.md`。
+- 内容：将第一章提示词总文档扩展为美术素材提示词与参考资料总入口；保留阿墨 Idle v2.0、Land v2.1，并补充石窟、森林入口/区域/复苏、远山、古树、岩石、植物、瀑布、地面平台、壁画碎片、莲华、装饰边框及水彩特效提示词。
+- 参考资料：加入故宫博物院、中国皮书网、新华网及维基共享资源的可访问参考页面；对原始材料中只有域名、没有具体页面的来源明确标注为待核实，不伪造图片链接或授权状态。
+- 边界：仅修改 Markdown 文档，不改游戏代码、图片资源和部署配置；参考图仅作为外链资料，不代表取得再分发授权。
+- 总文档提交：`1a42318597bc923cfbc147c3883c8c7db9fe5849`。
+- 归档索引提交：`058d4ee3ddd93e0dc0562a844a29068874203ead`。
+
+
+
 ## 2026-12-28 — 角色动画提示词 GitHub 归档规范
 
 - 文件：`docs/art-assets/prompt-archive/README.md`、`docs/development-memory/README.md`。
