@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "project_id": "guici_dreams_within_murals",
+    "title": "龟兹：壁中梦",
+    "engine": "html_canvas",
+    "narrative_premise": "阿墨不是救世主或战斗角色，而是经过、记得并看见的人。玩家通过探索、环境互动、声音与壁画叙事经历故事。",
+    "world_layers": [
+      { "id": "real_kucha", "title": "现实龟兹", "description": "石窟、遗迹与壁画所在的现实空间。" },
+      { "id": "mural_world", "title": "壁画世界", "description": "由壁画叙事转译而成的可探索空间。" },
+      { "id": "memory_dream", "title": "因缘梦境", "description": "由记忆、故事与因缘关系构成的体验层；属于游戏叙事表达。" }
+    ]
+  },
+  "chapters": [
+    {
+      "chapter_id": "chapter_00_prologue",
+      "order": 0,
+      "title": "苏醒",
+      "theme": ["苏醒", "探索", "壁画", "记忆"],
+      "premise": "阿墨在古老石窟醒来，逐步发现壁画与自身经历之间的联系。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "confirmed",
+      "primary_mechanic": "洞窟观察与首次入画",
+      "completion_contract": {
+        "description": "完成序章探索并建立进入壁画世界的基本叙事条件。",
+        "runtime_mapping": "not_integrated"
+      },
+      "open_questions": ["序章现有场景与事件需要从当前游戏实现中逐项核对后登记。"]
+    },
+    {
+      "chapter_id": "chapter_01_deer_forest",
+      "order": 1,
+      "title": "鹿王森林",
+      "theme": ["慈悲", "信义", "守护"],
+      "premise": "阿墨进入森林，经历小鹿、鹿王与森林恢复相关事件。",
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "scene_ids": [
+        "scene_ch01_stage_01_cave_wake",
+        "scene_ch01_stage_02_touch_mural",
+        "scene_ch01_stage_03_enter_forest",
+        "scene_ch01_stage_04_find_fragments",
+        "scene_ch01_stage_05_help_fawn",
+        "scene_ch01_stage_06_meet_deer_king",
+        "scene_ch01_stage_07_restore_forest"
+      ],
+      "status": "confirmed",
+      "primary_mechanic": "按已确认七阶段推进；以森林探索、动物陪伴和环境恢复构成体验",
+      "completion_contract": {
+        "world_goal": "完成阶段 7 的森林恢复目标。",
+        "return_to_real_world": "森林目标完成后返回现实石窟。",
+        "chapter_complete": "在现实石窟使用火炬点亮对应壁画后，第一章才正式完成。",
+        "runtime_mapping": "existing_game_logic_is_authoritative"
+      },
+      "open_questions": [
+        "当前游戏中的具体触发坐标与状态变量由现有代码负责；本数据文件不复制或修改这些实现细节。",
+        "鹿王森林与具体历史鹿本生图像/文本版本的对应关系仍需进一步考证。"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02_celestial_music",
+      "order": 2,
+      "title": "天界遗音",
+      "theme": ["记忆", "音乐", "分享"],
+      "premise": "以飞天、乐伎与音乐相关壁画为主题方向。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "proposed",
+      "primary_mechanic": null,
+      "completion_contract": { "description": "待逐章策划。", "runtime_mapping": "not_integrated" },
+      "open_questions": ["需核对具体洞窟、乐器图像与资料，再确定故事和声音玩法。"]
+    },
+    {
+      "chapter_id": "chapter_03_yaksha_temple",
+      "order": 3,
+      "title": "夜叉古寺",
+      "theme": ["误解", "理解", "守护"],
+      "premise": "以夜叉相关图像与故事为主题方向。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "proposed",
+      "primary_mechanic": null,
+      "completion_contract": { "description": "待逐章策划。", "runtime_mapping": "not_integrated" },
+      "open_questions": ["需核对具体夜叉形象、壁画语境和故事来源；不预设夜叉为敌人。"]
+    },
+    {
+      "chapter_id": "chapter_04_sand_sea_dragon_palace",
+      "order": 4,
+      "title": "沙海龙宫",
+      "theme": ["执念", "因缘", "放下"],
+      "premise": "以沙海遗迹与龙宫故事为候选主题方向。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "proposed",
+      "primary_mechanic": null,
+      "completion_contract": { "description": "待逐章策划。", "runtime_mapping": "not_integrated" },
+      "open_questions": ["龙宫题材与龟兹具体图像的对应关系尚待考证，不得直接写成当地壁画事实。"]
+    },
+    {
+      "chapter_id": "chapter_05_snow_mountain_causes",
+      "order": 5,
+      "title": "雪山因缘",
+      "theme": ["慈悲", "愿行"],
+      "premise": "以萨埵太子本生为核心候选故事方向。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "proposed",
+      "primary_mechanic": null,
+      "completion_contract": { "description": "待逐章策划。", "runtime_mapping": "not_integrated" },
+      "open_questions": ["需进一步核对文本版本、克孜尔相关图像和叙事伦理表达。"]
+    },
+    {
+      "chapter_id": "chapter_06_return_to_murals",
+      "order": 6,
+      "title": "万象归壁",
+      "theme": ["记忆", "回归", "万象归一"],
+      "premise": "回到现实石窟，让此前经历的故事、记忆与因缘重新汇聚。",
+      "story_ids": [],
+      "scene_ids": [],
+      "status": "confirmed",
+      "primary_mechanic": "跨章节记忆回响与壁画整体回看（具体实现待策划）",
+      "completion_contract": { "description": "终章流程待细化。", "runtime_mapping": "not_integrated" },
+      "open_questions": ["终章具体任务、场景和完成条件待设计。"]
+    }
+  ],
+  "stories": [
+    {
+      "story_id": "story_deer_forest_game_adaptation",
+      "title": "鹿王森林（游戏叙事版本）",
+      "tradition_or_motif": "jataka_inspired_game_adaptation",
+      "synopsis": "阿墨进入森林，遇见迷路的小鹿并与之同行，随后遇见鹿王，最终完成森林恢复。此记录描述的是当前游戏已确认的章节叙事，不声称它与某一特定历史鹿本生版本完全相同。",
+      "narrative_theme": ["慈悲", "信义", "守护"],
+      "status": "confirmed",
+      "historical_basis": {
+        "status": "partially_verified",
+        "claim": "龟兹石窟存在多种鹿本生相关图像记录，但当前游戏的迷路小鹿、陪伴过程和森林恢复流程属于游戏叙事设计。",
+        "source_ids": ["source_palace_museum_wangfang_jataka"],
+        "limitations": [
+          "不能仅凭章节名称断定游戏剧情对应 Nigrodhamiga（救鹿王）或 Ruru（鹿救人）中的某一个版本。",
+          "当前七阶段中的小鹿迷路与森林恢复流程是游戏改编，不应作为历史壁画情节引用。"
+        ]
+      },
+      "adaptation": {
+        "status": "confirmed",
+        "description": "保留当前游戏已确认的七阶段结构，以探索、陪伴、相遇和环境恢复推进。",
+        "boundaries": [
+          "阿墨是见证者与经历者，不是战斗英雄或救世主。",
+          "不把游戏原创事件标注为壁画原始情节。",
+          "不得擅自更改七阶段顺序与完成条件。"
+        ]
+      },
+      "variants": [
+        {
+          "variant_id": "deer_jataka_nigrodhamiga",
+          "title": "Nigrodhamiga（鹿本生的一种故事类型）",
+          "status": "researching",
+          "note": "需结合具体洞窟图像与文本版本核对，不自动等同于本游戏故事。"
+        },
+        {
+          "variant_id": "deer_jataka_ruru",
+          "title": "Ruru（鹿本生的一种故事类型）",
+          "status": "researching",
+          "note": "与 Nigrodhamiga 属不同故事类型，不能混为一谈。"
+        }
+      ],
+      "source_ids": ["source_palace_museum_wangfang_jataka"]
+    }
+  ],
+  "characters": [
+    {
+      "character_id": "character_amo",
+      "name": "阿墨",
+      "role": "旁观者、经历者、见证者",
+      "description": "通过观察、经过与互动体验壁画故事，不承担战斗或救世主职责。",
+      "behavior_notes": ["以探索和环境互动为主。", "不设置传统战斗行为。"],
+      "appearance_rules": { "scope": "project_wide", "notes": "按当前游戏既有角色表现执行。" },
+      "scene_ids": [
+        "scene_ch01_stage_01_cave_wake",
+        "scene_ch01_stage_02_touch_mural",
+        "scene_ch01_stage_03_enter_forest",
+        "scene_ch01_stage_04_find_fragments",
+        "scene_ch01_stage_05_help_fawn",
+        "scene_ch01_stage_06_meet_deer_king",
+        "scene_ch01_stage_07_restore_forest"
+      ],
+      "asset_ids": [],
+      "status": "confirmed"
+    },
+    {
+      "character_id": "character_fawn",
+      "name": "小鹿",
+      "role": "陪伴角色",
+      "description": "在森林探索中出现，阿墨帮助并陪伴它。",
+      "behavior_notes": ["应有独立动态表现。", "以动物行为和环境回应传达状态，不作为战斗单位。"],
+      "appearance_rules": {
+        "chapter_id": "chapter_01_deer_forest",
+        "minimum_stage_order": 5,
+        "must_not_appear_before_stage_order": 5
+      },
+      "scene_ids": ["scene_ch01_stage_05_help_fawn"],
+      "asset_ids": [],
+      "status": "confirmed"
+    },
+    {
+      "character_id": "character_deer_king",
+      "name": "鹿王",
+      "role": "森林深处的重要相遇角色",
+      "description": "以庄重、安静的姿态出现。",
+      "behavior_notes": ["需要独立动态表现。", "通过姿态和场景关系表现精神性，不依赖全身发光特效。"],
+      "appearance_rules": {
+        "chapter_id": "chapter_01_deer_forest",
+        "minimum_stage_order": 6,
+        "must_not_appear_before_stage_order": 6
+      },
+      "scene_ids": ["scene_ch01_stage_06_meet_deer_king"],
+      "asset_ids": [],
+      "status": "confirmed"
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": "scene_ch01_stage_01_cave_wake",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 1,
+      "title": "从石窟醒来",
+      "world_layer": "real_kucha",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo"],
+      "event_ids": [],
+      "entry_condition": { "type": "chapter_stage", "value": 1 },
+      "exit_condition": { "type": "stage_objective_complete", "value": "basic_movement_familiarization" },
+      "visual_intent": "建立古老石窟的空间感与苏醒氛围。",
+      "audio_intent": "克制的洞窟环境声。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_02_touch_mural",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 2,
+      "title": "触碰壁画",
+      "world_layer": "real_kucha",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo"],
+      "event_ids": [],
+      "entry_condition": { "type": "previous_stage_complete", "value": "scene_ch01_stage_01_cave_wake" },
+      "exit_condition": { "type": "mural_entry", "value": "deer_forest_mural" },
+      "visual_intent": "让壁画成为现实空间与画中世界之间的叙事接口。",
+      "audio_intent": "触碰壁画时出现轻微空间回响。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_03_enter_forest",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 3,
+      "title": "进入森林",
+      "world_layer": "mural_world",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo"],
+      "event_ids": [],
+      "entry_condition": { "type": "mural_entry_complete", "value": "deer_forest_mural" },
+      "exit_condition": { "type": "reach_forest_depth", "value": true },
+      "visual_intent": "以墨迹引导玩家观察并进入森林深处。",
+      "audio_intent": "森林环境声逐步建立空间纵深。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_04_find_fragments",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 4,
+      "title": "寻找壁画碎片",
+      "world_layer": "mural_world",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo"],
+      "event_ids": ["event_ch01_stage04_fragments_complete"],
+      "entry_condition": { "type": "forest_depth_reached", "value": true },
+      "exit_condition": { "type": "collectible_count", "target": 3, "operator": "equals" },
+      "visual_intent": "三枚碎片悬浮、旋转或轻微漂动；拾取后消失并反馈进度。",
+      "audio_intent": "每次拾取提供清晰但克制的声音反馈。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_05_help_fawn",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 5,
+      "title": "帮助迷路的小鹿",
+      "world_layer": "mural_world",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo", "character_fawn"],
+      "event_ids": [],
+      "entry_condition": { "type": "previous_stage_complete", "value": "scene_ch01_stage_04_find_fragments" },
+      "exit_condition": { "type": "fawn_companionship_objective_complete", "value": true },
+      "visual_intent": "小鹿从本阶段开始出现，表现出独立、自然的动态行为。",
+      "audio_intent": "以环境声和动物轻微回应建立陪伴感。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_06_meet_deer_king",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 6,
+      "title": "找到鹿王",
+      "world_layer": "mural_world",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo", "character_deer_king"],
+      "event_ids": [],
+      "entry_condition": { "type": "previous_stage_complete", "value": "scene_ch01_stage_05_help_fawn" },
+      "exit_condition": { "type": "deer_king_encounter_complete", "value": true },
+      "visual_intent": "鹿王庄重、安静地出现；相遇后解锁莲华之力。",
+      "audio_intent": "以安静、留白和空间回响表现相遇。",
+      "status": "confirmed"
+    },
+    {
+      "scene_id": "scene_ch01_stage_07_restore_forest",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_order": 7,
+      "title": "恢复森林",
+      "world_layer": "mural_world",
+      "location_id": null,
+      "story_ids": ["story_deer_forest_game_adaptation"],
+      "character_ids": ["character_amo", "character_fawn", "character_deer_king"],
+      "event_ids": [],
+      "entry_condition": { "type": "previous_stage_complete", "value": "scene_ch01_stage_06_meet_deer_king" },
+      "exit_condition": { "type": "forest_restoration_goal_complete", "value": true },
+      "visual_intent": "完成森林终点目标，呈现环境恢复结果。",
+      "audio_intent": "森林声景由稀疏逐渐恢复，但避免夸张胜利音效。",
+      "status": "confirmed"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event_ch01_stage04_fragments_complete",
+      "chapter_id": "chapter_01_deer_forest",
+      "scene_id": "scene_ch01_stage_04_find_fragments",
+      "event_type": "transition",
+      "title": "三枚壁画碎片集齐",
+      "description": "三枚碎片全部收集后，阶段自动推进到帮助迷路的小鹿。",
+      "actor_ids": ["character_amo"],
+      "prerequisites": [
+        { "key": "chapter01.fragment_count", "operator": "equals", "value": 3 }
+      ],
+      "effects": [
+        { "type": "advance_stage", "target": "scene_ch01_stage_05_help_fawn" }
+      ],
+      "next_event_ids": [],
+      "repeat_policy": "once",
+      "status": "confirmed",
+      "implementation_note": "这是策划语义记录。现有代码中的实际状态字段和触发实现不在本数据文件中改写。"
+    }
+  ],
+  "research_sources": [
+    {
+      "source_id": "source_palace_museum_wangfang_jataka",
+      "title": "龟兹石窟本生因缘图像的形式与内涵分析",
+      "creator": "王芳",
+      "source_type": "academic",
+      "url": "https://www.dpm.org.cn/Uploads/File/2020/02/20/u5e4df85e05519.pdf",
+      "publication_date": null,
+      "accessed_date": "2026-12-28",
+      "supports": [
+        "龟兹石窟存在多种本生、因缘故事图像。",
+        "部分故事采用菱格或连续场景构图。",
+        "文中记录了 Nigrodhamiga 与 Ruru 等鹿本生图像的洞窟分布。"
+      ],
+      "limitations": [
+        "该资料不能单独证明游戏中的迷路小鹿与森林恢复流程是某幅壁画的原始情节。",
+        "具体故事版本必须结合对应洞窟图像和文本继续核对。"
+      ],
+      "reliability_note": "用于建立龟兹鹿本生图像的研究线索，不将游戏改编内容反向当作史料。"
+    }
+  ],
+  "assets": []
+}

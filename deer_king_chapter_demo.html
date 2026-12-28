@@ -5,6 +5,7 @@
 #fullscreenBtn{position:absolute;z-index:30;top:max(54px,calc(env(safe-area-inset-top) + 54px));right:max(12px,env(safe-area-inset-right));pointer-events:auto;border:1px solid #fff9;border-radius:22px;padding:9px 14px;background:#30282499;color:#fff4df;font:13px sans-serif;letter-spacing:.08em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}body.is-fullscreen #fullscreenBtn,body.is-standalone #fullscreenBtn{display:none}#fullscreenHelp{display:none;position:fixed;z-index:50;inset:0;background:#211b1beF;color:#f5e8d5;align-items:center;justify-content:center;text-align:center;padding:28px;line-height:2;font-size:15px}#fullscreenHelp.show{display:flex}#fullscreenHelp article{max-width:390px;background:#51433b;padding:24px;border:1px solid #c9a477;border-radius:12px}#fullscreenHelp button{margin-top:16px;padding:9px 24px;border:1px solid #d5b78e;background:#b17b61;color:white;border-radius:20px;font-size:14px}#rotateNotice{display:none;position:fixed;inset:0;z-index:20;background:#211b1b;color:#f2e4cf;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:17px;letter-spacing:.12em;line-height:2}#rotateNotice .inner{max-width:320px}#rotateNotice .symbol{font-size:48px;display:block;margin-bottom:16px}@media(orientation:portrait) and (max-width:900px){#rotateNotice{display:flex}}
 @media(orientation:landscape) and (max-width:900px){.top{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}.title{font-size:14px}.sub{font-size:8px}.progress{font-size:10px;padding:6px 9px}.bottom{bottom:max(8px,env(safe-area-inset-bottom));font-size:10px}.key{width:54px;height:54px;font-size:18px}.story{top:12%;width:88%}.story p{font-size:13px;padding:7px 12px}}
 </style></head><body><div id="game"><canvas id="c"></canvas><button id="fullscreenBtn" type="button" aria-label="进入全屏">⛶ 全屏</button><div class="hud"><div class="top"><div><div class="title">龟兹 · 壁中梦</div><div class="sub">KUCHA · DREAMS WITHIN THE MURALS</div></div><div class="progress" id="progress">序章 · 苏醒</div></div><div class="story" id="story"><b id="tag">PROLOGUE</b><p id="words"></p></div><div class="bottom" id="hint"><span>← → 行走</span><span>空格 / ↑ 跳跃</span></div></div><div class="panel" id="ending"><article><h2>鹿王森林 · 重新苏醒</h2><p>小鹿回到了林间，溪水重新流动，树木长出新叶。森林深处，一面古老壁画显露出来。<br>阿墨走过众生的故事，终于回到壁画前，举起手中的火炬。<br><br>她不寻找答案。她只是经过，记得，并看见。</p><button id="restart">再走一遍</button></article></div><div class="pad"><div class="group"><button class="key" data-key="left">◀</button><button class="key" data-key="right">▶</button></div><div class="group"><button class="key" data-key="action">触</button><button class="key" data-key="jump">跳</button></div></div></div><div id="fullscreenHelp"><article><b>沉浸式游玩</b><p>安卓：点击“进入全屏”后，浏览器会尝试隐藏地址栏和工具栏。<br>iPhone / iPad：Safari 不允许普通网页直接强制隐藏浏览器栏。请使用“分享 → 添加到主屏幕”，再从桌面图标打开，即可使用独立全屏窗口。</p><button id="closeFullscreenHelp">知道了</button></article></div><div id="rotateNotice"><div class="inner"><span class="symbol">↻</span>请将手机旋转至横屏<br><small>本游戏采用横向全屏画面</small></div></div>
+<script src="game/data/narrative/narrative-loader.js" defer></script>
 <script>
 (()=>{'use strict';
 const c=document.querySelector('#c'),g=c.getContext('2d'),W=1280,H=720,ground=590;
@@ -21,7 +22,53 @@ $('closeFullscreenHelp').addEventListener('click',()=>$('fullscreenHelp').classL
 function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!document.fullscreenElement);document.body.classList.toggle('is-standalone',!!(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone));}
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
 let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
-const key={left:false,right:false,jump:false,action:false};let actionWas=false;
+const key={left:false,right:false,jump:false,action:false};let actionWas=false, jumpStarted=0, torchUntil=0;
+/* Amo frame assets: keep the procedural renderer as a safe loading fallback. */
+const amoSpriteSpec={
+ idle:{count:6,fps:3,path:'assets/Art/Characters/Amo/idle/amo_idle_'},
+ walk:{count:8,fps:8,path:'assets/Art/Characters/Amo/walk/amo_walk_'},
+ jump:{count:6,fps:7,path:'assets/Art/Characters/Amo/jump/amo_jump_'},
+ torch:{count:6,fps:5,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
+};
+const amoSprites={idle:[],walk:[],jump:[],torch:[]};
+const amoSpriteBounds=new WeakMap();
+let amoSpriteLoaded=0,amoSpriteFailed=0;
+/* Crop transparent margins per frame so the visible character, not the source canvas,
+   is scaled to a shared height and anchored on the player's foot position. */
+function measureAmoFrame(img){
+ const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+ const px=cx.getImageData(0,0,cv.width,cv.height).data;
+ let minX=cv.width,minY=cv.height,maxX=-1,maxY=-1;
+ for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+  if(px[(y*cv.width+x)*4+3]>12){
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  }
+ }
+ if(maxX>=minX&&maxY>=minY)amoSpriteBounds.set(img,{x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1});
+}
+for(const [action,spec] of Object.entries(amoSpriteSpec)){
+ for(let i=0;i<spec.count;i++){
+  const img=new Image();img.decoding='async';
+  img.onload=()=>{try{measureAmoFrame(img);amoSpriteLoaded++;}catch(e){amoSpriteFailed++;}};
+  img.onerror=()=>{amoSpriteFailed++;};
+  img.src=spec.path+String(i).padStart(2,'0')+'.png';amoSprites[action].push(img);
+ }
+}
+function getAmoFrame(now){
+ let action='idle';
+ if(now<torchUntil)action='torch';
+ else if(!player.on)action='jump';
+ else if(Math.abs(player.vx)>.2)action='walk';
+ const spec=amoSpriteSpec[action],frames=amoSprites[action];
+ let frame;
+ if(action==='jump'||action==='torch'){
+  const started=action==='jump'?jumpStarted:(torchUntil-6*1000/spec.fps);
+  frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-started)*spec.fps/1000));
+ }else frame=Math.floor(now*spec.fps/1000)%spec.count;
+ const img=frames[frame];return img&&img.complete&&img.naturalWidth?img:null;
+}
+
 
 function resize(){dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr}addEventListener('resize',resize);resize();
 addEventListener('keydown',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k){key[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyE:'action',Enter:'action'}[e.code];if(k)key[k]=false});
@@ -32,7 +79,7 @@ function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;play
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
- else if(scene===1&&near(920,ground,170)){setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+ else if(scene===1&&near(920,ground,170)){torchUntil=performance.now()+1200;setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
  else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('THE LITTLE FAWN','一只小鹿被藤蔓与雾气困住，听见脚步便怯怯后退。阿墨放低灯火，等待它靠近。','走近小鹿，按 E / 伸出手');}
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
@@ -45,7 +92,7 @@ function update(dt){
  if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  let a=(key.right?1:0)-(key.left?1:0);player.vx=a*5.2;player.x+=player.vx*dt;if(a)player.face=a;
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
- if(key.jump&&player.on){player.vy=-11;player.on=false}
+ if(key.jump&&player.on){player.vy=-11;player.on=false;jumpStarted=performance.now()}
  player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true}
  player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
  if(scene===3){
@@ -112,7 +159,7 @@ function deer(x,y,s,king=false){
  g.fillStyle='#fff3c9';for(let i=0;i<9;i++){g.beginPath();g.arc(-24+i*7,-42-(i%3)*7,2,0,7);g.fill()}}
  g.fillStyle='#44352e';g.beginPath();g.arc(43,-65,2.2,0,7);g.fill();g.restore();
 }
-function drawGirl(){
+function drawGirlFallback(){
  let x=player.x-cam,y=player.y+Math.abs(Math.sin(player.step))*1.5;
  let moving=Math.abs(player.vx)>.2, airborne=!player.on;
  let phase=player.step, stride=moving?Math.sin(phase)*7:Math.sin(t*1.6)*1.2;
@@ -170,6 +217,18 @@ function drawGirl(){
  // 火炬照亮脸侧与前襟的暖色反光
  g.globalAlpha=.22;g.fillStyle='#f6bd76';g.beginPath();g.ellipse(12,-54,9,17,-.25,0,Math.PI*2);g.fill();g.globalAlpha=1;
  g.restore()
+}
+function drawGirl(){
+ const img=getAmoFrame(performance.now());
+ if(!img){drawGirlFallback();return;}
+ const x=player.x-cam,y=player.y;
+ g.save();g.translate(x,y);if(player.face<0)g.scale(-1,1);
+ const bounds=amoSpriteBounds.get(img)||{x:0,y:0,w:img.naturalWidth,h:img.naturalHeight};
+ const drawHeight=178,drawWidth=drawHeight*(bounds.w/bounds.h);
+ g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,2,drawWidth*.19,4,0,0,Math.PI*2);g.fill();
+ g.globalAlpha=.98;
+ g.drawImage(img,bounds.x,bounds.y,bounds.w,bounds.h,-drawWidth*.5,-drawHeight,drawWidth,drawHeight);
+ g.restore();
 }
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
