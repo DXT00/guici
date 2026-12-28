@@ -23,3 +23,12 @@
 - 修复：删除重复工作流，仅保留 .github/workflows/amo-assets.yml；明确安装 rembg、Pillow、SciPy，增加 Python py_compile 和 Node 回归步骤。
 - 验证：run 52289339441 全部步骤成功，生成资源提交与推送成功；随后 PR #4 squash 合并 main。
 - 预防：同一组资源只允许一个写入型工作流；若工作流需要自动提交，必须避免并发运行并保留推送失败日志。
+
+
+## 2026-12-28：第一章多场景流程首轮 CI 语法检查失败
+
+- 影响范围：`deer_king_chapter_demo.html` 的场景 7 → 场景 8 转换分支。
+- 证据：GitHub Actions run 52293506871 中，既有 `chapter demo inline JavaScript parses` 测试报 `Invalid or unexpected token`；同轮新增场景静态断言及其余现有测试通过（21/22）。
+- 已确认原因：首次补丁把换行写成字面量 `\\n`，导致脚本语法无效。
+- 修复：将字面量转义序列替换为真实换行；后续必须以完整内联脚本语法解析作为首要门禁。
+- 当前验证状态：修复提交已推送到功能分支；需在最新提交上重新运行 CI，不能把首轮失败视为已通过。
