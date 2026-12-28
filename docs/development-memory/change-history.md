@@ -1,5 +1,14 @@
 # 开发变更历史
 
+## 2026-12-28 — 角色动画提示词 GitHub 归档规范
+
+- 文件：`docs/art-assets/prompt-archive/README.md`、`docs/development-memory/README.md`。
+- 内容：规定每个角色的每个动作组单独归档完整 Microsoft Image Creator 提示词；逐条记录标准模型链接、已核实的 GitHub 资源目录网络链接、逐帧姿势、生成规格、参考素材、生成结果和最终 Sprite Sheet 链接。
+- 流程：提示词生成后、提交 Microsoft Image Creator 前先归档；提示词发生实质修改时先更新 GitHub 文档再生成。
+- 约束：不得猜测资源目录路径；目录不存在时按已核实的项目命名惯例创建，无法确认时链接最近的已验证父目录并标注待创建。
+- 文档提交：`1dfd801adf2a1f41e84249842ebfe3aba7df5e46`。
+- 验证：GitHub Contents API 返回成功 commit SHA；文档链接为 `https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/README.md`。
+
 ## 2026-12-28 — 第一章阿墨动画状态扩展
 
 - 分支：`feature/amo-chapter01-html`
