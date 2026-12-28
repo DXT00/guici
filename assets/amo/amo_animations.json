@@ -1,0 +1,710 @@
+{
+  "character": "amo",
+  "frameWidth": 288,
+  "frameHeight": 576,
+  "anchor": {
+    "x": 144,
+    "y": 576
+  },
+  "targetVisibleHeight": 270,
+  "referenceMedianHeight": 298.0,
+  "scale": 0.9072164948453608,
+  "actions": {
+    "idle": {
+      "count": 6,
+      "fps": 3,
+      "playback": "loop",
+      "sheet": "assets/amo/idle/amo_idle.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/idle/frames/amo_idle_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            13,
+            294,
+            275,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/idle/frames/amo_idle_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            14,
+            293,
+            275,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/idle/frames/amo_idle_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            17,
+            292,
+            272,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/idle/frames/amo_idle_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            17,
+            289,
+            271,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/idle/frames/amo_idle_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            13,
+            301,
+            276,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/idle/frames/amo_idle_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            12,
+            298,
+            276,
+            576
+          ]
+        }
+      ]
+    },
+    "walk": {
+      "count": 6,
+      "fps": 8,
+      "playback": "loop",
+      "sheet": "assets/amo/walk/amo_walk.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/walk/frames/amo_walk_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            19,
+            295,
+            270,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/walk/frames/amo_walk_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            21,
+            310,
+            268,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/walk/frames/amo_walk_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            25,
+            307,
+            264,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/walk/frames/amo_walk_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            21,
+            289,
+            268,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/walk/frames/amo_walk_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            26,
+            291,
+            262,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/walk/frames/amo_walk_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            20,
+            279,
+            269,
+            576
+          ]
+        }
+      ]
+    },
+    "jump": {
+      "count": 6,
+      "fps": 7,
+      "playback": "loop",
+      "sheet": "assets/amo/jump/amo_jump.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/jump/frames/amo_jump_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            34,
+            369,
+            255,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/jump/frames/amo_jump_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            39,
+            374,
+            249,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/jump/frames/amo_jump_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            38,
+            382,
+            251,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/jump/frames/amo_jump_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            41,
+            374,
+            248,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/jump/frames/amo_jump_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            37,
+            329,
+            251,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/jump/frames/amo_jump_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            43,
+            385,
+            245,
+            576
+          ]
+        }
+      ]
+    },
+    "land": {
+      "count": 6,
+      "fps": 12,
+      "playback": "one-shot",
+      "sheet": "assets/amo/land/amo_land.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/land/frames/amo_land_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            30,
+            318,
+            259,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/land/frames/amo_land_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            31,
+            336,
+            258,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/land/frames/amo_land_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            28,
+            351,
+            261,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/land/frames/amo_land_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            32,
+            342,
+            257,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/land/frames/amo_land_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            34,
+            329,
+            255,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/land/frames/amo_land_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            34,
+            322,
+            254,
+            576
+          ]
+        }
+      ]
+    },
+    "torch": {
+      "count": 6,
+      "fps": 5,
+      "playback": "loop",
+      "sheet": "assets/amo/torch/amo_torch.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/torch/frames/amo_torch_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            34,
+            326,
+            254,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/torch/frames/amo_torch_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            28,
+            326,
+            261,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/torch/frames/amo_torch_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            29,
+            326,
+            260,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/torch/frames/amo_torch_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            34,
+            300,
+            254,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/torch/frames/amo_torch_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            36,
+            305,
+            252,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/torch/frames/amo_torch_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            29,
+            324,
+            260,
+            576
+          ]
+        }
+      ]
+    },
+    "interact": {
+      "count": 6,
+      "fps": 10,
+      "playback": "one-shot",
+      "sheet": "assets/amo/interact/amo_interact.png",
+      "frames": [
+        {
+          "index": 0,
+          "file": "assets/amo/interact/frames/amo_interact_00.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            66,
+            285,
+            223,
+            576
+          ]
+        },
+        {
+          "index": 1,
+          "file": "assets/amo/interact/frames/amo_interact_01.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            53,
+            284,
+            236,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "file": "assets/amo/interact/frames/amo_interact_02.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            43,
+            285,
+            246,
+            576
+          ]
+        },
+        {
+          "index": 3,
+          "file": "assets/amo/interact/frames/amo_interact_03.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            44,
+            284,
+            245,
+            576
+          ]
+        },
+        {
+          "index": 4,
+          "file": "assets/amo/interact/frames/amo_interact_04.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            59,
+            283,
+            230,
+            576
+          ]
+        },
+        {
+          "index": 5,
+          "file": "assets/amo/interact/frames/amo_interact_05.png",
+          "canvas": [
+            288,
+            576
+          ],
+          "anchor": [
+            144,
+            576
+          ],
+          "bbox": [
+            36,
+            283,
+            252,
+            576
+          ]
+        }
+      ]
+    }
+  }
+}
