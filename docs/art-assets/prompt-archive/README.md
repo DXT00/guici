@@ -120,4 +120,4 @@ docs/
 
 | 角色 | 动作 | 资源目录 | 提示词文档 | 状态 |
 |---|---|---|---|---|
-| 阿墨（Amo） | Idle v2.0（头部稳定、轻微呼吸） | [assets/Art/Characters/Amo/idle](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/idle) | [amo/idle.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/idle.md) | 已归档，待生成与验收 |
+| 阿墨（Amo） | Idle v2.0（头部稳定、轻微呼吸） | [assets/Art/Characters/Amo/idle](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/idle) | [amo/idle.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/idle.md) | 已归档，待生成与验收 |\n| 阿墨（Amo） | Land v2.0（落地缓冲与恢复，严格 3×2） | [assets/amo/land](https://github.com/DXT00/guici/tree/main/assets/amo/land) | [amo/land.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/land.md) | 已归档，待生成与验收 |
