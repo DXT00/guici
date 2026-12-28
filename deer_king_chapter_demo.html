@@ -156,7 +156,8 @@ function interact(){
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
  else if(scene===5&&near(900,ground,170)){memoryMode=true;text('A MEMORY IN THE MURAL','壁画中的时间缓缓展开：一只怀孕的母鹿面临危险，鹿王选择替她承担。阿墨没有改变故事，只是走进这段记忆，见证鹿王的决定。','按 E / 继续见证这段记忆');}
  else if(scene===6&&player.x>1020&&!restored){restored=true;setScene(7);text('FOREST RESTORED','溪水重新流动，枝叶舒展。森林的故事已经完整，远处石窟中的壁画正等待阿墨回去点亮。','前往壁画，完成本章');}
- else if(scene===7&&near(1060,ground,200)){setScene(8);text('RETURN TO THE CAVE','森林的记忆留在阿墨心中。她沿着壁画留下的光回到石窟。眼前的鹿王壁画，正等待最后一束火光。','靠近壁画，按 E / 点亮壁画');}\n else if(scene===8&&near(920,ground,200)){muralLit=true;$('ending').classList.add('show');}
+ else if(scene===7&&near(1060,ground,200)){setScene(8);text('RETURN TO THE CAVE','森林的记忆留在阿墨心中。她沿着壁画留下的光回到石窟。眼前的鹿王壁画，正等待最后一束火光。','靠近壁画，按 E / 点亮壁画');}
+ else if(scene===8&&near(920,ground,200)){muralLit=true;$('ending').classList.add('show');}
 }
 function update(dt){
  // 墨迹感知阶段：沿着浮起的墨迹走到森林深处后自动进入碎片收集，不再要求玩家额外按一次互动键。
