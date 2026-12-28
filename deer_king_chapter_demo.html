@@ -125,7 +125,8 @@ function getAmoFrame(now){
  else if(Math.abs(player.vx)>.2)action='walk';
  const spec=amoSpriteSpec[action],frames=amoSprites[action];
  let frame;
- if(action==='jump')frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-jumpStarted)*spec.fps/1000));
+ if(action==='idle')frame=0; // The current six-frame set contains non-idle head/arm poses; hold the neutral pose until a corrected idle sheet is ready.
+ else if(action==='jump')frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-jumpStarted)*spec.fps/1000));
  else frame=Math.floor(now*spec.fps/1000)%spec.count;
  const img=frames[frame];return isAmoFrameReady(img)?img:null;
 }
