@@ -84,3 +84,12 @@
 - main 现仅保留一个阿墨生产工作流：.github/workflows/amo-assets.yml。
 - 第一章 HTML、动画配置、源图处理脚本、自动化测试和开发记忆已一并合并。
 - 本次为 GitHub main 合并；未执行线上部署，也未进行真实浏览器/移动设备验收。
+
+
+## 2026-12-28：第一章多场景完成流程增量
+
+- 分支：`feature/chapter01-multi-scene-flow`。
+- 在 `deer_king_chapter_demo.html` 增加独立的返回现实石窟场景；森林恢复不再直接结束章节，必须返回壁画前互动并点亮后才完成。
+- 增加 `tests/chapter01-scene-flow.test.cjs`，保护场景分离、石窟构图、重玩重置和既有小鹿/鹿王/碎片阶段门槛。
+- 增加 `.github/workflows/chapter01-tests.yml`，在该功能分支 push 和相关 PR 上运行全部 Node 测试。
+- 本记录随功能分支提交；尚未合并 main，也未确认线上部署或浏览器视觉验收。
