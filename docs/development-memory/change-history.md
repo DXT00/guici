@@ -9,6 +9,14 @@
 - 文档提交：`1dfd801adf2a1f41e84249842ebfe3aba7df5e46`。
 - 验证：GitHub Contents API 返回成功 commit SHA；文档链接为 `https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/README.md`。
 
+## 2026-12-28 — 插件增加逐动作 GitHub 提示词归档步骤
+
+- 插件：`guici-development`，版本 `1.0.12`。
+- 新增技能：`skills/github-prompt-archive/SKILL.md`，将提示词归档设为微软图片生成前的独立步骤，并明确覆盖旧版九步流程的编号。
+- 每个角色/动作组必须独立保存完整提示词，逐条列出已核实的 GitHub 资源目录网络链接、提示词文档链接、标准模型与参考素材、逐帧姿势及生成状态。
+- 插件更新：`splugrel_6b323ed471d08191bde9e6ce8f4c070d`。
+- 验证：插件文件读取确认版本、技能文件、10步顺序和逐动作资源目录链接要求；GitHub 归档规范文档可读取。
+
 ## 2026-12-28 — 第一章阿墨动画状态扩展
 
 - 分支：`feature/amo-chapter01-html`
