@@ -22,21 +22,35 @@ $('closeFullscreenHelp').addEventListener('click',()=>$('fullscreenHelp').classL
 function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!document.fullscreenElement);document.body.classList.toggle('is-standalone',!!(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone));}
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
 let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
-const key={left:false,right:false,jump:false,action:false};let actionWas=false, jumpStarted=0, torchUntil=0;
-/* Amo frame assets: keep the procedural renderer as a safe loading fallback. */
+const key={left:false,right:false,jump:false,action:false};let actionWas=false,jumpStarted=0,amoOneShot=null;
+/* Amo animation assets: legacy frames remain the compatibility fallback.
+   New 288x576 sheets are optional and are activated only after the final PNG is committed. */
 const amoSpriteSpec={
  idle:{count:6,fps:3,path:'assets/Art/Characters/Amo/idle/amo_idle_'},
  walk:{count:8,fps:8,path:'assets/Art/Characters/Amo/walk/amo_walk_'},
  jump:{count:6,fps:7,path:'assets/Art/Characters/Amo/jump/amo_jump_'},
  torch:{count:6,fps:5,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
 };
-const amoSprites={idle:[],walk:[],jump:[],torch:[]};
+const amoSheetSpec={
+ interact:{count:6,fps:10,frameWidth:288,frameHeight:576,path:'assets/amo/interact/amo_interact.png'},
+ land:{count:6,fps:12,frameWidth:288,frameHeight:576,path:'assets/amo/land/amo_land.png'}
+};
+const amoSprites={idle:[],walk:[],jump:[],torch:[],interact:[],land:[]};
 const amoSpriteBounds=new WeakMap();
 let amoSpriteLoaded=0,amoSpriteFailed=0;
-/* Crop transparent margins per frame so the visible character, not the source canvas,
-   is scaled to a shared height and anchored on the player's foot position. */
+function amoFrameSize(frame){
+ return {width:frame?(frame.naturalWidth||frame.width||0):0,height:frame?(frame.naturalHeight||frame.height||0):0};
+}
+function isAmoFrameReady(frame){
+ const size=amoFrameSize(frame);
+ return !!frame&&size.width>0&&size.height>0&&(typeof frame.complete!=='boolean'||frame.complete);
+}
+/* Alpha bounds trim transparent padding only; the legacy 178px visible-height
+   renderer is intentionally retained until all new sheets are visually calibrated. */
 function measureAmoFrame(img){
- const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+ const size=amoFrameSize(img);
+ if(!size.width||!size.height)return;
+ const cv=document.createElement('canvas');cv.width=size.width;cv.height=size.height;
  const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
  const px=cx.getImageData(0,0,cv.width,cv.height).data;
  let minX=cv.width,minY=cv.height,maxX=-1,maxY=-1;
@@ -55,18 +69,66 @@ for(const [action,spec] of Object.entries(amoSpriteSpec)){
   img.src=spec.path+String(i).padStart(2,'0')+'.png';amoSprites[action].push(img);
  }
 }
+/* Call this only after the corresponding final 1728x576 PNG sprite sheet exists.
+   Each sheet is sliced into six fixed 288x576 cells; source-generation images are never loaded at runtime. */
+function loadAmoSheet(action){
+ const spec=amoSheetSpec[action];
+ if(!spec||(amoSprites[action].length===spec.count&&amoSprites[action].every(Boolean)))return;
+ const sheet=new Image();sheet.decoding='async';
+ sheet.onload=()=>{
+  if(sheet.naturalWidth!==spec.count*spec.frameWidth||sheet.naturalHeight!==spec.frameHeight){
+   console.warn('[Amo] Ignore invalid '+action+' sheet size:',sheet.naturalWidth+'x'+sheet.naturalHeight);
+   return;
+  }
+  const frames=[];
+  for(let i=0;i<spec.count;i++){
+   const frame=document.createElement('canvas');frame.width=spec.frameWidth;frame.height=spec.frameHeight;
+   const ctx=frame.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(sheet,i*spec.frameWidth,0,spec.frameWidth,spec.frameHeight,0,0,spec.frameWidth,spec.frameHeight);
+   try{measureAmoFrame(frame);}catch(e){console.warn('[Amo] Could not measure '+action+' frame '+i,e);}
+   frames.push(frame);
+  }
+  amoSprites[action]=frames;
+ };
+ sheet.onerror=()=>console.warn('[Amo] Optional '+action+' sheet is not available yet.');
+ sheet.src=spec.path;
+}
+function playAmoOneShot(action,fallbackAction,now,fallbackDuration){
+ const spec=amoSheetSpec[action],frames=amoSprites[action]||[];
+ const ready=!!spec&&frames.length===spec.count&&frames.every(isAmoFrameReady);
+ if(ready){
+  amoOneShot={kind:action,action,started:now,duration:spec.count*1000/spec.fps};
+ }else{
+  amoOneShot={kind:action,action:fallbackAction,started:now,duration:fallbackDuration};
+ }
+}
 function getAmoFrame(now){
+ if(amoOneShot&&now-amoOneShot.started>=amoOneShot.duration)amoOneShot=null;
+ if(amoOneShot){
+  if(amoOneShot.kind==='land'&&!player.on)amoOneShot=null;
+  else if(amoOneShot.action==='jumpEnd'){
+   const lastJumpFrame=amoSprites.jump[amoSpriteSpec.jump.count-1];
+   return isAmoFrameReady(lastJumpFrame)?lastJumpFrame:null;
+  }else{
+   const action=amoOneShot.action;
+   const spec=amoSheetSpec[action]||amoSpriteSpec[action];
+   const frames=amoSprites[action]||[];
+   const elapsed=Math.max(0,now-amoOneShot.started);
+   const frame=Math.min(spec.count-1,Math.floor(elapsed*spec.fps/1000));
+   const selected=frames[frame];
+   if(isAmoFrameReady(selected))return selected;
+   amoOneShot=null;
+  }
+ }
  let action='idle';
- if(now<torchUntil)action='torch';
- else if(!player.on)action='jump';
+ if(!player.on)action='jump';
  else if(Math.abs(player.vx)>.2)action='walk';
  const spec=amoSpriteSpec[action],frames=amoSprites[action];
  let frame;
- if(action==='jump'||action==='torch'){
-  const started=action==='jump'?jumpStarted:(torchUntil-6*1000/spec.fps);
-  frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-started)*spec.fps/1000));
- }else frame=Math.floor(now*spec.fps/1000)%spec.count;
- const img=frames[frame];return img&&img.complete&&img.naturalWidth?img:null;
+ if(action==='idle')frame=0; // The current six-frame set contains non-idle head/arm poses; hold the neutral pose until a corrected idle sheet is ready.
+ else if(action==='jump')frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-jumpStarted)*spec.fps/1000));
+ else frame=Math.floor(now*spec.fps/1000)%spec.count;
+ const img=frames[frame];return isAmoFrameReady(img)?img:null;
 }
 
 
@@ -79,7 +141,7 @@ function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;play
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
- else if(scene===1&&near(920,ground,170)){torchUntil=performance.now()+1200;setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+ else if(scene===1&&near(920,ground,170)){playAmoOneShot('interact','torch',performance.now(),1200);setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
  else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('THE LITTLE FAWN','一只小鹿被藤蔓与雾气困住，听见脚步便怯怯后退。阿墨放低灯火，等待它靠近。','走近小鹿，按 E / 伸出手');}
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
@@ -93,7 +155,7 @@ function update(dt){
  let a=(key.right?1:0)-(key.left?1:0);player.vx=a*5.2;player.x+=player.vx*dt;if(a)player.face=a;
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
  if(key.jump&&player.on){player.vy=-11;player.on=false;jumpStarted=performance.now()}
- player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true}
+ const wasOnGround=player.on;player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true;if(!wasOnGround)playAmoOneShot('land','jumpEnd',performance.now(),140)}
  player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
  if(scene===3){
    for(let i=0;i<3;i++){let x=[300,660,1000][i];if(!collected[i]&&near(x,ground-100,48)){collected[i]=true;shards++;}}
@@ -220,10 +282,11 @@ function drawGirlFallback(){
 }
 function drawGirl(){
  const img=getAmoFrame(performance.now());
- if(!img){drawGirlFallback();return;}
+ if(!isAmoFrameReady(img)){drawGirlFallback();return;}
  const x=player.x-cam,y=player.y;
  g.save();g.translate(x,y);if(player.face<0)g.scale(-1,1);
- const bounds=amoSpriteBounds.get(img)||{x:0,y:0,w:img.naturalWidth,h:img.naturalHeight};
+ const sourceSize=amoFrameSize(img);
+ const bounds=amoSpriteBounds.get(img)||{x:0,y:0,w:sourceSize.width,h:sourceSize.height};
  const drawHeight=178,drawWidth=drawHeight*(bounds.w/bounds.h);
  g.fillStyle='#463b3430';g.beginPath();g.ellipse(0,2,drawWidth*.19,4,0,0,Math.PI*2);g.fill();
  g.globalAlpha=.98;

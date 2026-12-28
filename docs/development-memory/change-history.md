@@ -1,0 +1,35 @@
+# 开发变更历史
+
+## 2026-12-28 — 角色动画提示词 GitHub 归档规范
+
+- 文件：`docs/art-assets/prompt-archive/README.md`、`docs/development-memory/README.md`。
+- 内容：规定每个角色的每个动作组单独归档完整 Microsoft Image Creator 提示词；逐条记录标准模型链接、已核实的 GitHub 资源目录网络链接、逐帧姿势、生成规格、参考素材、生成结果和最终 Sprite Sheet 链接。
+- 流程：提示词生成后、提交 Microsoft Image Creator 前先归档；提示词发生实质修改时先更新 GitHub 文档再生成。
+- 约束：不得猜测资源目录路径；目录不存在时按已核实的项目命名惯例创建，无法确认时链接最近的已验证父目录并标注待创建。
+- 文档提交：`1dfd801adf2a1f41e84249842ebfe3aba7df5e46`。
+- 验证：GitHub Contents API 返回成功 commit SHA；文档链接为 `https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/README.md`。
+
+## 2026-12-28 — 插件增加逐动作 GitHub 提示词归档步骤
+
+- 插件：`guici-development`，版本 `1.0.12`。
+- 新增技能：`skills/github-prompt-archive/SKILL.md`，将提示词归档设为微软图片生成前的独立步骤，并明确覆盖旧版九步流程的编号。
+- 每个角色/动作组必须独立保存完整提示词，逐条列出已核实的 GitHub 资源目录网络链接、提示词文档链接、标准模型与参考素材、逐帧姿势及生成状态。
+- 插件更新：`splugrel_6b323ed471d08191bde9e6ce8f4c070d`。
+- 验证：插件文件读取确认版本、技能文件、10步顺序和逐动作资源目录链接要求；GitHub 归档规范文档可读取。
+
+## 2026-12-28 — 第一章阿墨动画状态扩展
+
+- 分支：`feature/amo-chapter01-html`
+- 实现提交：`c3bbbe48ad971b6f4c08d4a41bd5edee9b5037af`
+- 文件：`deer_king_chapter_demo.html`
+- 内容：增加可选 Interact / Land Sprite Sheet 配置和加载函数；增加阿墨单次动作状态；落地时使用正式 Land 帧（资源就绪后）或短暂保持 Jump 末帧；Interact 暂时回退到现有 Torch。
+- 边界：未修改第一章七阶段状态机、碎片数量/推进条件、小鹿/鹿王出场逻辑、其他角色或场景绘制。
+- 验证：V8 内嵌 JavaScript 语法编译通过；静态边界检查 12 项通过；动作状态单元模拟 5 项通过（缺失素材回退、回退时长、可选 Land/Interact 六帧播放）。新增 Node 测试文件尚未在仓库本地运行：当前执行环境无法连接 GitHub 克隆仓库，浏览器真实视觉回归也尚未执行。
+
+## 2026-12-28 — 网站首页切换到第一章游戏
+
+- 分支：`chore/chapter-one-homepage`
+- 文件：`index.html`、`world.html`、`docs/development-memory/decisions.md`、`docs/development-memory/regression-checklist.md`。
+- 内容：根入口改为相对路径跳转至 `deer_king_chapter_demo.html`；删除已退役的 `world.html` 原型；保留第一章游戏文件及资源。
+- PWA：核对 `manifest.webmanifest`，其 `start_url` 已是 `/deer_king_chapter_demo.html`，本次未改。
+- 验证：待执行首页/文件引用静态检查；浏览器与实际网站部署验证需在合并后执行。
