@@ -1,0 +1,28 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const html = fs.readFileSync(path.join(__dirname, "../deer_king_chapter_demo.html"), "utf8");
+
+test("forest restoration and chapter completion are separate scenes", () => {
+  assert.match(html, /scene===7&&near\(1060,ground,200\)\)\{setScene\(8\)/);
+  assert.match(html, /scene===8&&near\(920,ground,200\)\)\{muralLit=true/);
+});
+
+test("return-to-cave scene uses the cave composition and mural lighting state", () => {
+  assert.match(html, /if\(scene<=1\|\|scene===8\)/);
+  assert.match(html, /scene===8\?muralLit:scene===1/);
+  assert.match(html, /muralLit=false/);
+});
+
+test("chapter replay resets the final mural state", () => {
+  assert.match(html, /restart'\)\.onclick=\(\)=>\{scene=0;[\s\S]*?muralLit=false/);
+});
+
+test("fawn, deer king, and three-fragment stage gates remain intact", () => {
+  assert.match(html, /scene===3&&shards>=3/);
+  assert.match(html, /scene===4&&near\(850,ground,140\)/);
+  assert.match(html, /scene===5&&near\(900,ground,170\)/);
+  assert.match(html, /scene===6&&player\.x>1020&&!restored/);
+});
