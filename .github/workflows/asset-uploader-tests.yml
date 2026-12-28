@@ -1,0 +1,31 @@
+name: Asset uploader tests
+
+on:
+  push:
+    branches:
+      - feature/asset-upload-service
+    paths:
+      - "tools/asset-uploader/**"
+      - ".github/workflows/asset-uploader-tests.yml"
+  pull_request:
+    paths:
+      - "tools/asset-uploader/**"
+      - ".github/workflows/asset-uploader-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/asset-uploader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile Python
+        run: python -m compileall -q .
+      - name: Run validation tests
+        run: python -m unittest discover -s tests -v
