@@ -46,7 +46,9 @@ const assets={
  distant:loadImage('assets/backgrounds/chapter01/forest_entry/distant/forest_entry_distant.webp'),
  midground:loadImage('assets/backgrounds/chapter01/forest_entry/midground/a_wide_horizontal_digital_illustration_graphic_el.png'),
  idle:loadImage('assets/amo/idle/amo_idle.png'),
- walk:loadImage('assets/amo/walk/amo_walk.png')
+ walk:loadImage('assets/amo/walk/amo_walk.png'),
+ fawnIdle:Array.from({length:6},(_,i)=>loadImage('assets/chapter01/characters/fawn/idle/fawn_idle_'+String(i+1).padStart(2,'0')+'.png')),
+ fawnWalk:Array.from({length:6},(_,i)=>loadImage('assets/chapter01/characters/fawn/walk/fawn_walk_'+String(i+1).padStart(2,'0')+'.png'))
 };
 function loadImage(src){
  const image=new Image();image.decoding='async';image.src=src;return image;
@@ -97,6 +99,21 @@ function drawCharacter(now){
  ctx.drawImage(sheet,index*character.frameW,0,character.frameW,character.frameH,-drawW/2,-drawH,drawW,drawH);
  ctx.restore();
 }
+function drawFawn(now){
+ const moving=false; // 森林入口首版先展示小羊待机动作，跟随行为留待场景交互阶段。
+ const frames=moving?assets.fawnWalk:assets.fawnIdle;
+ const ready=frames.filter(img=>img.complete&&img.naturalWidth>0);
+ if(!ready.length)return;
+ const frame=ready[Math.floor(now/240)%ready.length];
+ const naturalW=frame.naturalWidth,naturalH=frame.naturalHeight;
+ const drawH=112,drawW=drawH*(naturalW/naturalH);
+ const x=865,y=GROUND;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#463b3430';ctx.beginPath();ctx.ellipse(0,2,drawW*.34,4,0,0,Math.PI*2);ctx.fill();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(frame,-drawW/2,-drawH,drawW,drawH);
+ ctx.restore();
+}
 function update(dt){
  const speed=3.1;
  state.walking=keys.left!==keys.right;
@@ -110,11 +127,14 @@ function update(dt){
 function draw(now){
  ctx.clearRect(0,0,W,H);drawBackground();
  // 当前场景仍是单屏 1280×720，cameraX 保持 0；视差参数只在场景扩展为宽世界后启用。
+ drawFawn(now);
  drawCharacter(now);
+ const fawnReady=assets.fawnIdle.some(img=>img.complete&&img.naturalWidth>0);
  const labels=[
   '远景：'+(assets.distant.complete&&assets.distant.naturalWidth?'已加载':'加载失败'),
   '中景：'+(assets.midground.complete&&assets.midground.naturalWidth?'已加载':'加载失败'),
-  '阿墨：'+(assets.idle.complete&&assets.idle.naturalWidth?'Idle 已加载':'Idle 加载中')
+  '阿墨：'+(assets.idle.complete&&assets.idle.naturalWidth?'Idle 已加载':'Idle 加载中'),
+  '小羊：'+(fawnReady?'Idle 帧已加载':'Idle 加载中')
  ];
  status.innerHTML=labels.map(x=>'<span>'+x+'</span>').join('');
 }
