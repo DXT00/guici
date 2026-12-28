@@ -63,25 +63,49 @@
 
 ## 1.3 Idle 待机（6 帧，1 张）
 
+**提示词版本：** v2.0（头部稳定、轻微呼吸）
 **素材保存路径：**
-- 1024×1024 原始生成图：[assets/amo/idle/source/](https://github.com/DXT00/guici/tree/main/assets/amo/idle/source)（文件名：`amo_idle_batch_01_source.png`）
-- 校正、切片后的最终帧：[assets/amo/idle/](https://github.com/DXT00/guici/tree/main/assets/amo/idle)
-- 建议最终帧命名：`amo_idle_01.png` 至 `amo_idle_06.png`
+- 原始生成图：[assets/amo/idle/source/](https://github.com/DXT00/guici/tree/main/assets/amo/idle/source)（建议文件名：`amo_idle_batch_01_source.png`）
+- 最终帧目录：[assets/Art/Characters/Amo/idle/](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/idle)
+- 最终 Sprite Sheet：6 帧，每帧 288×576 px，合计 1728×576 px。
 
-
-**文件建议：** [assets/amo/idle/](https://github.com/DXT00/guici/tree/main/assets/amo/idle)（文件名：`amo_idle_prompt.png`）（此处仅为最终素材命名建议；提示词文档保存在 docs）
+**参考素材：**
+- [阿墨现有中性待机帧 00](https://github.com/DXT00/guici/blob/main/assets/Art/Characters/Amo/idle/amo_idle_00.png)
+- 必须同时使用现有阿墨素材锁定脸型、盘发、酒红长裙、飘带、火炬和侧身比例。
 
 **动作顺序：**
-1. 自然站立，双脚稳定落地，火炬保持原有自然高度。
-2. 轻微呼吸，肩部和胸口极小幅起伏。
-3. 头部轻微抬起，视线平静向前。
-4. 发束和飘带出现非常轻微的自然摆动。
-5. 身体回到接近初始的放松姿态。
-6. 回到可无缝循环的待机姿态，不能突然跳位。
+1. 中性站姿，头部水平，视线稳定，双脚落地，火炬保持原位。
+2. 极轻微吸气，只改变上胸部与肩部约 1–2%。
+3. 呼吸达到极轻微幅度，飘带缓慢跟随。
+4. 轻柔呼气，上胸部回到中性位置。
+5. 身体恢复中性姿态，飘带缓慢收势。
+6. 完全回到第 1 帧姿势，确保循环闭合。
 
-**中文提示词：**
+**Microsoft Image Creator 提示词（完整可复制）：**
 
-生成一张正方形 1024×1024 的阿墨待机动画姿势图，严格使用我上传的现有阿墨角色素材作为唯一模型参考。画面中必须恰好有 6 个连续的待机姿势，采用 3 列×2 行的整齐布局，先从左到右排列第一行，再从左到右排列第二行。六个姿势依次为：1. 自然放松地站立；2. 胸口和肩部出现极轻微的呼吸起伏；3. 头部产生非常细微、平静的动作，视线仍朝前；4. 发束和裙装飘带轻微自然摆动；5. 身体逐渐回到放松姿态；6. 回到适合无缝循环的自然待机姿势。六格中的双脚必须落在完全相同的地面基准线上。严格保持原有角色模型、侧脸、盘发、酒红色长裙、飘带、火炬、相机、侧视角、透视、身体比例和角色视觉尺寸。不要行走，不要迈步，不要让身体大幅平移。每格只出现一个完整角色，人物必须完整显示并留有安全边距。背景简洁安静，不要地面道具、场景、文字、标签、数字、箭头、边框、网格线或动作残影。
+```text
+Create a six-frame 2D idle animation for the exact same Amo character in the supplied reference. Preserve her face, teal hair bun, burgundy dress, ribbons, upright torch, strict side profile facing right, watercolor Kucha mural style and established proportions. Use the supplied neutral idle frame as the authoritative pose reference.
+
+OUTPUT: one square 1024×1024 image, EXACTLY 3 columns × 2 rows, six equal cells. Frames 1–3 on the top row, left to right; frames 4–6 on the bottom row, left to right. One complete full-body pose per cell. No gaps, borders, labels or text.
+
+This is an almost motionless idle loop. Keep the head, face, gaze, neck, hair bun, arms, hands, torch handle, torch height, legs and feet fixed in every frame. Keep the head level and pixel-stable; do not nod, tilt, turn or look around.
+
+1 top-left: exact neutral standing pose, both feet planted.
+2 top-middle: tiny inhale, upper chest expands only 1–2%.
+3 top-right: barely visible breath hold; ribbons drift gently.
+4 bottom-left: soft exhale; upper torso eases toward neutral.
+5 bottom-middle: torso returns to neutral; ribbons settle.
+6 bottom-right: match frame 1 exactly for a seamless loop.
+
+Only a 1–2% upper-torso breathing change and tiny slow ribbon-tip movement are allowed. Keep the same model, scale, camera, perspective, facing and composition. Feet share one ground baseline. Never resize, stretch, crop, recenter or shift the whole character. Keep the torch upright and unchanged.
+
+Negative: no head movement, no gaze change, no neck movement, no arm movement, no torch movement, no steps, no body sway, no skirt swish, no dramatic ribbon motion, no camera change, no redesign, no extra objects, no text or watermark.
+```
+
+**生成与验收：**
+- 输出：尚未生成。
+- 检查重点：头部、视线、颈部、手臂、火炬和脚底必须稳定；只允许极轻微呼吸与飘带尖端变化。
+- 最终帧：待生成；不得覆盖现有正常素材。切片后统一为 288×576 px，并检查第 6 帧与第 1 帧无缝衔接。
 
 ## 1.4 Walk 行走（8 帧，2 张：6 + 2）
 
@@ -134,52 +158,49 @@
 
 ## 1.6 Land 落地（6 帧，1 张）
 
+**提示词版本：** v2.1（按 Microsoft Image Creator 拦截反馈精简）
 **素材保存路径：**
-- 1024×1024 原始生成图：[assets/amo/land/source/](https://github.com/DXT00/guici/tree/main/assets/amo/land/source)（文件名：`amo_land_batch_01_source.png`）
-- 校正、切片后的最终帧：[assets/amo/land/](https://github.com/DXT00/guici/tree/main/assets/amo/land)
-- 建议最终帧命名：`amo_land_01.png` 至 `amo_land_06.png`
-- 最终 Sprite Sheet：`amo_land.png`（6 列×1 行，1728×576 px）
+- 原始生成图：[assets/amo/land/source/](https://github.com/DXT00/guici/tree/main/assets/amo/land/source)（建议文件名：`amo_land_batch_01_source.png`）
+- 最终帧目录：[assets/amo/land/](https://github.com/DXT00/guici/tree/main/assets/amo/land)
+- 最终 Sprite Sheet：6 帧，每帧 288×576 px，合计 1728×576 px。
 
 **参考素材：**
-- 必须上传现有正常版阿墨素材作为唯一角色模型参考，优先使用清晰的 idle 帧锁定脸型、发型、服装和身体比例。
-- 同时上传 jump 动作的最后一帧，作为落地动作的直接姿态参考。Land 第 1 帧必须与 jump 最后一帧在角色位置、主体尺度、脚底接地点、身体姿态和火炬位置上连续衔接；不要重新设计落地起始姿势。
-- 如需核对裙摆、飘带和火炬细节，可附加现有 walk/torch 帧，但不得用其他角色或新绘制模型替代现有阿墨。
+- [阿墨 Jump 第 05 帧](https://github.com/DXT00/guici/blob/main/assets/Art/Characters/Amo/jump/amo_jump_05.png)
+- [阿墨中性 Idle 第 00 帧](https://github.com/DXT00/guici/blob/main/assets/Art/Characters/Amo/idle/amo_idle_00.png)
+- Jump 参考帧用于锁定角色身份与跳跃衔接，Idle 参考帧用于锁定最终站姿。
 
 **动作顺序：**
-1. **承接落地姿态：** 精确延续 jump 最后一帧，双脚已经接触地面，保持相同脚底基线和角色根节点；这是动作衔接帧，不重新起跳或再次撞击地面。
-2. **缓冲下沉：** 脚掌稳定承重，膝部和身体轻微继续弯曲，躯干自然降低少许，表现落地后的柔和缓冲。
-3. **缓冲最低点：** 身体达到自然、克制的最低缓冲姿势；双脚不滑动、不离地，手臂和火炬仅做维持平衡所需的小幅调整。
-4. **身体回弹：** 腿部逐渐伸展，身体平稳回升；裙摆、发束和飘带顺着惯性轻柔回落。
-5. **恢复站姿：** 躯干恢复自然直立，双脚保持原位，火炬回到稳定持握状态，附属物摆动逐渐减弱。
-6. **稳定收势：** 回到与 idle 待机首帧可直接衔接的自然站立姿势，脚底锚点、角色根节点和主体视觉尺寸完全一致。
+1. 双脚接触地面，膝部微弯。
+2. 膝部和髋部继续轻微弯曲，吸收冲击。
+3. 到达最低、平衡的缓冲姿势。
+4. 双腿开始伸展，躯干平稳回升。
+5. 接近直立，裙摆与飘带轻柔收势。
+6. 回到 Idle 第 00 帧的稳定站姿。
 
-**中文提示词：**
+**Microsoft Image Creator 提示词（完整可复制）：**
 
-请严格使用我上传的现有游戏阿墨角色素材作为唯一且权威的角色模型参考，并同时参考阿墨 jump 动作序列的最后一帧。生成一张正方形 1024×1024 的阿墨落地后缓冲动画姿势图，目标布局为 3 列×2 行，恰好包含同一个阿墨连续的 6 个姿势，按第一行从左到右、再第二行从左到右的顺序阅读。
+```text
+Create a six-frame 2D LAND animation for the exact same Amo character in the reference images. Preserve her face, teal hair bun, burgundy dress, ribbons, torch, side profile facing right, watercolor Kucha mural style and established proportions. Use jump frame 05 for character identity and idle frame 00 for the final standing pose.
 
-这组动画表现的是横版 2D 游戏中一次跳跃结束后的 **落地缓冲与站稳过程**，不是再次跳跃，也不是夸张的重摔。六个姿势必须连续自然：
+MANDATORY GRID: One square 1024×1024 image, EXACTLY 3 COLUMNS × 2 ROWS, six equal portrait cells (about 341×512 px each). Frames 1–3 on the top row, left to right; frames 4–6 on the bottom row, left to right. One full-body pose per cell. No gaps, borders, labels or text. Do not use 1×6, 6×1 or any other layout.
 
-1. 第 1 帧严格承接 jump 动作最后一帧：双脚已经接触地面，身体处于刚落地后的姿态。必须对齐参考帧中的脚底位置、角色根节点、身体朝向、主体大小、火炬位置和整体构图，不得重新摆 pose。
-2. 第 2 帧脚掌继续稳定承重，膝部轻柔弯曲，身体产生小幅、自然的下沉，表现落地缓冲。
-3. 第 3 帧到达缓冲最低点，身体略微收缩但保持优雅平衡；双脚牢牢落在原地，手臂和持有的火炬只做非常轻微的平衡调整。
-4. 第 4 帧腿部逐渐伸展，身体平稳回升，裙摆和飘带顺着动作惯性轻柔摆动。
-5. 第 5 帧躯干基本恢复直立，头部和手臂回到自然状态，火炬稳定持握，飘带逐渐停止摆动。
-6. 第 6 帧恢复安静、自然的站立姿势，必须能够与现有 idle 动作首帧直接衔接，形成稳定的动作状态切换。
+ACTION: one gentle landing, played once:
+1 top-left: feet touch ground, knees slightly bent.
+2 top-middle: knees and hips bend further to absorb impact.
+3 top-right: lowest, balanced compression; no deep crouch.
+4 bottom-left: legs begin extending; torso rises.
+5 bottom-middle: nearly upright; ribbons and dress settle subtly.
+6 bottom-right: match idle frame 00 exactly; stable standing pose.
 
-六帧必须呈现清楚的“落地承重—柔和下沉—最低缓冲—身体回弹—恢复站立—稳定收势”过程。动作幅度克制、轻盈、可信，符合阿墨娇小灵巧的角色气质。不要增加落地冲击波、灰尘、碎石、地面裂纹、光圈或其他游戏特效；不要让角色弹起、再次离地、滑步或向前后移动。脚底接地点始终位于同一条水平基准线上，角色根节点保持不变。
+Keep the same model, scale, camera, perspective and facing in every cell. Feet share one ground baseline and fixed bottom-center anchor. Never resize, stretch, crop, recenter or shift the whole character. Only natural joint poses may change. Head follows the torso subtly; no independent nod. Keep the torch securely held and nearly upright.
 
-严格保持现有阿墨的侧脸轮廓、青绿色自然盘发、酒红色传统长裙、轻盈飘带、原有火炬造型、身体比例、相机、严格侧视角、透视、朝向和主体视觉尺寸。六格中的人物大小必须完全一致；只允许膝部、腿部、躯干、手臂和附属物产生落地缓冲所需的自然姿态变化。不得逐帧缩放、拉伸、压扁、紧裁、重新居中或改变角色比例。火炬、火焰、飘带和裙摆不得参与人物主体缩放计算。
+Negative: no extra characters, duplicate poses, motion trails, foot sliding, steps, second jump, exaggerated bounce, head tilt, gaze change, torch swing, costume redesign, scale changes, camera changes, irregular grid, text or watermark.
+```
 
-画面采用克孜尔石窟龟兹壁画视觉语言，以低饱和石青、石绿、赭石、土红、灰褐等矿物颜料和细腻水彩叠染表现，保留古老壁画的柔和肌理。背景统一、简洁、低干扰，便于后期抠图。每格只出现一个完整的阿墨姿势，头顶、裙摆、飘带和火炬均须完整留在格内并保留透明安全边距。禁止额外角色、重复肢体、动作残影、文字、数字、标签、箭头、场景物件、装饰边框、网格线和分隔线。
-
-**后处理与衔接验收：**
-- 生成源图为 1024×1024，六个姿势按 3×2 排列；先检查真实格子边界，不得直接假设每格为 341.33×512 px 或盲目等分切片。
-- 切片后将每帧统一校正到 288×576 px，再按 6 列×1 行组装为 1728×576 px 的透明 PNG Sprite Sheet；不得用逐帧缩放掩盖模型比例差异。
-- 每格底部中心锚点固定为 `(144, 576)`，继续兼容游戏现有 `drawHeight = 178` 逻辑像素显示基准。
-- 重点并排检查 jump 最后一帧与 land 第 1 帧、land 第 6 帧与 idle 首帧；确认脚底基线、角色根节点、主体尺寸和火炬位置连续，无忽大忽小、忽高忽低或突然跳位。
-- 不覆盖现有正常运行的 jump/idle 素材；新 land 源图和最终帧先独立保存、验收，未经单独批准不得接入或替换游戏资源。
-
----
+**生成与验收：**
+- 输出：尚未生成。
+- 检查重点：必须确实为 3 列×2 行；先核对真实格子边界再切片，不要盲目等分。Jump 末帧→Land 第 1 帧、Land 第 6 帧→Idle 第 00 帧都要检查脚底基线、主体尺度、根节点和火炬位置。
+- 最终 Sprite Sheet：待生成；不得覆盖现有 Jump/Idle 素材，验收通过后再接入游戏。
 
 ## 1.7 Torch 火炬互动（6 帧，1 张）
 
