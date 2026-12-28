@@ -53,3 +53,38 @@ test("three fragments must auto-advance to the fawn stage", () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(message => message.includes("必须以收集 3 枚碎片为条件")));
 });
+
+test("asset-specific lifecycle statuses are accepted", () => {
+  const data = structuredClone(validData);
+  data.assets.push({
+    asset_id: "asset_test_placeholder",
+    asset_type: "image",
+    path: null,
+    source_url: null,
+    license: "unknown",
+    description: "validator test fixture",
+    related_ids: ["character_amo"],
+    technical_notes: {},
+    status: "planned"
+  });
+  const result = narrative.validate(data);
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+});
+
+test("asset references to unknown entities are rejected", () => {
+  const data = structuredClone(validData);
+  data.assets.push({
+    asset_id: "asset_test_bad_reference",
+    asset_type: "image",
+    path: null,
+    source_url: null,
+    license: "unknown",
+    description: "validator test fixture",
+    related_ids: ["entity_does_not_exist"],
+    technical_notes: {},
+    status: "planned"
+  });
+  const result = narrative.validate(data);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(message => message.includes("不存在的关联记录")));
+});
