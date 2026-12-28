@@ -88,3 +88,24 @@ test("asset references to unknown entities are rejected", () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(message => message.includes("不存在的关联记录")));
 });
+
+test("read-only loader returns validated data and summary", async () => {
+  const result = await narrative.load("mock://narrative.json", async () => ({
+    ok: true,
+    json: async () => validData
+  }));
+  assert.equal(result.validation.valid, true);
+  assert.equal(result.summary.chapters, 7);
+});
+
+test("read-only loader rejects invalid data", async () => {
+  const invalid = structuredClone(validData);
+  invalid.scenes.pop();
+  await assert.rejects(
+    () => narrative.load("mock://invalid.json", async () => ({
+      ok: true,
+      json: async () => invalid
+    })),
+    /叙事数据库校验失败/
+  );
+});
