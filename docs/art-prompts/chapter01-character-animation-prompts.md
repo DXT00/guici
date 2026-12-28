@@ -4,18 +4,19 @@
 - 目标工具：Microsoft Image Creator
 - 项目分支：main
 - 适用角色：阿墨 Amo、小鹿 Fawn、鹿王 Deer King
-- 本文件只新增提示词文档，不覆盖现有游戏素材、不修改运行时代码。
+- 本文档中的所有图像生成提示词均使用中文，可直接复制到 Microsoft Image Creator。
+- 本文件只维护生成提示词与制作规范，不覆盖现有游戏素材、不修改运行时代码。
 
 ## 0. 执行顺序与共同硬约束
 
 ### 生成顺序
 
-1. **阿墨**：仓库已有角色素材，直接以现有阿墨素材作为唯一角色参考，不重新设计标准模型。
-2. **小鹿**：仓库目前只有资源目录占位文件，没有可验证的正式模型图。先生成并人工确认「小鹿标准模型图」，确认后才能生成动作。
-3. **鹿王**：仓库目前只有资源目录占位文件，没有可验证的正式模型图。先生成并人工确认「鹿王标准模型图」，确认后才能生成动作。
-4. 每个动作组独立生成；每张动画源图使用 Square 1024×1024，目标布局为 3 列×2 行，最多六个姿势。
+1. **阿墨**：仓库已有正常运行的角色素材，直接以现有阿墨素材作为唯一角色参考，不重新设计标准模型。
+2. **小鹿**：仓库目前只有资源目录占位文件，没有可验证的正式模型图。先生成并人工确认“小鹿标准模型图”，确认后才能生成动作。
+3. **鹿王**：仓库目前只有资源目录占位文件，没有可验证的正式模型图。先生成并人工确认“鹿王标准模型图”，确认后才能生成动作。
+4. 每个动作组独立生成；每张动画源图使用正方形 1024×1024 画布，目标布局为 3 列×2 行，最多六个姿势。
 5. 超过六帧的动作必须拆成多张图。后续图必须引用同一标准模型，并引用上一批最后一帧，明确从上一批最后姿势的下一瞬间继续。
-6. Image Creator 生成的 3×2 只是布局意图，不保证像素级等分。收到图片后先检查真实格子边界，禁止盲目按 1024/3 等分切片。
+6. Image Creator 生成的 3×2 只是布局目标，不保证像素级等分。收到图片后先检查真实格子边界，禁止盲目按 1024÷3 等分切片。
 
 ### 所有角色、所有动作通用的强制约束
 
@@ -24,10 +25,16 @@
 - 同一角色所有动作组必须锁定同一模型、身体比例、主体基准尺度、镜头、视角、透视、朝向规则和锚点；只改变动作所需关节姿态。
 - 每格只出现一个完整角色姿势；不得有动作残影、重复角色、文字、数字、箭头、标题、装饰边框或场景物件。
 - 角色及角、耳、尾、飘带、火炬等附属物必须完整留在格内，不得跨格、重叠、越界或裁切。
-- 不允许逐帧自动缩放、拉伸、压扁、紧裁、重新居中或 fit-to-bounds。允许自然姿态变化，不允许整体角色尺寸和定位跳变。
+- 不允许逐帧自动缩放、拉伸、压扁、紧裁、重新居中或按可见范围自动适配。允许自然姿态变化，不允许整体角色尺寸和定位跳变。
 - 生成背景应统一、简洁，优先纯色或低干扰浅色背景，便于后期抠图；最终游戏资源须单独校正为透明 PNG。
 - 不要让模型在源图上绘制网格线或边框。格子靠清晰留白分隔。
-- 提示词中的「六格」是视觉目标。若格数、顺序、边界或主体完整性不合格，必须重新生成，不得强行切图。
+- 提示词中的“六格”是视觉目标。若格数、顺序、边界或主体完整性不合格，必须重新生成，不得强行切图。
+
+### 每次动画生成都必须遵守的统一提示语
+
+以下内容应附加到每个角色的动作提示词末尾；如果某个动作提示词已经完整表达相同要求，也不能删掉关键约束：
+
+> 本角色必须以已经确认的标准模型/参考素材为唯一造型依据。该角色所有动作组、所有动画帧必须共用完全相同的单帧画布宽高、主体基准尺度、身体比例、相机视角、透视、朝向、根节点和定位锚点。严禁逐帧或逐动作组自动缩放、拉伸、压扁、紧裁、重新居中或按外接框自动适配。动作只改变关节姿态和动作所需附属物；道具、火焰、飘带、尾巴、鹿角及特效不得参与主体缩放。必须保证同动作相邻帧及不同动作组切换时主体视觉尺度和定位连续，不出现忽大忽小、忽高忽低或突然跳位。每格只放一个完整姿势，主体和附属物均不得越界或裁切。若生成结果不满足，必须重新生成或先校正素材，不得直接交付或接入游戏。
 
 ---
 
@@ -46,9 +53,13 @@
 
 **参考图使用方法：** 在 Microsoft Image Creator 中上传/引用仓库当前正常版阿墨动作帧作为参考图，优先选用 idle 中清晰完整的一帧；需要核对火炬、裙摆和飘带时，再附加 torch/walk 参考帧。所有动作批次都使用同一组参考图。
 
-## 1.2 阿墨通用角色锁定提示词（每个动作提示词前都应附带）
+## 1.2 阿墨通用角色锁定提示词
 
-Use the uploaded existing in-game Amo sprite as the sole and authoritative character identity reference. Preserve her exact established design: a small young Kucha woman in strict side view, natural teal-green coiled hair, muted burgundy traditional long dress, delicate flowing ribbons, and the same simple hand-held torch. Keep her face profile, hairstyle silhouette, costume construction, body proportions, colors, torch design, and overall character scale unchanged. This is a 2D side-scrolling game character, not a portrait illustration. Maintain the established Kizil / Kucha Buddhist mural visual language with muted mineral pigments and restrained watercolor layering.
+每个阿墨动作提示词前都应附带：
+
+**中文提示词：**
+
+请严格以我上传的游戏现有阿墨角色素材作为唯一且权威的角色造型参考。必须保留她已经确定的全部外观特征：一位身形娇小的古代龟兹少女，严格侧身视角，青绿色自然盘发，酒红色传统长裙，轻盈飘带，以及造型与现有素材完全一致的手持火炬。严格保持原有侧脸轮廓、发型外形、服装结构、身体比例、色彩、火炬造型和角色整体视觉尺寸，不得重新设计。她是横版 2D 游戏角色，不是人物肖像插画。整体采用克孜尔石窟龟兹壁画视觉语言，以低饱和矿物颜料和克制的水彩叠染表现。
 
 ## 1.3 Idle 待机（6 帧，1 张）
 
@@ -62,31 +73,31 @@ Use the uploaded existing in-game Amo sprite as the sole and authoritative chara
 5. 身体回到接近初始的放松姿态。
 6. 回到可无缝循环的待机姿态，不能突然跳位。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 animation pose sheet for the referenced existing Amo character. Target exactly 6 sequential idle poses in a clean 3-column × 2-row layout, read left-to-right across the first row, then left-to-right across the second row. Use the attached Amo sprite as the exact model reference. The six poses show a subtle breathing idle: (1) relaxed neutral standing, (2) a barely visible chest and shoulder breathing lift, (3) a tiny calm head movement while looking forward, (4) a slight natural movement of the hair ribbon and dress ribbon, (5) returning toward the neutral posture, (6) the same relaxed pose prepared for a seamless loop. Keep both feet planted on the exact same ground baseline in all six cells. Preserve the exact same character scale, face profile, hair bun, burgundy dress, ribbon design, torch, camera, side view, perspective and proportions. No walking, no stepping, no large body translation. Each cell contains one complete character only, fully visible with safe margins. Plain quiet background, no floor props, no scenery, no text, no labels, no numbers, no arrows, no borders, no grid lines, no motion trails.
+生成一张正方形 1024×1024 的阿墨待机动画姿势图，严格使用我上传的现有阿墨角色素材作为唯一模型参考。画面中必须恰好有 6 个连续的待机姿势，采用 3 列×2 行的整齐布局，先从左到右排列第一行，再从左到右排列第二行。六个姿势依次为：1. 自然放松地站立；2. 胸口和肩部出现极轻微的呼吸起伏；3. 头部产生非常细微、平静的动作，视线仍朝前；4. 发束和裙装飘带轻微自然摆动；5. 身体逐渐回到放松姿态；6. 回到适合无缝循环的自然待机姿势。六格中的双脚必须落在完全相同的地面基准线上。严格保持原有角色模型、侧脸、盘发、酒红色长裙、飘带、火炬、相机、侧视角、透视、身体比例和角色视觉尺寸。不要行走，不要迈步，不要让身体大幅平移。每格只出现一个完整角色，人物必须完整显示并留有安全边距。背景简洁安静，不要地面道具、场景、文字、标签、数字、箭头、边框、网格线或动作残影。
 
 ## 1.4 Walk 行走（8 帧，2 张：6 + 2）
 
-**第一批 1–6 帧动作顺序：**
-1. 右脚向前迈出，左脚支撑。
+**第一批 1—6 帧动作顺序：**
+1. 前侧脚开始向前迈出，另一只脚支撑身体。
 2. 前脚落地，身体轻微下沉。
-3. 重心越过前脚，后脚开始离地。
+3. 重心越过前脚，后脚脚跟开始离地。
 4. 后腿向前摆动，手臂自然反向摆动。
-5. 后脚经过支撑脚，身体略微抬起。
-6. 下一步迈出前的过渡姿势。
+5. 摆动脚经过支撑脚，身体自然略微抬起。
+6. 进入下一步迈出前的过渡姿势。
 
-**Prompt — Walk Batch 1/2**
+**中文提示词——行走第一批（第 1—6 帧）：**
 
-Create a Square 1024×1024 sheet with exactly six sequential walking poses of the same referenced Amo character, arranged 3 columns × 2 rows and read left-to-right, top row first. Use the attached existing Amo sprite as the only model reference. Show a natural, gentle side-view walk cycle: (1) lead foot begins reaching forward while the rear foot supports, (2) lead foot contacts the ground and the body settles slightly, (3) weight transfers over the lead foot as the rear heel lifts, (4) rear leg swings forward with a subtle opposite arm swing, (5) the moving foot passes the support foot and the body rises naturally, (6) transition into the next stride. Keep the foot-ground contact behavior believable and the character's overall root progression consistent; do not make the character drift within the cells. Torch remains securely held and follows the arm naturally; ribbons trail softly without changing body scale. Preserve the exact model, face, hair, dress, torch, colors, proportions, side camera, perspective and character size. Each pose is complete and isolated in its own cell. No duplicate limbs, no ghosting, no text, no labels, no scenery, no grid lines, no borders.
+生成一张正方形 1024×1024 的动画姿势图，恰好包含同一个阿墨连续行走的 6 个姿势，采用 3 列×2 行布局，按从左到右、先上行后下行的顺序阅读。只能使用我上传的现有阿墨素材作为角色模型参考。表现自然、轻柔的严格侧视行走循环：1. 前侧脚开始向前迈出，后侧脚支撑身体；2. 前脚落地，身体轻微下沉；3. 重心平稳转移到前脚，后脚脚跟抬起；4. 后腿向前摆动，手臂轻微反向摆动；5. 摆动脚经过支撑脚，身体自然抬起；6. 进入下一步迈出前的过渡姿势。脚掌接地和重心转移必须符合自然步态；角色根节点在各格之间保持一致，不得在格子内无故漂移。火炬必须被稳定握住，并随手臂自然运动；飘带轻柔摆动，但不得改变身体主体尺寸。严格保持原有模型、侧脸、头发、裙装、火炬、颜色、身体比例、侧视相机、透视和角色大小。每格都是一个完整且独立的姿势。禁止肢体重复、残影、文字、标签、场景、网格线和边框。
 
-**第二批 7–8 帧动作顺序：**
-7. 承接第 6 帧，完成摆动腿落地和重心转移。
-8. 形成可与第 1 帧自然衔接的循环过渡姿势。
+**第二批第 7—8 帧动作顺序：**
+7. 承接第 6 帧，继续完成摆动腿落地和重心转移。
+8. 完成步态，形成可与第一批第 1 帧自然衔接的循环过渡姿势。
 
-**Prompt — Walk Batch 2/2 (continuation)**
+**中文提示词——行走第二批（第 7—8 帧，承接续帧）：**
 
-This is the continuation of the exact same Amo walk cycle, immediately after frame 6 of the previous sheet. Use the same canonical Amo reference image and the previous sheet's final pose as references. Create a Square 1024×1024 image with only two sequential poses, placed in the first two cells of a visually consistent 3-column × 2-row layout; leave the other four cells empty and clean. Pose 7 continues the leg swing from the previous final pose into a natural foot contact and weight transfer. Pose 8 completes the stride and returns to a pose that can connect smoothly to pose 1 of the first sheet. Do not restart the walk or jump backward in the action. Preserve identical character identity, body proportions, visible scale, side view, camera, perspective, facing direction, torch, costume and ribbon design. Maintain consistent ground contact and root alignment. No additional poses, no duplicate character, no text, no labels, no scenery, no borders or grid lines.
+这是同一阿墨行走循环的后续帧，必须紧接上一张行走图的第 6 帧。请同时使用同一张阿墨标准参考图和上一张图的最后一帧作为参考。生成一张正方形 1024×1024 图片，只包含 2 个新的连续姿势，放在 3 列×2 行布局的前两个格子中，其余四格保持干净空白。第 7 帧必须从上一批最后姿势的身体姿态、重心和腿部运动阶段继续，完成摆动腿自然落地和重心转移；第 8 帧完成这一步行走，并回到能够与第一批第 1 帧自然衔接的循环姿势。不能重新开始动作，不能倒退或重复上一批姿势。严格保持角色身份、身体比例、视觉尺寸、侧视角、相机、透视、朝向、火炬、服装和飘带设计完全一致。脚底接地状态和根节点位置必须连续稳定。禁止额外姿势、重复角色、文字、标签、场景、边框和网格线。
 
 ## 1.5 Jump 跳跃（6 帧，1 张）
 
@@ -98,11 +109,11 @@ This is the continuation of the exact same Amo walk cycle, immediately after fra
 5. 身体下降，腿部准备落地。
 6. 双脚落地并缓冲，回到稳定站姿。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 sheet with exactly six sequential poses of the referenced Amo performing one complete small platform-game jump, arranged in a 3-column × 2-row layout, read left-to-right then top row to bottom row. Poses: (1) a small crouch and preparation, feet still on the ground; (2) push-off, feet just leaving the ground; (3) rising through the air with a modest natural body arc; (4) the apex, briefly balanced in the air; (5) descending with legs preparing for landing; (6) both feet contacting the ground with a gentle landing compression, returning toward neutral. The pose may move vertically within its own cell to express the jump, but the character must not be globally rescaled or shifted unpredictably. Keep the same strict side view, camera, proportions, face, teal-green hair bun, burgundy dress, ribbons and torch. Ribbons and dress respond naturally to motion but never alter the character's body scale. Show the complete figure in every cell, with enough space above the head and around the torch. No duplicate limbs, no motion trails, no text, no labels, no scenery, no borders, no grid lines.
+生成一张正方形 1024×1024 的阿墨跳跃动画图，采用 3 列×2 行布局，恰好包含 6 个连续姿势，按先上行后下行、每行从左到右的顺序排列。严格使用我上传的现有阿墨素材作为角色参考，表现一次完整、幅度适中的横版平台游戏跳跃：1. 起跳前轻微屈膝蓄力，双脚仍接触地面；2. 双脚蹬地，刚刚离开地面；3. 身体自然向上运动，形成适度的空中姿态；4. 到达最高点，身体短暂舒展并保持平衡；5. 身体下降，双腿准备落地；6. 双脚接触地面，身体轻微缓冲并回到稳定站姿。跳跃时角色可以在各自格子内部自然上下移动，以表达动作，但绝不能整体缩放或无规律平移。始终保持严格侧视角、相机、身体比例、侧脸、青绿色盘发、酒红色长裙、飘带和火炬完全一致。裙摆和飘带随动作自然摆动，但不得改变人物身体主体尺寸。每格必须完整显示全身，头顶和火炬周围留出足够空间。禁止重复肢体、动作残影、文字、标签、场景、边框和网格线。
 
-## 1.6 Torch 举起火炬/互动（6 帧，1 张）
+## 1.6 Torch 火炬互动（6 帧，1 张）
 
 **动作顺序：**
 1. 稳定站立，火炬自然持握。
@@ -112,9 +123,9 @@ Create one Square 1024×1024 sheet with exactly six sequential poses of the refe
 5. 停留片刻，火焰轻微摆动。
 6. 手臂开始回落，过渡到自然持握姿态。
 
-**Prompt**
+**中文提示词：**
 
-Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential poses of the same referenced Amo performing her torch interaction gesture. Poses: (1) neutral standing while holding the torch, (2) the torch arm begins to rise, (3) the torch reaches chest-to-shoulder height, (4) she gently raises the torch to its interaction height with a calm, steady posture, (5) a brief held pose, (6) the arm begins to lower toward the original holding position. The flame is small, warm, muted ochre and watercolor-like, never a large glowing effect. Preserve the exact existing Amo model, profile, hair, dress, ribbons, torch construction, body scale, side camera, proportions and foot anchor. Keep the torch and flame inside every cell without using them to determine character scale. Each cell has one complete pose. No extra character, no text, no labels, no scenery, no borders, no grid lines.
+生成一张正方形 1024×1024 的动画图，采用 3 列×2 行布局，恰好包含同一个阿墨进行火炬互动动作的 6 个连续姿势。动作依次为：1. 自然站立并握住火炬；2. 持火炬的手臂开始抬起；3. 火炬抬升至胸口与肩部之间；4. 平静、稳定地将火炬举至互动高度；5. 保持举起姿势短暂停留；6. 手臂开始下降，准备回到原本的持炬姿势。火焰必须小而克制，使用低饱和赭黄和水彩晕染效果，不能出现巨大光效。严格保持现有阿墨模型、侧脸、头发、裙装、飘带、火炬结构、身体比例、主体视觉尺寸、侧视相机和脚底锚点。火炬与火焰必须完整留在每格内，不能作为人物主体缩放的依据。每格只能有一个完整姿势。禁止额外角色、文字、标签、场景、边框和网格线。
 
 ---
 
@@ -132,15 +143,21 @@ Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential p
 
 先生成一张标准模型设定图并确认，再把确认后的模型图作为后续所有动作的唯一参考。小鹿在第一章阶段 5 及之后出现，不得在阶段 4 碎片收集阶段提前出现。
 
-## 2.2 小鹿标准模型图 Prompt（先生成、确认）
+## 2.2 小鹿标准模型图提示词（必须先生成、确认）
 
-Create a refined character model reference sheet for the young fawn in a 2D side-scrolling exploration game inspired by Kizil Caves and Kucha Buddhist murals. The fawn is a young, slender, gentle deer with believable juvenile deer anatomy: delicate but stable legs, a small proportionate head, soft long ears, a short natural tail, a compact torso and subtle juvenile features. No antlers, or only tiny unobtrusive natural buds if absolutely necessary; it must read clearly as a young fawn, not a miniature adult stag. Its expression is cautious but kind, curious and calm, never exaggerated or toy-like. Use restrained earth-ochre, muted warm brown, dusty cream and soft grey-brown mineral pigments, with delicate watercolor layering and aged mural surface texture. The silhouette should remain clear at small in-game scale. Show consistent front three-quarter, strict side view and rear three-quarter reference views of the exact same fawn, with matching proportions and markings. Neutral standing pose, all four hooves on one clearly defined ground-contact line. Plain quiet background. This is a design reference sheet, not an animation sprite sheet. No text, no labels, no decorative frame, no environment, no cartoon, no chibi, no anime, no glossy 3D, no bright fantasy colors.
+**中文提示词：**
+
+为一款以克孜尔石窟和龟兹佛教壁画为美术根基的横版 2D 探索游戏，设计一只精致、自然的小鹿角色标准模型设定图。小鹿是一只年幼、纤细、温和的鹿，具有可信的幼鹿身体结构：四肢纤细但稳定，头部大小适中，耳朵柔和而略长，尾巴短小自然，躯干紧凑，并带有细微的幼年特征。不要长角；如果确实需要，只允许出现极小且不明显的自然角芽。必须一眼看出它是一只年幼的小鹿，而不是缩小版成年鹿王。神态谨慎、善良、好奇而平静，不夸张，不做玩具感造型。使用克制的土赭色、低饱和暖棕色、灰米色和柔和灰褐色矿物颜料，以细腻水彩叠染和古老壁画表面肌理表现。角色轮廓必须在较小的游戏显示尺寸下仍然清晰。请展示同一只小鹿的正面三分之四视图、严格侧视图和背面三分之四视图，三个角度必须具有完全一致的身体比例、毛色和斑纹。采用自然站立姿势，四只蹄子落在同一条清晰的地面接触基准线上。背景简洁安静。这是一张角色设计参考图，不是动画精灵图。不要文字、标签、装饰边框、环境场景、卡通风、Q 版、日漫、光亮 3D 或鲜艳奇幻色彩。
 
 **确认后记录：** 模型图路径、身体主色/斑纹、头身比例、耳长、腿长、尾巴形状、侧视朝向、地面接触线、最大动作包络。未确认前不要猜最终画布宽高和游戏显示缩放。
 
-## 2.3 小鹿通用模型锁定语句
+## 2.3 小鹿通用模型锁定提示词
 
-Use the approved Fawn Character Model Sheet attached as the only identity reference. Preserve the exact same juvenile deer anatomy, head-to-body ratio, muzzle, eye placement, ear shape and length, coat color and markings, leg proportions, hoof size, tail shape and overall silhouette. Keep the fawn at exactly the same visual scale in every cell and every action group. This is the same individual fawn throughout; do not redesign, age up, add antlers, change markings or change body proportions.
+每个小鹿动作提示词前都应附带：
+
+**中文提示词：**
+
+请严格使用已确认并上传的“小鹿标准模型设定图”作为唯一角色身份参考。必须保持同一只小鹿的幼鹿身体结构、头身比例、口鼻形状、眼睛位置、耳朵形状和长度、毛色及斑纹、四肢比例、蹄子大小、尾巴形状和整体轮廓完全一致。小鹿在每一格、每一个动作组中的视觉尺寸必须完全相同。不得重新设计，不得让小鹿变成成年鹿，不得擅自增加鹿角、改变斑纹或改变身体比例。
 
 ## 2.4 Idle 待机（6 帧，1 张）
 
@@ -152,9 +169,9 @@ Use the approved Fawn Character Model Sheet attached as the only identity refere
 5. 头部恢复，尾巴轻微摆动。
 6. 回到初始安静姿态，可自然循环。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 3-column × 2-row animation sheet with exactly six subtle idle poses of the approved same young fawn. Use the attached approved Fawn Model Sheet as the sole character reference. Poses: (1) quiet neutral standing on all four hooves, ears alert; (2) very subtle breathing movement in the chest and belly; (3) one ear gently turns toward a distant sound; (4) a small cautious head tilt; (5) the head returns while the short tail makes a tiny natural movement; (6) return to a calm neutral stance suitable for a seamless idle loop. Keep the same four-hoof ground-contact baseline, body center, head-to-body ratio, leg length, ear length, coat markings, camera, strict side view, perspective and visual scale. No walking or root translation. Full body visible in every cell, including ears and tail. Quiet plain background, no text, no labels, no numbers, no scenery, no borders, no grid lines.
+生成一张正方形 1024×1024 的小鹿待机动画图，采用 3 列×2 行布局，恰好包含 6 个轻微的待机姿势。严格使用已确认的小鹿标准模型设定图作为唯一角色参考。动作依次为：1. 四只蹄子平稳落地、耳朵警觉竖起的自然站姿；2. 胸口和腹部出现非常轻微的呼吸起伏；3. 一只耳朵轻轻转向远处的声音；4. 头部谨慎地小幅侧倾；5. 头部恢复，短尾巴轻轻摆动；6. 回到平静自然的站姿，适合无缝循环。所有帧必须保持相同的四蹄地面接触基准线、身体中心、头身比例、腿长、耳长、毛色斑纹、相机、严格侧视角、透视和视觉尺寸。不得行走，不得发生根节点平移。每格完整显示小鹿全身，包括耳朵和尾巴。背景简洁安静，不要文字、标签、数字、场景、边框或网格线。
 
 ## 2.5 Walk 行走（6 帧，1 张）
 
@@ -166,9 +183,9 @@ Create one Square 1024×1024 3-column × 2-row animation sheet with exactly six 
 5. 对侧后腿跟进，步态自然。
 6. 回到可循环的步态衔接姿势。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 3-column × 2-row sheet with exactly six sequential walk-cycle poses of the approved same young fawn. Use the approved Fawn Model Sheet as the only model reference. Show a gentle, cautious four-legged walk: (1) one front leg reaches forward while the opposite hind leg supports, (2) the leading hoof touches down and weight transfers, (3) the hind legs follow with a small natural body rise, (4) the opposite front leg advances, (5) the opposite hind leg follows, (6) a transition pose that connects naturally back to pose 1. Keep the fawn moving in place within the sprite cells; do not change its root position or overall scale from cell to cell. Preserve the exact juvenile anatomy, coat markings, ears, tail, head proportions and side view. Hooves must meet a consistent ground baseline. No running, jumping, exaggerated bounce, extra legs, motion trails, text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的小鹿行走动画图，采用 3 列×2 行布局，恰好包含 6 个连续步行动作姿势。严格使用已确认的小鹿标准模型作为唯一参考。表现温和、谨慎的四足行走：1. 一只前腿向前迈出，对侧后腿支撑身体；2. 前蹄落地，身体重心开始转移；3. 后腿跟进，身体自然轻微抬起；4. 对侧前腿向前迈出；5. 对侧后腿跟进；6. 回到能够自然衔接第 1 帧的过渡姿势。小鹿在精灵图各格中原地完成步态，不要让根节点逐格漂移，也不能改变整体尺寸或身体比例。严格保持幼鹿身体结构、毛色斑纹、耳朵、尾巴、头部比例和侧视角。四只蹄子必须遵循一致的地面接触基准线。禁止奔跑、跳跃、夸张弹跳、多余腿部、动作残影、文字、标签、场景、边框和网格线。
 
 ## 2.6 Turn 转头/回望（6 帧，1 张）
 
@@ -180,9 +197,9 @@ Create one Square 1024×1024 3-column × 2-row sheet with exactly six sequential
 5. 视线停留片刻，耳朵轻动。
 6. 头部平稳转回原侧向姿态。
 
-**Prompt**
+**中文提示词：**
 
-Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential poses of the same approved young fawn performing a gentle look-back action. Poses: (1) neutral side-facing stance, (2) ears turn backward first, (3) head begins a slow turn toward the viewer/rear, (4) head reaches a clear but anatomically natural three-quarter look-back while the torso and four legs remain in the same side-facing stance, (5) hold the glance briefly with a tiny ear movement, (6) smoothly return the head to the original side-facing direction. Keep all four hooves planted on the same ground-contact baseline. Do not rotate or shift the whole body unless required by natural balance. Preserve the exact approved model, markings, proportions, ears, tail, scale, camera and watercolor mural style. No text, labels, extra animals, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的小鹿转头回望动画图，采用 3 列×2 行布局，恰好包含 6 个连续姿势。动作依次为：1. 保持自然的侧身朝向；2. 耳朵先转向后方；3. 头部开始缓慢向观察者/后方转动；4. 头部转到清晰但符合解剖结构的三分之四回望角度，躯干和四条腿仍基本保持侧身站姿；5. 短暂停留观察，耳朵轻微活动；6. 头部平稳转回最初的侧向姿态。四只蹄子始终落在相同的地面接触基准线上。除自然平衡所需外，不要转动或平移整个身体。严格保持已确认模型、毛色斑纹、身体比例、耳朵、尾巴、视觉尺寸、相机和水彩壁画风格。禁止文字、标签、其他动物、场景、边框和网格线。
 
 ## 2.7 Follow 跟随（6 帧，1 张）
 
@@ -194,9 +211,9 @@ Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential p
 5. 稍微加快但不奔跑，保持与阿墨同行的温和节奏。
 6. 稳定跟随姿态，可衔接下一轮跟随循环。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 3-column × 2-row sheet with exactly six sequential follow-action poses of the same approved young fawn. This is a calm companionship behavior, not a chase. Poses: (1) the fawn notices the traveler and looks toward her, (2) gently raises its head and confirms the direction, (3) begins a small cautious step forward, (4) continues with a second gentle walking step, (5) slightly lengthens its stride while remaining calm and close, (6) settles into a steady follow-walk transition pose. Keep the fawn's root progression consistent and avoid changing its scale or body proportions. Preserve the approved model, markings, head, ears, tail, leg anatomy and side-view camera. Four-hoof contact and body balance must remain believable. No running, leaping, playful cartoon exaggeration, extra animals, text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的小鹿跟随动作动画图，采用 3 列×2 行布局，恰好包含同一只小鹿的 6 个连续姿势。跟随行为应表现安静的陪伴关系，而不是追逐。动作依次为：1. 小鹿注意到前方的旅人，转向她所在的方向；2. 轻轻抬头，确认前进方向；3. 谨慎地向前迈出一小步；4. 继续迈出第二个温和的步伐；5. 步幅略微加大，但仍然平静地靠近同行；6. 进入稳定跟随行走的过渡姿势。小鹿的根节点运动必须连贯，不能改变视觉尺寸或身体比例。严格保持已确认模型、毛色斑纹、头部、耳朵、尾巴、腿部结构和侧视相机。四蹄接地和身体平衡必须自然可信。禁止奔跑、跳跃、卡通式夸张动作、其他动物、文字、标签、场景、边框和网格线。
 
 ---
 
@@ -214,15 +231,21 @@ Create one Square 1024×1024 3-column × 2-row sheet with exactly six sequential
 
 鹿王在第一章阶段 6 出现。角色气质必须庄重、安静、具有精神性；神圣感来自姿态、轮廓、构图和克制的矿物色彩，不依赖全身强发光。鹿王与小鹿必须是两个明显不同的角色模型，不得复用小鹿模型后简单放大或加角。
 
-## 3.2 鹿王标准模型图 Prompt（先生成、确认）
+## 3.2 鹿王标准模型图提示词（必须先生成、确认）
 
-Create a dignified adult Deer King character model reference sheet for a 2D side-scrolling exploration game rooted in Kizil Caves and Kucha Buddhist mural art. The Deer King is a mature, graceful stag with anatomically believable adult deer proportions, a long elegant neck, calm expressive eyes, a strong but slender torso, stable four legs, refined cloven hooves, and a natural branching antler crown with balanced, recognizable silhouette. The antlers should be elegant and biologically plausible, not oversized fantasy horns. The coat uses restrained pale ochre, muted earth-gold pigment, warm grey-brown shadows and subtle cream highlights; the gold must look like aged mineral pigment, never metallic, glossy or luminous. The Deer King feels compassionate, wise, still and protective, not aggressive, not a boss monster. Use Kizil / Kucha Buddhist mural visual language, decorative contour rhythm, low-saturation mineral pigments, layered watercolor washes and aged plaster texture. Show consistent front three-quarter, strict side view and rear three-quarter reference views of the exact same stag, with matching antler shape, body proportions and coat. Neutral dignified standing pose, all four hooves on one clearly defined ground-contact line. Plain quiet background. This is a character design reference sheet, not an animation sprite sheet. No text, labels, scenery, decorative frame, battle pose, armor, jewelry, modern fantasy effects, neon, anime, chibi or glossy 3D.
+**中文提示词：**
+
+为一款以克孜尔石窟和龟兹佛教壁画为视觉根基的横版 2D 探索游戏，设计一只庄重、优雅的成年鹿王标准角色模型设定图。鹿王是一只成熟、优雅的雄鹿，具有可信的成年鹿身体结构：修长优美的颈部，平静而有神的眼睛，强健但不笨重的躯干，稳定的四条腿，精致的分趾蹄，以及自然分叉、结构清晰、左右平衡的鹿角。鹿角必须优雅且符合真实鹿类生长形态，不得设计成夸张的奇幻巨角。毛色采用克制的浅赭色、低饱和土金色颜料、暖灰褐色阴影和细微的米白色提亮；所谓金色必须像历经岁月的矿物颜料，绝不能呈现为金属、光亮材质或自发光效果。鹿王给人的感觉应是慈悲、智慧、安宁和守护，而不是具有攻击性的 Boss 怪物。采用克孜尔/龟兹佛教壁画视觉语言、装饰性轮廓节奏、低饱和矿物颜料、水彩层叠和古老墙面肌理。展示同一只鹿王的正面三分之四视图、严格侧视图和背面三分之四视图，三个视图中的鹿角形状、身体比例和毛色必须完全一致。采用庄重自然的站立姿势，四只蹄子落在同一条清晰的地面接触基准线上。背景简洁安静。这是一张角色设计参考图，不是动画精灵图。不要文字、标签、场景、装饰边框、战斗姿势、盔甲、首饰、现代奇幻特效、霓虹色、日漫、Q 版或光亮 3D。
 
 **确认后记录：** 模型图路径、鹿角分叉形状、躯干长度/高度、颈部角度、腿长、蹄形、尾巴、毛色层次、侧视朝向、地面接触线、最大动作包络。未确认前不要猜最终画布宽高和游戏显示缩放。
 
-## 3.3 鹿王通用模型锁定语句
+## 3.3 鹿王通用模型锁定提示词
 
-Use the approved Deer King Character Model Sheet as the only identity reference. Preserve the exact same adult stag identity, antler branching pattern and span, head shape, muzzle, eye placement, neck length, torso proportions, leg length, hoof shape, tail, coat pigment and silhouette. Keep the Deer King at exactly the same visual scale in every frame and every action group. The antlers must never change size, branching pattern or orientation except for natural head movement. This is a calm, compassionate Deer King, not an aggressive fantasy creature.
+每个鹿王动作提示词前都应附带：
+
+**中文提示词：**
+
+请严格使用已经确认的“鹿王标准模型设定图”作为唯一角色身份参考。必须保持同一只成年雄鹿的身份、鹿角分叉形状和跨度、头部形状、口鼻、眼睛位置、颈部长度、躯干比例、腿长、蹄子形状、尾巴、毛色颜料层次和整体轮廓完全一致。鹿王在每一帧、每一个动作组中的视觉尺寸必须完全相同。鹿角只能随头骨和头部自然运动，不得改变鹿角的尺寸、分叉形状或结构。这是一只平静、慈悲的鹿王，不是具有攻击性的奇幻怪兽。
 
 ## 3.4 Idle 待机（6 帧，1 张）
 
@@ -234,9 +257,9 @@ Use the approved Deer King Character Model Sheet as the only identity reference.
 5. 身体重心细微变化，但四蹄保持合理承重。
 6. 回到庄重稳定的初始姿态，可自然循环。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 3-column × 2-row sheet with exactly six subtle idle poses of the same approved adult Deer King. Use the approved Deer King Model Sheet as the sole identity reference. Poses: (1) dignified neutral standing, head and neck naturally raised; (2) subtle breathing visible in the chest and flank; (3) one ear gently turns as the stag listens; (4) a very small natural head-and-neck adjustment, antlers moving rigidly with the skull; (5) a slight believable weight adjustment while all four hooves remain grounded and balanced; (6) return to the same calm neutral stance for a seamless idle loop. Preserve the exact antler branching, head, neck, torso, legs, hooves, tail, coat and visual scale. The Deer King must feel solemn, quiet and compassionate. No dramatic glow; spiritual presence comes from silhouette, posture and restrained watercolor pigment. Keep a consistent four-hoof ground-contact line, camera, strict side view, perspective and root alignment. No text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的鹿王待机动画图，采用 3 列×2 行布局，恰好包含 6 个轻微连续的待机姿势。严格使用已确认的鹿王标准模型设定图作为唯一身份参考。动作依次为：1. 头颈自然抬起、庄重安静地站立；2. 胸部和身体侧腹出现轻微呼吸起伏；3. 一只耳朵轻轻转动，表现倾听；4. 头颈进行非常细微的自然调整，鹿角作为头骨的一部分整体随头部运动；5. 身体重心出现轻微且可信的调整，四只蹄子仍保持稳定承重；6. 回到相同的平静站姿，适合无缝循环。严格保持鹿角分叉形状、头部、颈部、躯干、四肢、蹄子、尾巴、毛色和视觉尺寸完全一致。鹿王必须庄严、安静、慈悲。不要使用戏剧性发光；精神性来自轮廓、姿态和克制的水彩矿物颜料。四蹄地面接触线、相机、严格侧视角、透视和根节点位置必须一致。禁止文字、标签、场景、边框和网格线。
 
 ## 3.5 Lower Head 低头（6 帧，1 张）
 
@@ -248,9 +271,9 @@ Create one Square 1024×1024 3-column × 2-row sheet with exactly six subtle idl
 5. 短暂停留，四蹄和躯干保持稳定。
 6. 轻微回升，形成可衔接后续抬头动作的过渡姿势。
 
-**Prompt**
+**中文提示词：**
 
-Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential poses of the same approved Deer King performing a slow, gentle head-lowering gesture. Poses: (1) original dignified standing pose, (2) the head begins to lower slightly, (3) the long neck bends naturally downward, (4) the head reaches a calm respectful lowered position, (5) a brief still hold, (6) a small beginning lift that can connect naturally to the separate raise-head action. The antlers move as a rigid part of the skull and keep exactly the same branching pattern and size. Keep the torso, hips and four hooves stable; only natural neck/head movement and minimal balance adjustment are allowed. Preserve the exact model, scale, body proportions, side camera, ground-contact baseline and muted mineral watercolor style. No kneeling, bowing to the ground, antler deformation, text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的鹿王低头动画图，采用 3 列×2 行布局，恰好包含 6 个连续姿势。严格使用已确认的鹿王标准模型作为唯一角色参考，表现一次缓慢、温和的低头动作。姿势依次为：1. 保持原本庄重的站立姿势；2. 头部开始轻微向下；3. 修长的颈部自然弯曲；4. 头部下降至平静、谦和的低头位置；5. 短暂停留；6. 开始轻微抬头，形成能够自然衔接独立“抬头”动作的过渡姿势。鹿角必须作为头骨的一部分整体运动，分叉形状和尺寸完全不变。躯干、髋部和四只蹄子保持稳定，只允许自然的颈部/头部运动和极小幅度的平衡调整。严格保持角色模型、主体尺寸、身体比例、侧视相机、地面接触基准线和低饱和矿物水彩风格。禁止跪地、头部触地、鹿角变形、文字、标签、场景、边框和网格线。
 
 ## 3.6 Raise Head 抬头（6 帧，1 张）
 
@@ -262,9 +285,9 @@ Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential p
 5. 恢复庄重、平静的高头姿态。
 6. 稳定停留，衔接待机姿态。
 
-**Prompt**
+**中文提示词：**
 
-Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential poses of the same approved Deer King raising his head, continuing from the lowered-head pose. Use both the approved Deer King Model Sheet and the final pose of the lower-head sequence as references. Poses: (1) begin from the lowered head position, (2) the muzzle rises slightly, (3) the neck gradually extends, (4) the antlers rise naturally with the skull, (5) return to the dignified neutral head height, (6) settle into a stable idle-ready pose. This must feel like the reverse continuation of the lower-head action, not a redesigned pose. Preserve identical antler branching, body proportions, scale, camera, perspective, ground line, coat and silhouette. No body resizing, no hoof sliding, no dramatic light, no text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的鹿王抬头动画图，采用 3 列×2 行布局，恰好包含 6 个连续姿势。动作必须从“低头”动作结束时的姿势开始。请同时使用已确认的鹿王标准模型设定图，以及低头动作序列的最后一帧作为参考。姿势依次为：1. 从低头结束姿势开始；2. 口鼻和头部略微抬起；3. 颈部逐渐舒展；4. 鹿角随头骨自然抬升；5. 恢复庄重、平静的自然抬头高度；6. 稳定下来，进入可衔接待机的姿势。这必须是低头动作的自然反向延续，不能重新设计角色或姿势。严格保持鹿角分叉形状、身体比例、主体尺寸、相机、透视、地面基准线、毛色和整体轮廓完全一致。禁止身体缩放、蹄子滑动、戏剧性光效、文字、标签、场景、边框和网格线。
 
 ## 3.7 Walk 行走（6 帧，1 张）
 
@@ -276,19 +299,21 @@ Create a Square 1024×1024 3-column × 2-row sheet with exactly six sequential p
 5. 对侧后腿跟进，鹿角随头颈自然稳定。
 6. 回到可循环的缓步姿势。
 
-**Prompt**
+**中文提示词：**
 
-Create one Square 1024×1024 3-column × 2-row sheet with exactly six sequential poses of the same approved adult Deer King performing a slow, dignified four-legged walk. Poses: (1) one front leg gently reaches forward, opposite legs support the body, (2) the leading hoof contacts the ground, (3) weight transfers smoothly and a hind leg begins to follow, (4) the opposite front leg advances, (5) the opposite hind leg follows with a subtle natural torso rise, (6) a transition pose that connects smoothly back to pose 1. This is a calm ceremonial walk, not a run or charge. Preserve the exact antler branching pattern, adult stag anatomy, head, neck, torso, legs, hooves, tail, coat and visual scale. Keep the antlers fully inside every cell with safe margins. Hooves must follow a consistent ground-contact line and the body must not drift or resize between cells. Strict side view, same camera and perspective. No aggression, no attack pose, no motion trails, no text, labels, scenery, borders or grid lines.
+生成一张正方形 1024×1024 的鹿王行走动画图，采用 3 列×2 行布局，恰好包含 6 个连续姿势。严格使用已确认的成年鹿王标准模型作为唯一参考，表现缓慢、庄重的四足行走。姿势依次为：1. 一侧前腿轻柔向前迈出，其他腿自然支撑身体；2. 前蹄落地；3. 重心平稳转移，后腿开始跟进；4. 对侧前腿向前迈出；5. 对侧后腿跟进，躯干自然轻微起伏；6. 回到能够平滑衔接第 1 帧的过渡姿势。这是平静、庄严的缓步，不是奔跑或冲锋。严格保持鹿角分叉形状、成年雄鹿身体结构、头部、颈部、躯干、四肢、蹄子、尾巴、毛色和视觉尺寸完全一致。鹿角必须完整留在每格内并保留安全边距。蹄子必须遵循一致的地面接触基准线，身体不得逐格漂移或缩放。严格侧视角，相机和透视保持一致。禁止攻击性姿势、冲锋动作、动作残影、文字、标签、场景、边框和网格线。
 
 ---
 
 # 4. Microsoft Image Creator 通用续批规则
 
-任何动作超过六帧时，后续批次都使用以下结构，且必须结合具体动作重新写明六个姿势，不能只复制模板：
+任何动作超过六帧时，后续批次都使用以下中文结构，并结合具体动作重新写明每个姿势，不能只复制模板。
 
-This is the next batch of the same character and the same continuous action sequence, immediately after the previous sheet's final pose. Use the same approved canonical character model reference and the previous batch's final pose as references. Continue from the exact body posture, weight distribution, limb phase and facing direction of the previous final pose. The first pose in this new batch must be the next natural instant, not a reset or a repeated pose. Create a Square 1024×1024 image, target a 3-column × 2-row layout, with no more than six new sequential poses, read left-to-right across row one and then row two. The six poses are: [write the six new action poses here]. Preserve the exact same character identity, body proportions, visual scale, camera, perspective, side view, facing direction, ground-contact line, root alignment, colors and watercolor mural style. Do not resize, stretch, squash, recenter, crop tightly or change the camera. No text, labels, numbers, arrows, borders, grid lines, duplicate characters or unrelated objects.
+**中文续批提示词模板：**
 
-**最后一批不足六帧时：** 只生成实际需要的帧数，不要用重复姿势填满空格；在提示词中说明其余格子保持空白。
+这是同一角色、同一个连续动作序列的下一批动画帧，必须紧接上一张图的最后一个姿势。请同时使用已经确认的角色标准模型图，以及上一批动画图的最后一帧作为参考。必须从上一批最后一帧的准确身体姿态、重心分布、四肢运动阶段和朝向继续，不能重置动作，不能重复上一批已经出现的姿势。生成一张正方形 1024×1024 图片，目标布局为 3 列×2 行，最多包含 6 个新的连续姿势，先从左到右排列第一行，再排列第二行。具体动作依次为：【在这里写明本批每一帧的动作】。严格保持同一角色身份、身体比例、视觉尺寸、相机、透视、侧视角、朝向、地面接触线、根节点位置、颜色和水彩壁画风格。禁止缩放、拉伸、压扁、重新居中、紧裁或改变相机。禁止文字、标签、数字、箭头、边框、网格线、重复角色和无关物体。
+
+**最后一批不足六帧时：** 只生成实际需要的帧数，不要用重复姿势填满空格；在提示词中明确说明其余格子保持空白。
 
 ---
 
@@ -343,4 +368,3 @@ This is the next batch of the same character and the same continuous action sequ
 - 小鹿与鹿王必须分别依据已确认模型图、动作最大包络、地面接触线和实际游戏显示比例确定各自单帧画布；当前仓库没有可靠尺寸，禁止猜测或套用阿墨尺寸。
 - 最终 Sprite Sheet 必须由后处理程序重新组装为严格等尺寸网格；生成源图不直接作为运行时 Sprite Sheet。
 - 不覆盖现有正常运行的阿墨旧素材；不自动接入或替换正式资源。所有新资源先独立保存、验收，再另行批准接入。
-
