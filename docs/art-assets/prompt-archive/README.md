@@ -58,7 +58,7 @@ docs/
 
 ## 单动作文档模板
 
-```markdown
+````markdown
 # <角色名> / <动作名>
 
 - Character ID:
@@ -96,7 +96,7 @@ docs/
 ## Final Sprite Sheet
 - Format: 288×576 per frame; six frames = 1728×576 PNG; N frames = (N×288)×576 PNG.
 - Final asset:
-```
+````
 
 ## 用户交付格式
 
