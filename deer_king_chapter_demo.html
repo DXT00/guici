@@ -385,8 +385,7 @@ function draw(){
  if(scene>=4&&scene<=5){deer(850,ground,.86,false);if(scene===5)deer(1000,ground,1.08,true)}
  if(scene===6||scene===7){deer(850,ground,.86,false);deer(1000,ground,1.08,true)}
  if(scene>=6&&scene<=7){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#d9c59b';g.shadowBlur=10;g.fillStyle='#d9c59b';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
- if(scene===8)mural(930,ground,muralLit);
- // 因缘记忆：以独立色层和角色位置呈现过去，不把它伪装成已确认的克孜尔壁画原构图。
+  // 因缘记忆：以独立色层和角色位置呈现过去，不把它伪装成已确认的克孜尔壁画原构图。
  if(memoryMode){g.save();g.fillStyle='#8b684733';g.fillRect(0,0,W,H);g.globalAlpha=.42;hill(120,430,1040,230,'#9b806c');g.globalAlpha=.92;deer(500,ground,.82,false);deer(760,ground,1.08,true);g.globalAlpha=.55;g.strokeStyle='#d7b48c';g.lineWidth=3;g.beginPath();g.moveTo(250,520);g.quadraticCurveTo(640,480,1030,520);g.stroke();g.globalAlpha=1;g.restore();}
  drawGirl();
  if(ink){for(let i=0;i<36;i++){let x=(i*79+t*(8+i%4)*((i%2)?1:-1))%W,y=(i*43+Math.sin(t+i)*18)%H;g.fillStyle='#e8e0bd88';g.beginPath();g.arc(x,y,1.5+(i%3),0,7);g.fill()}}
