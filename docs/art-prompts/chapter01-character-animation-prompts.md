@@ -44,7 +44,7 @@
 
 阿墨已有正常游戏素材，必须以仓库现有素材作为唯一角色身份和造型依据：
 
-- 参考素材目录：`assets/Art/Characters/Amo/`
+- 参考素材目录：[assets/Art/Characters/Amo/](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo)
 - 现有动作：idle 6 帧、walk 8 帧、jump 6 帧、torch 6 帧。
 - 现有游戏绘制逻辑：可见人物高度统一为 178 个逻辑像素，以玩家脚底为绘制锚点。
 - 新制作资源目标单帧画布：288×576 px；每格底部中心锚点 (144, 576)。
@@ -64,12 +64,12 @@
 ## 1.3 Idle 待机（6 帧，1 张）
 
 **素材保存路径：**
-- 1024×1024 原始生成图：`assets/amo/idle/source/amo_idle_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/amo/idle/`
+- 1024×1024 原始生成图：[assets/amo/idle/source/](https://github.com/DXT00/guici/tree/main/assets/amo/idle/source)（文件名：`amo_idle_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/amo/idle/](https://github.com/DXT00/guici/tree/main/assets/amo/idle)
 - 建议最终帧命名：`amo_idle_01.png` 至 `amo_idle_06.png`
 
 
-**文件建议：** `assets/amo/idle/amo_idle_prompt.png`（此处仅为最终素材命名建议；提示词文档保存在 docs）
+**文件建议：** [assets/amo/idle/](https://github.com/DXT00/guici/tree/main/assets/amo/idle)（文件名：`amo_idle_prompt.png`）（此处仅为最终素材命名建议；提示词文档保存在 docs）
 
 **动作顺序：**
 1. 自然站立，双脚稳定落地，火炬保持原有自然高度。
@@ -86,9 +86,9 @@
 ## 1.4 Walk 行走（8 帧，2 张：6 + 2）
 
 **素材保存路径：**
-- 第一批 1—6 帧原始图：`assets/amo/walk/source/amo_walk_batch_01_source.png`
-- 第二批 7—8 帧原始图：`assets/amo/walk/source/amo_walk_batch_02_source.png`
-- 校正、切片后的最终帧：`assets/amo/walk/`
+- 第一批 1—6 帧原始图：[assets/amo/walk/source/](https://github.com/DXT00/guici/tree/main/assets/amo/walk/source)（文件名：`amo_walk_batch_01_source.png`）
+- 第二批 7—8 帧原始图：[assets/amo/walk/source/](https://github.com/DXT00/guici/tree/main/assets/amo/walk/source)（文件名：`amo_walk_batch_02_source.png`）
+- 校正、切片后的最终帧：[assets/amo/walk/](https://github.com/DXT00/guici/tree/main/assets/amo/walk)
 - 建议最终帧命名：`amo_walk_01.png` 至 `amo_walk_08.png`
 
 
@@ -115,8 +115,8 @@
 ## 1.5 Jump 跳跃（6 帧，1 张）
 
 **素材保存路径：**
-- 1024×1024 原始生成图：`assets/amo/jump/source/amo_jump_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/amo/jump/`
+- 1024×1024 原始生成图：[assets/amo/jump/source/](https://github.com/DXT00/guici/tree/main/assets/amo/jump/source)（文件名：`amo_jump_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/amo/jump/](https://github.com/DXT00/guici/tree/main/assets/amo/jump)
 - 建议最终帧命名：`amo_jump_01.png` 至 `amo_jump_06.png`
 
 
@@ -135,8 +135,8 @@
 ## 1.6 Torch 火炬互动（6 帧，1 张）
 
 **素材保存路径：**
-- 1024×1024 原始生成图：`assets/amo/torch/source/amo_torch_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/amo/torch/`
+- 1024×1024 原始生成图：[assets/amo/torch/source/](https://github.com/DXT00/guici/tree/main/assets/amo/torch/source)（文件名：`amo_torch_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/amo/torch/](https://github.com/DXT00/guici/tree/main/assets/amo/torch)
 - 建议最终帧命名：`amo_torch_01.png` 至 `amo_torch_06.png`
 
 
@@ -160,18 +160,18 @@
 
 现有目录（目前只有 `.gitkeep`，没有可验证模型图或动画帧）：
 
-- 标准模型：`assets/chapter01/characters/fawn/model/`
-- 待机：`assets/chapter01/characters/fawn/idle/`
-- 行走：`assets/chapter01/characters/fawn/walk/`
-- 转头：`assets/chapter01/characters/fawn/turn/`
-- 跟随：`assets/chapter01/characters/fawn/follow/`
+- 标准模型：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)
+- 待机：[assets/chapter01/characters/fawn/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/idle)
+- 行走：[assets/chapter01/characters/fawn/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/walk)
+- 转头：[assets/chapter01/characters/fawn/turn/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/turn)
+- 跟随：[assets/chapter01/characters/fawn/follow/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/follow)
 
 先生成一张标准模型设定图并确认，再把确认后的模型图作为后续所有动作的唯一参考。小鹿在第一章阶段 5 及之后出现，不得在阶段 4 碎片收集阶段提前出现。
 
 ## 2.2 小鹿标准模型图提示词（必须先生成、确认）
 
 **素材保存路径：**
-- 标准模型参考图：`assets/chapter01/characters/fawn/model/fawn_model_reference.png`
+- 标准模型参考图：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)（文件名：`fawn_model_reference.png`）
 - 后续所有小鹿动作均以此文件作为唯一模型参考；确认前不得生成正式动作帧。
 
 
@@ -192,8 +192,8 @@
 ## 2.4 Idle 待机（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/fawn/idle/source/fawn_idle_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/fawn/idle/`
+- 原始生成图：[assets/chapter01/characters/fawn/idle/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/idle/source)（文件名：`fawn_idle_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/fawn/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/idle)
 - 建议最终帧命名：`fawn_idle_01.png` 至 `fawn_idle_06.png`
 
 
@@ -212,8 +212,8 @@
 ## 2.5 Walk 行走（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/fawn/walk/source/fawn_walk_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/fawn/walk/`
+- 原始生成图：[assets/chapter01/characters/fawn/walk/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/walk/source)（文件名：`fawn_walk_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/fawn/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/walk)
 - 建议最终帧命名：`fawn_walk_01.png` 至 `fawn_walk_06.png`
 
 
@@ -232,8 +232,8 @@
 ## 2.6 Turn 转头/回望（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/fawn/turn/source/fawn_turn_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/fawn/turn/`
+- 原始生成图：[assets/chapter01/characters/fawn/turn/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/turn/source)（文件名：`fawn_turn_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/fawn/turn/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/turn)
 - 建议最终帧命名：`fawn_turn_01.png` 至 `fawn_turn_06.png`
 
 
@@ -252,8 +252,8 @@
 ## 2.7 Follow 跟随（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/fawn/follow/source/fawn_follow_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/fawn/follow/`
+- 原始生成图：[assets/chapter01/characters/fawn/follow/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/follow/source)（文件名：`fawn_follow_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/fawn/follow/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/follow)
 - 建议最终帧命名：`fawn_follow_01.png` 至 `fawn_follow_06.png`
 
 
@@ -277,18 +277,18 @@
 
 现有目录（目前只有 `.gitkeep`，没有可验证模型图或动画帧）：
 
-- 标准模型：`assets/chapter01/characters/deer_king/model/`
-- 待机：`assets/chapter01/characters/deer_king/idle/`
-- 低头：`assets/chapter01/characters/deer_king/lower_head/`
-- 抬头：`assets/chapter01/characters/deer_king/raise_head/`
-- 行走：`assets/chapter01/characters/deer_king/walk/`
+- 标准模型：[assets/chapter01/characters/deer_king/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/model)
+- 待机：[assets/chapter01/characters/deer_king/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/idle)
+- 低头：[assets/chapter01/characters/deer_king/lower_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/lower_head)
+- 抬头：[assets/chapter01/characters/deer_king/raise_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/raise_head)
+- 行走：[assets/chapter01/characters/deer_king/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/walk)
 
 鹿王在第一章阶段 6 出现。角色气质必须庄重、安静、具有精神性；神圣感来自姿态、轮廓、构图和克制的矿物色彩，不依赖全身强发光。鹿王与小鹿必须是两个明显不同的角色模型，不得复用小鹿模型后简单放大或加角。
 
 ## 3.2 鹿王标准模型图提示词（必须先生成、确认）
 
 **素材保存路径：**
-- 标准模型参考图：`assets/chapter01/characters/deer_king/model/deer_king_model_reference.png`
+- 标准模型参考图：[assets/chapter01/characters/deer_king/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/model)（文件名：`deer_king_model_reference.png`）
 - 后续所有鹿王动作均以此文件作为唯一模型参考；确认前不得生成正式动作帧。
 
 
@@ -309,8 +309,8 @@
 ## 3.4 Idle 待机（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/deer_king/idle/source/deer_king_idle_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/deer_king/idle/`
+- 原始生成图：[assets/chapter01/characters/deer_king/idle/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/idle/source)（文件名：`deer_king_idle_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/deer_king/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/idle)
 - 建议最终帧命名：`deer_king_idle_01.png` 至 `deer_king_idle_06.png`
 
 
@@ -329,8 +329,8 @@
 ## 3.5 Lower Head 低头（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/deer_king/lower_head/source/deer_king_lower_head_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/deer_king/lower_head/`
+- 原始生成图：[assets/chapter01/characters/deer_king/lower_head/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/lower_head/source)（文件名：`deer_king_lower_head_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/deer_king/lower_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/lower_head)
 - 建议最终帧命名：`deer_king_lower_head_01.png` 至 `deer_king_lower_head_06.png`
 
 
@@ -349,8 +349,8 @@
 ## 3.6 Raise Head 抬头（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/deer_king/raise_head/source/deer_king_raise_head_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/deer_king/raise_head/`
+- 原始生成图：[assets/chapter01/characters/deer_king/raise_head/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/raise_head/source)（文件名：`deer_king_raise_head_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/deer_king/raise_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/raise_head)
 - 建议最终帧命名：`deer_king_raise_head_01.png` 至 `deer_king_raise_head_06.png`
 
 
@@ -369,8 +369,8 @@
 ## 3.7 Walk 行走（6 帧，1 张）
 
 **素材保存路径：**
-- 原始生成图：`assets/chapter01/characters/deer_king/walk/source/deer_king_walk_batch_01_source.png`
-- 校正、切片后的最终帧：`assets/chapter01/characters/deer_king/walk/`
+- 原始生成图：[assets/chapter01/characters/deer_king/walk/source/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/walk/source)（文件名：`deer_king_walk_batch_01_source.png`）
+- 校正、切片后的最终帧：[assets/chapter01/characters/deer_king/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/walk)
 - 建议最终帧命名：`deer_king_walk_01.png` 至 `deer_king_walk_06.png`
 
 
@@ -405,25 +405,25 @@
 ## 5.1 目标路径（源图与最终帧分开保存）
 
 **阿墨：**
-- Idle：`assets/amo/idle/`
-- Walk：`assets/amo/walk/`
-- Jump：`assets/amo/jump/`
-- Torch：`assets/amo/torch/`
+- Idle：[assets/amo/idle/](https://github.com/DXT00/guici/tree/main/assets/amo/idle)
+- Walk：[assets/amo/walk/](https://github.com/DXT00/guici/tree/main/assets/amo/walk)
+- Jump：[assets/amo/jump/](https://github.com/DXT00/guici/tree/main/assets/amo/jump)
+- Torch：[assets/amo/torch/](https://github.com/DXT00/guici/tree/main/assets/amo/torch)
 - 新生成的 1024 源图建议先放入对应目录的 `source/` 子目录；切分和归一化后再放入动作目录，避免覆盖旧文件。
 
 **小鹿：**
-- 模型图：`assets/chapter01/characters/fawn/model/`
-- Idle：`assets/chapter01/characters/fawn/idle/`
-- Walk：`assets/chapter01/characters/fawn/walk/`
-- Turn：`assets/chapter01/characters/fawn/turn/`
-- Follow：`assets/chapter01/characters/fawn/follow/`
+- 模型图：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)
+- Idle：[assets/chapter01/characters/fawn/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/idle)
+- Walk：[assets/chapter01/characters/fawn/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/walk)
+- Turn：[assets/chapter01/characters/fawn/turn/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/turn)
+- Follow：[assets/chapter01/characters/fawn/follow/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/follow)
 
 **鹿王：**
-- 模型图：`assets/chapter01/characters/deer_king/model/`
-- Idle：`assets/chapter01/characters/deer_king/idle/`
-- Lower head：`assets/chapter01/characters/deer_king/lower_head/`
-- Raise head：`assets/chapter01/characters/deer_king/raise_head/`
-- Walk：`assets/chapter01/characters/deer_king/walk/`
+- 模型图：[assets/chapter01/characters/deer_king/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/model)
+- Idle：[assets/chapter01/characters/deer_king/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/idle)
+- Lower head：[assets/chapter01/characters/deer_king/lower_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/lower_head)
+- Raise head：[assets/chapter01/characters/deer_king/raise_head/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/raise_head)
+- Walk：[assets/chapter01/characters/deer_king/walk/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/walk)
 
 源图文件建议命名：
 - `<character>_<action>_batch_01_source.png`
