@@ -15,3 +15,20 @@
 - 跳转使用相对路径，并保留无脚本/跳转失败时的手动进入链接，兼容根目录部署和基础访问能力。
 - 删除已退役的旧世界原型 `world.html`；不删除第一章游戏及其资源。
 - `manifest.webmanifest` 的 `start_url` 已指向第一章页面，无需改动。
+
+
+## 2026-12-28：角色动画源图与最终帧职责
+
+- 用户只提供 Microsoft Image Creator 生成的 source 源图；用户不负责切帧、去背景、修边、归一化、制作最终帧或组装 Sprite Sheet。
+- 项目制作流程由助手负责：读取动作源图，识别真实网格并提取姿势，处理背景与边缘，统一主体尺度/视角/锚点，输出 288×576 透明单帧并横向组装最终 Sprite Sheet。
+- 源图保留在各动作的 `source/` 子目录；最终资源写入对应动作目录根部。若历史源图暂时位于动作目录根部，仍按 source 输入处理，不把它误认为最终帧。
+- HTML 游戏只加载最终 Sprite Sheet，不直接加载 source 参考图。最终资源生成并通过尺寸、透明通道、帧序及视觉连续性验收后，才更新运行时引用。
+
+## 2026-12-28：阿墨 source 到最终 Sprite Sheet 自动生产
+
+- 用户只提供 source 源图；最终帧切分、背景处理、修边、统一尺度、锚点归一化、Sprite Sheet 组装、动画配置、HTML 接入和测试均由助手负责。
+- 六个动作源图：Idle、Walk、Jump、Torch、Interact、Land。Land 源图即使历史上位于动作目录根部，也按 source 输入处理。
+- 最终资源：每帧 288×576 RGBA，锚点 (144,576)；六帧横向图集 1728×576，最终文件位于 assets/amo/{action}/amo_{action}.png；逐帧诊断文件放在 frames/。
+- 统一尺度按 Idle/Walk/Jump/Torch 的参考帧统计，并同时受画布宽高约束；不得逐帧独立缩放。运行时保留 178 逻辑像素可见高度。
+- 第一章入口仍为 deer_king_chapter_demo.html；六组图集作为可选新资源加载，旧 assets/Art/Characters/Amo/ 逐帧资源保留作加载失败回退。
+- 开发分支：feature/amo-source-to-final。最终图集生成和回归通过后再由用户决定是否合并 main；本次未修改 main。

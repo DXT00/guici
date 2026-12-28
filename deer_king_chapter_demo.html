@@ -32,8 +32,12 @@ const amoSpriteSpec={
  torch:{count:6,fps:5,path:'assets/Art/Characters/Amo/torch/amo_torch_'}
 };
 const amoSheetSpec={
- interact:{count:6,fps:10,frameWidth:288,frameHeight:576,path:'assets/amo/interact/amo_interact.png'},
- land:{count:6,fps:12,frameWidth:288,frameHeight:576,path:'assets/amo/land/amo_land.png'}
+ idle:{count:6,fps:3,frameWidth:288,frameHeight:576,path:'assets/amo/idle/amo_idle.png'},
+ walk:{count:6,fps:8,frameWidth:288,frameHeight:576,path:'assets/amo/walk/amo_walk.png'},
+ jump:{count:6,fps:7,frameWidth:288,frameHeight:576,path:'assets/amo/jump/amo_jump.png'},
+ land:{count:6,fps:12,frameWidth:288,frameHeight:576,path:'assets/amo/land/amo_land.png'},
+ torch:{count:6,fps:5,frameWidth:288,frameHeight:576,path:'assets/amo/torch/amo_torch.png'},
+ interact:{count:6,fps:10,frameWidth:288,frameHeight:576,path:'assets/amo/interact/amo_interact.png'}
 };
 const amoSprites={idle:[],walk:[],jump:[],torch:[],interact:[],land:[]};
 const amoSpriteBounds=new WeakMap();
@@ -73,7 +77,7 @@ for(const [action,spec] of Object.entries(amoSpriteSpec)){
    Each sheet is sliced into six fixed 288x576 cells; source-generation images are never loaded at runtime. */
 function loadAmoSheet(action){
  const spec=amoSheetSpec[action];
- if(!spec||(amoSprites[action].length===spec.count&&amoSprites[action].every(Boolean)))return;
+ if(!spec)return;
  const sheet=new Image();sheet.decoding='async';
  sheet.onload=()=>{
   if(sheet.naturalWidth!==spec.count*spec.frameWidth||sheet.naturalHeight!==spec.frameHeight){
@@ -93,6 +97,7 @@ function loadAmoSheet(action){
  sheet.onerror=()=>console.warn('[Amo] Optional '+action+' sheet is not available yet.');
  sheet.src=spec.path;
 }
+for(const action of Object.keys(amoSheetSpec))loadAmoSheet(action);
 function playAmoOneShot(action,fallbackAction,now,fallbackDuration){
  const spec=amoSheetSpec[action],frames=amoSprites[action]||[];
  const ready=!!spec&&frames.length===spec.count&&frames.every(isAmoFrameReady);
@@ -123,9 +128,12 @@ function getAmoFrame(now){
  let action='idle';
  if(!player.on)action='jump';
  else if(Math.abs(player.vx)>.2)action='walk';
- const spec=amoSpriteSpec[action],frames=amoSprites[action];
+ const frames=amoSprites[action];
+ const sheetSpec=amoSheetSpec[action];
+ const sheetReady=!!sheetSpec&&frames.length===sheetSpec.count&&frames.every(isAmoFrameReady);
+ const spec=sheetReady?sheetSpec:amoSpriteSpec[action];
  let frame;
- if(action==='idle')frame=0; // The current six-frame set contains non-idle head/arm poses; hold the neutral pose until a corrected idle sheet is ready.
+ if(action==='idle'&&!sheetReady)frame=0; // Keep the legacy neutral pose until the corrected Idle sheet finishes loading.
  else if(action==='jump')frame=Math.min(spec.count-1,Math.floor(Math.max(0,now-jumpStarted)*spec.fps/1000));
  else frame=Math.floor(now*spec.fps/1000)%spec.count;
  const img=frames[frame];return isAmoFrameReady(img)?img:null;

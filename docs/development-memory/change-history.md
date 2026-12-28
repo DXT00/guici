@@ -64,3 +64,14 @@
 - 状态校准：确认小鹿模型参考图已存在于 `assets/chapter01/characters/fawn/model/fawn_model_reference.png`，文档改为“待人工视觉验收”；鹿王模型图仍待制作。
 - 最终文档提交：`0b7f998c1463b26b2aa9a6e21b6a4c40ac8919a9`。
 - 验证：回读 GitHub 文件，确认阿墨 Idle/Land、小鹿/鹿王动作、7 类场景背景、6 类环境素材、道具、特效、参考资料索引和制作顺序均存在；确认仅保留一套第 6 章。未执行图片生成、游戏集成或浏览器视觉测试。
+
+## 2026-12-28 — 阿墨 source 到最终 PNG 与第一章 HTML 接入
+
+- 分支：feature/amo-source-to-final。
+- 插件：guici-development 更新至 1.0.13；新增 source-to-final-sprite-production 技能，明确用户只提供 source，最终帧由助手负责。
+- 新增：tools/amo_sprite_pipeline.py、.github/workflows/amo-assets.yml、tests/amo-source-pipeline.test.cjs。
+- 生成：Idle、Walk、Jump、Land、Torch、Interact 六组最终 Sprite Sheet 和 36 张单帧 PNG；单帧 288×576 RGBA，图集 1728×576，统一锚点 (144,576)。
+- 接入：deer_king_chapter_demo.html 增加六组图集配置及异步加载，保留旧资源回退；Idle 在新图集加载后循环播放。
+- 自动化：GitHub Actions run 52288501247 成功；素材生成校验与 node --test tests/*.test.cjs 均通过。
+- 生成资源提交：9f83aee844304dbd280843818188d04a768a8161。插件版本：1.0.13。
+- 视觉检查：已回读图集与 Idle 单帧；透明背景仍需人工复核边缘残留和动作连续性。尚未合并 main 或部署。
