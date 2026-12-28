@@ -2,7 +2,7 @@
 
 - Character ID: `amo`
 - Action ID: `land`
-- Prompt version: v2.0
+- Prompt version: v2.1
 - Updated: 2026-12-28
 - Status: 已归档，待使用 Microsoft Image Creator 生成
 - Playback: one-shot
@@ -33,35 +33,21 @@ The six frames must form one continuous landing sequence. Keep both feet on the 
 ## Microsoft Image Creator prompt
 
 ```text
-Create a high-quality 2D game character LANDING animation reference sprite sheet for the exact established character Amo shown in the supplied reference images. Use the supplied Amo jump frame 05 as the primary reference for her character identity, costume, proportions and recent airborne pose; use the supplied Amo idle frame 00 as the authoritative reference for her neutral standing pose, face, head shape, hair, torch position and final settled stance.
+Create a six-frame 2D LAND animation for the exact same Amo character in the reference images. Preserve her face, teal hair bun, burgundy dress, ribbons, torch, side profile facing right, watercolor Kucha mural style and established proportions. Use jump frame 05 for character identity and idle frame 00 for the final standing pose.
 
-Amo is the same small ancient Kucha mural-inspired girl: strict side profile facing right, teal-green hair gathered in the same bun with the same loose strands, the same muted burgundy/red traditional long dress, the same soft watercolor ribbons, and the same hand-held torch. Preserve her exact face profile, body proportions, hairstyle, costume construction, colors, torch design, side-view camera, perspective and watercolor-painted appearance. Do not redesign or reinterpret her.
+MANDATORY GRID: One square 1024×1024 image, EXACTLY 3 COLUMNS × 2 ROWS, six equal portrait cells (about 341×512 px each). Frames 1–3 on the top row, left to right; frames 4–6 on the bottom row, left to right. One full-body pose per cell. No gaps, borders, labels or text. Do not use 1×6, 6×1 or any other layout.
 
-MANDATORY OUTPUT GRID — DO NOT CHANGE THIS:
-Create ONE square image with an exact 1024×1024 canvas. Divide the full canvas into EXACTLY 3 COLUMNS × 2 ROWS, producing exactly SIX equal-sized rectangular cells. Every cell has identical width and height (one third of the canvas width and one half of the canvas height; approximately 341×512 px). The six cells are uniform portrait rectangles, not square cells. The grid must be perfectly regular. No gutters, no margins, no borders, no separators, no panel outlines, no labels, no numbers, no captions, no text, and no watermark. Reading order is top row left-to-right (frames 1, 2, 3), then bottom row left-to-right (frames 4, 5, 6). Put exactly one complete Amo pose in each cell. Never output a 1×6 strip, 6×1 strip, 2×3 swapped orientation, 3×2 characters in a single row, or a collage with irregular panels.
+ACTION: one gentle landing, played once:
+1 top-left: feet touch ground, knees slightly bent.
+2 top-middle: knees and hips bend further to absorb impact.
+3 top-right: lowest, balanced compression; no deep crouch.
+4 bottom-left: legs begin extending; torso rises.
+5 bottom-middle: nearly upright; ribbons and dress settle subtly.
+6 bottom-right: match idle frame 00 exactly; stable standing pose.
 
-ACTION: a short, gentle, controlled landing immediately after a normal jump. This is a one-shot six-pose sequence, not a loop. The landing is soft and balanced, with modest knee compression and a smooth recovery. The soles remain in contact with one identical ground baseline in all six frames. The character must not move as a whole within the cells; show the landing by bending and extending the knees and hips.
+Keep the same model, scale, camera, perspective and facing in every cell. Feet share one ground baseline and fixed bottom-center anchor. Never resize, stretch, crop, recenter or shift the whole character. Only natural joint poses may change. Head follows the torso subtly; no independent nod. Keep the torch securely held and nearly upright.
 
-FRAME-BY-FRAME POSES:
-Frame 1 — top-left: first ground contact. Both feet meet the ground, knees slightly flexed, hips just beginning to absorb impact. Torso mostly upright. Arms maintain the established controlled pose; torch stays securely held and upright.
-Frame 2 — top-middle: impact absorption increases. Knees and hips flex a little more, lowering the torso slightly. The head follows the torso naturally as one connected body movement. Both soles stay planted.
-Frame 3 — top-right: deepest compression of the landing. Knees are gently bent, body reaches its lowest position in this sequence, skirt folds compress naturally. Keep balance stable. No exaggerated crouch, no dramatic head dip, and no torch swing.
-Frame 4 — bottom-left: smooth recovery begins. Knees extend slightly, hips and torso rise. Head follows the torso with no separate nod, tilt or rotation. Feet remain planted.
-Frame 5 — bottom-middle: body returns close to normal standing height. Knees are almost extended; dress and ribbons show only a small settling follow-through. No extra bounce, no step.
-Frame 6 — bottom-right: fully settled neutral standing pose. Match the supplied Amo idle frame 00 as closely as possible: same head level, gaze, neck angle, upright torch position, arm placement, foot placement and overall silhouette. This is the exact transition pose into Idle.
-
-CROSS-FRAME AND CROSS-ACTION CONSISTENCY:
-All six cells must use the same character model, body proportions, subject scale, camera, perspective, side-facing direction, lighting, palette and rendering style. Keep the same head-to-body proportions and the same visible character size as the supplied jump and idle references. Keep the feet on one shared ground-contact baseline and use the same bottom-center anchor in every cell. Do not resize, stretch, squash, crop, recenter, or independently reposition any frame. Do not use fit-to-bounds. The body may change pose through joint articulation, but the character's model and overall scale must not change. Leave enough transparent/neutral safety space for the hair, ribbons and torch; these accessories must never determine character scale.
-
-The landing must read clearly at small game-display size: contact → compression → release → settled stance. Use restrained, believable movement. Head movement must be coupled to the torso and very small; do not create a separate head-bobbing gesture. Keep the torch handle and hand relationship stable, with only minimal natural response and no large flame trails.
-
-ART DIRECTION:
-Kizil Caves / Kucha Buddhist mural visual language, muted low-saturation mineral pigments (azurite/lapis blue, malachite green, ochre, earth red, warm gray-brown), watercolor pigment layering, softly bleeding edges, aged mural/plaster texture. Preserve the established character artwork; no bright fantasy palette, no neon, no glossy 3D, no anime, no chibi.
-
-NEGATIVE CONSTRAINTS:
-No wrong grid layout; no 1×6 strip; no 6×1 strip; no irregular panels; no unequal cells; no gutters; no borders; no separators; no text; no numbering; no watermark; no extra character; no duplicate character in one cell; no motion trails or ghost images; no exaggerated bounce; no airborne frame after initial contact; no foot sliding; no stepping; no walking; no second jump; no deep squat; no independent head nod; no head tilt; no gaze shift; no face redesign; no arm gesture; no torch raising or lowering; no torch dropping; no costume redesign; no body scaling; no frame-to-frame resizing; no canvas drift; no camera movement; no perspective change; no crop; no automatic recentering; no fit-to-bounds; no vivid saturated colors; no modern clothing; no glossy 3D; no cartoon or anime styling.
-
-The final image must be a strict 3-column × 2-row grid of six identical portrait-rectangle cells on a square 1024×1024 canvas. The first three frames occupy the top row; the last three frames occupy the bottom row. The animation must end in the same neutral standing pose as Amo idle frame 00.
+Negative: no extra characters, duplicate poses, motion trails, foot sliding, steps, second jump, exaggerated bounce, head tilt, gaze change, torch swing, costume redesign, scale changes, camera changes, irregular grid, text or watermark.
 ```
 
 ## Generation result
@@ -78,4 +64,4 @@ The final image must be a strict 3-column × 2-row grid of six identical portrai
 
 ## Prompt change log
 
-- 2026-12-28 — v2.0: 修正 Land 提示词的版式要求，明确强制 1024×1024、3列×2行、六格、按第一行再第二行读取；补全逐帧落地压缩与恢复动作，并明确与 Idle 的衔接。
+- 2026-12-28 — v2.0: 修正 Land 提示词的版式要求，明确强制 1024×1024、3列×2行、六格。\n- 2026-12-28 — v2.1: 按 Microsoft Image Creator 拦截反馈大幅精简提示词，保留网格、六帧动作、角色一致性和锚点约束。
