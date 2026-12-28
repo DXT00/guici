@@ -1,0 +1,13 @@
+{
+  "id": "chapter01_forest_entry",
+  "status": "artwork_pending",
+  "logicalSize": [1280, 720],
+  "assetSize": [2560, 1440],
+  "layers": [
+    {"id": "distant", "src": "distant/forest_entry_distant.webp", "parallax": 0.12, "opaque": true},
+    {"id": "midground", "src": "midground/forest_entry_midground.png", "parallax": 0.30, "opaque": false},
+    {"id": "near", "src": "near/forest_entry_near.png", "parallax": 0.60, "opaque": false},
+    {"id": "foreground", "src": "foreground/forest_entry_foreground.png", "parallax": 1.00, "opaque": false},
+    {"id": "atmosphere", "src": "atmosphere/forest_entry_mist.png", "parallax": 0.08, "opaque": false}
+  ]
+}
