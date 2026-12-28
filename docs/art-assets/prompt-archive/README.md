@@ -115,3 +115,9 @@ docs/
 - 每个动作提示词独立维护，避免一个动作修改覆盖其他动作。
 - 只提交提示词文档和必要的归档索引，不夹带无关游戏代码、资源或配置变更。
 - 不提交密钥、令牌或私人信息。
+
+## 当前已归档提示词
+
+| 角色 | 动作 | 资源目录 | 提示词文档 | 状态 |
+|---|---|---|---|---|
+| 阿墨（Amo） | Idle v2.0（头部稳定、轻微呼吸） | [assets/Art/Characters/Amo/idle](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/idle) | [amo/idle.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/idle.md) | 已归档，待生成与验收 |
