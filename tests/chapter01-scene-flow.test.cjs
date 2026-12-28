@@ -26,3 +26,10 @@ test("fawn, deer king, and three-fragment stage gates remain intact", () => {
   assert.match(html, /scene===5&&near\(900,ground,170\)/);
   assert.match(html, /scene===6&&player\.x>1020&&!restored/);
 });
+
+test("deer king encounter opens a distinct memory scene before forest restoration", () => {
+  assert.match(html, /scene===5&&near\(900,ground,170\)\)\{memoryMode=true/);
+  assert.match(html, /scene===5&&memoryMode\)\{memoryMode=false;kingFound=true;setScene\(6\)/);
+  assert.match(html, /if\(memoryMode\)\{g\.save\(\);g\.fillStyle/);
+  assert.match(html, /memoryMode=false;collected\.fill\(false\)/);
+});
