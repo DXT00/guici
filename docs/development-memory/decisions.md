@@ -32,3 +32,9 @@
 - 统一尺度按 Idle/Walk/Jump/Torch 的参考帧统计，并同时受画布宽高约束；不得逐帧独立缩放。运行时保留 178 逻辑像素可见高度。
 - 第一章入口仍为 deer_king_chapter_demo.html；六组图集作为可选新资源加载，旧 assets/Art/Characters/Amo/ 逐帧资源保留作加载失败回退。
 - 开发分支：feature/amo-source-to-final。最终图集生成和回归通过后再由用户决定是否合并 main；本次未修改 main。
+
+## 2026-12-28：阿墨素材正式合并 main
+
+- 阿墨 source-to-final 生产链路已通过 GitHub Actions 自动化检查并 squash 合并到 main（PR #4）。
+- main 的阿墨素材生产入口固定为 .github/workflows/amo-assets.yml，避免多个并行工作流重复生成和推送相同资源。
+- GitHub 合并不代表线上部署或游戏内视觉验收完成；后续需单独检查部署状态与实际浏览器运行效果。
