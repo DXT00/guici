@@ -26,6 +26,7 @@
   const STATUS = new Set(["confirmed", "researching", "adapted", "proposed", "draft", "deprecated"]);
   const WORLD_LAYERS = new Set(["real_kucha", "mural_world", "memory_dream"]);
   const REPEAT_POLICIES = new Set(["once", "repeatable", "while_condition"]);
+  const ASSET_STATUSES = new Set(["planned", "available", "needs_review", "rejected"]);
   const COLLECTIONS = [
     ["chapters", "chapter_id"],
     ["stories", "story_id"],
@@ -66,7 +67,8 @@
         index.set(id, record);
         if (allIds.has(id)) errors.push("跨集合 ID 重复：" + id + "（" + allIds.get(id) + " / " + collectionName + "）。");
         else allIds.set(id, collectionName);
-        if (record.status && !STATUS.has(record.status)) errors.push(id + " 使用未知 status：" + record.status);
+        const allowedStatuses = collectionName === "assets" ? ASSET_STATUSES : STATUS;
+        if (record.status && !allowedStatuses.has(record.status)) errors.push(id + " 使用未知 status：" + record.status);
       });
       indexes[collectionName] = index;
     });
@@ -109,7 +111,9 @@
       });
     });
     (data.assets || []).forEach(function (asset) {
-      checkRefs(asset, "related_ids", "chapters");
+      (asset.related_ids || []).forEach(function (id) {
+        if (!allIds.has(id)) errors.push(asset.asset_id + " 引用了不存在的关联记录：" + id);
+      });
       if (asset.license === "unknown") warnings.push(asset.asset_id + " 的素材授权状态尚未确认。");
     });
 
