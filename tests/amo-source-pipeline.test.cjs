@@ -16,6 +16,6 @@ test('Amo source processing outputs are configured for all six actions', () => {
 
 test('HTML references generated Amo sheets for all six actions', () => {
   for (const action of ['idle','walk','jump','land','torch','interact']) {
-    assert.match(html, new RegExp('assets/amo/' + action + '/amo_' + action + '\\\.png'));
+    assert.ok(html.includes('assets/amo/' + action + '/amo_' + action + '.png'));
   }
 });
