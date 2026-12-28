@@ -53,7 +53,7 @@ def alpha_bbox(image: Image.Image):
 def main():
     session = new_session("u2net")
     extracted = {}
-    reference_heights = []
+    reference_heights = []\n    reference_widths = []
     for action in ACTIONS:
         src = source_for(action)
         raw = Image.open(src).convert("RGBA")
@@ -72,19 +72,19 @@ def main():
             x0, y0, x1, y1 = bbox
             subject = cut.crop(bbox)
             if action in ("idle", "walk", "jump", "torch"):
-                reference_heights.append(subject.height)
+                reference_heights.append(subject.height)\n                reference_widths.append(subject.width)
             frames.append(subject)
         extracted[action] = frames
 
     if not reference_heights:
         raise RuntimeError("No reference poses available for common character scale")
     median_height = statistics.median(reference_heights)
-    scale = TARGET_HEIGHT / median_height
+    # One shared scale across the four character-reference actions. Fit both axes\n    # with safety padding; never shrink individual frames independently.\n    max_reference_width = max(reference_widths)\n    max_reference_height = max(reference_heights)\n    scale = min(\n        TARGET_HEIGHT / median_height,\n        (CELL_W - 24) / max_reference_width,\n        (CELL_H - 24) / max_reference_height,\n    )
 
     manifest = {
         "character": "amo", "frameWidth": CELL_W, "frameHeight": CELL_H,
         "anchor": {"x": ANCHOR[0], "y": ANCHOR[1]},
-        "targetVisibleHeight": TARGET_HEIGHT, "referenceMedianHeight": median_height,
+        "targetVisibleHeight": round(median_height * scale), "referenceMedianHeight": median_height,
         "scale": scale, "actions": {}
     }
 
