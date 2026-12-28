@@ -53,7 +53,8 @@ def alpha_bbox(image: Image.Image):
 def main():
     session = new_session("u2net")
     extracted = {}
-    reference_heights = []\n    reference_widths = []
+    reference_heights = []
+    reference_widths = []
     for action in ACTIONS:
         src = source_for(action)
         raw = Image.open(src).convert("RGBA")
@@ -72,14 +73,23 @@ def main():
             x0, y0, x1, y1 = bbox
             subject = cut.crop(bbox)
             if action in ("idle", "walk", "jump", "torch"):
-                reference_heights.append(subject.height)\n                reference_widths.append(subject.width)
+                reference_heights.append(subject.height)
+                reference_widths.append(subject.width)
             frames.append(subject)
         extracted[action] = frames
 
     if not reference_heights:
         raise RuntimeError("No reference poses available for common character scale")
     median_height = statistics.median(reference_heights)
-    # One shared scale across the four character-reference actions. Fit both axes\n    # with safety padding; never shrink individual frames independently.\n    max_reference_width = max(reference_widths)\n    max_reference_height = max(reference_heights)\n    scale = min(\n        TARGET_HEIGHT / median_height,\n        (CELL_W - 24) / max_reference_width,\n        (CELL_H - 24) / max_reference_height,\n    )
+    # One shared scale across the four character-reference actions. Fit both axes
+    # with safety padding; never shrink individual frames independently.
+    max_reference_width = max(reference_widths)
+    max_reference_height = max(reference_heights)
+    scale = min(
+        TARGET_HEIGHT / median_height,
+        (CELL_W - 24) / max_reference_width,
+        (CELL_H - 24) / max_reference_height,
+    )
 
     manifest = {
         "character": "amo", "frameWidth": CELL_W, "frameHeight": CELL_H,
@@ -125,7 +135,8 @@ def main():
         }
 
     config_path = ROOT / "assets" / "amo" / "amo_animations.json"
-    config_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    config_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "
+", encoding="utf-8")
     validate(manifest)
     print(json.dumps({"status": "ok", "config": str(config_path), "scale": scale,
                       "referenceMedianHeight": median_height,
