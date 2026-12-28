@@ -26,9 +26,13 @@ jobs:
       - name: Install image processing dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "rembg[cpu]" pillow
+          python -m pip install "rembg[cpu]" pillow scipy
+      - name: Check pipeline syntax
+        run: python -m py_compile tools/amo_sprite_pipeline.py
       - name: Build and validate final Amo sheets
         run: python tools/amo_sprite_pipeline.py
+      - name: Run game and asset regression tests
+        run: node --test tests/*.test.cjs
       - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
