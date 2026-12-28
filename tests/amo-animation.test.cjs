@@ -38,5 +38,6 @@ test("first chapter stage names and animal appearance gates remain unchanged", (
   for (const stage of ["序章 · 苏醒", "触碰壁画", "森林 · 墨迹感知", "寻找壁画碎片", "迷路的小鹿", "鹿王", "森林复苏"]) {
     assert.ok(html.includes(stage), "missing stage: " + stage);
   }
-  assert.match(gameScript, /if\(scene>=4\)\{deer\(850,ground,.86,false\);if\(scene>=5\)deer\(1000,ground,1.08,true\)\}/);
+  assert.match(gameScript, /if\(scene>=4&&scene<=5\)\{deer\(850,ground,.86,false\);if\(scene===5\)deer\(1000,ground,1.08,true\)\}/);
+  assert.match(gameScript, /if\(scene===6\|\|scene===7\)\{deer\(850,ground,.86,false\);deer\(1000,ground,1.08,true\)\}/);
 });
