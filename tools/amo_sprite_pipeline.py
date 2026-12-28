@@ -8,6 +8,8 @@ from __future__ import annotations
 import json, statistics, sys
 from pathlib import Path
 from PIL import Image
+import numpy as np
+from scipy import ndimage
 from rembg import new_session, remove
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +45,26 @@ def split_cells(image: Image.Image):
     return cells
 
 
+def clean_speckles(image: Image.Image) -> Image.Image:
+    """Remove tiny detached segmentation islands while retaining soft watercolor edges."""
+    rgba = np.asarray(image.convert("RGBA")).copy()
+    alpha = rgba[:, :, 3]
+    foreground = alpha >= 40
+    labels, count = ndimage.label(foreground, structure=np.ones((3, 3), dtype=np.uint8))
+    if count == 0:
+        return image
+    sizes = np.bincount(labels.ravel())
+    largest = int(sizes[1:].max())
+    minimum = max(24, int(largest * 0.0008))
+    keep = sizes >= minimum
+    keep[0] = False
+    mask = keep[labels]
+    # A two-pixel dilation keeps antialiased edges around accepted components.
+    mask = ndimage.binary_dilation(mask, iterations=2)
+    rgba[:, :, 3] = np.where(mask, alpha, 0).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
 def alpha_bbox(image: Image.Image):
     alpha = image.getchannel("A")
     # Ignore low-alpha paper noise but retain antialiased watercolor edges.
@@ -66,7 +88,7 @@ def main():
                          alpha_matting_foreground_threshold=235,
                          alpha_matting_background_threshold=12,
                          alpha_matting_erode_size=8)
-            cut = cut.convert("RGBA")
+            cut = clean_speckles(cut.convert("RGBA"))
             bbox = alpha_bbox(cut)
             if not bbox:
                 raise RuntimeError(f"{action} frame {idx}: segmentation returned an empty frame")
