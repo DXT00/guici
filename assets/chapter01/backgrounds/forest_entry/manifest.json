@@ -1,0 +1,15 @@
+{
+  "id": "chapter01_forest_entry",
+  "logicalSize": [1280, 720],
+  "assetSize": [1536, 864],
+  "groundBaseline": 590,
+  "sourceDoc": "docs/art-prompts/chapter01-background-art-and-parallax.md",
+  "status": "preview_only",
+  "layers": [
+    {"id": "distant",    "src": "distant/forest_entry_distant.png",     "parallax": 0.12, "opaque": true,  "prompt": "8.1"},
+    {"id": "midground",  "src": "midground/forest_entry_midground.png", "parallax": 0.30, "opaque": false, "prompt": "8.2"},
+    {"id": "near",       "src": "near/forest_entry_near.png",           "parallax": 0.60, "opaque": false, "prompt": "8.3"},
+    {"id": "foreground", "src": "foreground/forest_entry_foreground.png","parallax": 1.00,"opaque": false, "prompt": "8.4"},
+    {"id": "atmosphere", "src": "atmosphere/forest_entry_mist.png",     "parallax": 0.08, "opaque": false, "prompt": "8.5"}
+  ]
+}

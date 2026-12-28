@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#211b1b">
+<link rel="icon" href="data:,">
+<title>龟兹：壁中梦 · 鹿王壁画复活原型</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211b1b;overscroll-behavior:none;touch-action:none;font-family:"Songti SC","Noto Serif SC",serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;width:100vw;height:100vh;width:100dvw;height:100dvh;object-fit:contain}
+.pad{position:absolute;inset:0;pointer-events:none}
+.group{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:12px}
+.group.left{left:max(14px,env(safe-area-inset-left))}.group.right{right:max(14px,env(safe-area-inset-right))}
+.key{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1px solid #d5c3a077;background:#2b2622aa;color:#f0e4cf;font:18px "Songti SC",serif;backdrop-filter:blur(6px)}
+.key:active{background:#6b5544cc}
+.tag{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font:10px Georgia;letter-spacing:.2em;color:#c7b99e;background:#26251e88;border:1px solid #d5c3a055;padding:5px 12px;border-radius:14px;opacity:.9}
+@media(orientation:landscape) and (max-width:900px){.key{width:50px;height:50px;font-size:16px}.tag{display:none}}
+</style></head><body>
+<div id="stage"><canvas id="proto" width="1280" height="720" aria-label="鹿王壁画复活玩法原型"></canvas></div>
+<div class="tag">MURAL REVIVAL PROTOTYPE · 鹿王壁画复活 · 独立玩法原型</div>
+<div class="pad">
+  <div class="group left"><button class="key" data-k="left">◀</button><button class="key" data-k="right">▶</button></div>
+  <div class="group right"><button class="key" data-k="action">触</button><button class="key" data-k="jump">跳</button></div>
+</div>
+<script src="game/mural_revival/data.js"></script>
+<script src="game/mural_revival/systems.js"></script>
+<script src="game/mural_revival/render.js"></script>
+<script src="game/mural_revival/game.js"></script>
+</body></html>

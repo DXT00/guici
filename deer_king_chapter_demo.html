@@ -323,7 +323,49 @@ function muralThresholdBackdrop(){
  g.save();g.globalAlpha=.58;g.strokeStyle='#d4bd91';g.lineWidth=4;
  for(let i=0;i<5;i++){g.beginPath();g.moveTo(700+i*55,110);g.lineTo(910+i*55,310);g.lineTo(700+i*55,510);g.lineTo(490+i*55,310);g.closePath();g.stroke()}g.restore();
 }
+/* 第一章森林入口背景：五层视差资产加载器（规范第 6 节「资产接入阶段」）。
+   清单见 assets/chapter01/backgrounds/forest_entry/manifest.json，按远→中→近→前→环境加载与绘制。
+   仅当全部图层加载成功才启用；任一图层缺失或失败时回退到下方旧 Canvas 背景函数。
+   当前场景为单屏 1280×720，cam 恒为 0，视差偏移不生效，不改世界宽度、角色坐标与关卡触发。 */
+const forestEntryManifestURL='assets/chapter01/backgrounds/forest_entry/manifest.json';
+const forestEntryBase=forestEntryManifestURL.slice(0,forestEntryManifestURL.lastIndexOf('/')+1);
+const forestEntryFallbackManifest={
+ id:'chapter01_forest_entry',logicalSize:[1280,720],assetSize:[1536,864],groundBaseline:590,
+ layers:[
+  {id:'distant',src:'distant/forest_entry_distant.png',parallax:0.12,opaque:true},
+  {id:'midground',src:'midground/forest_entry_midground.png',parallax:0.30,opaque:false},
+  {id:'near',src:'near/forest_entry_near.png',parallax:0.60,opaque:false},
+  {id:'foreground',src:'foreground/forest_entry_foreground.png',parallax:1.00,opaque:false},
+  {id:'atmosphere',src:'atmosphere/forest_entry_mist.png',parallax:0.08,opaque:false}
+ ]
+};
+let forestEntryManifest=null,forestEntryImages=null,forestEntryReady=false;
+function activateForestEntryManifest(manifest){
+ if(!manifest||!Array.isArray(manifest.layers)||!manifest.layers.length)return;
+ const layers=manifest.layers,imgs=new Array(layers.length);let pending=layers.length;
+ layers.forEach((layer,i)=>{
+  const img=new Image();img.decoding='async';
+  img.onload=()=>{imgs[i]=img;if(--pending===0){forestEntryImages=imgs;forestEntryManifest=manifest;forestEntryReady=true;}};
+  img.onerror=()=>console.warn('[Background] Forest entry layer unavailable: '+layer.src+' — Canvas fallback active');
+  // manifest 的 src 相对清单所在目录解析，而非相对 HTML 页面。
+  img.src=/^([a-z]+:|\/)/i.test(layer.src)?layer.src:forestEntryBase+layer.src;
+ });
+}
+fetch(forestEntryManifestURL)
+ .then(r=>r.ok?r.json():null).then(m=>activateForestEntryManifest(m||forestEntryFallbackManifest))
+ .catch(()=>activateForestEntryManifest(forestEntryFallbackManifest));
+function drawForestEntryBackdrop(){
+ if(!forestEntryReady||!forestEntryManifest)return false;
+ for(let i=0;i<forestEntryManifest.layers.length;i++){
+  const layer=forestEntryManifest.layers[i],img=forestEntryImages[i];
+  if(!img||!img.naturalWidth)return false;
+  // 16:9 母版与 1280×720 逻辑视口同比例对齐；cam 当前恒为 0，行为完全不变。
+  g.drawImage(img,-cam*(layer.parallax||0),0,W,H);
+ }
+ return true;
+}
 function forestBackdrop(){
+ if(drawForestEntryBackdrop())return;
  sky();hill(-180,425,760,245,'#a99a88');hill(250,440,850,270,'#8e9584');hill(760,455,760,290,'#718579');
  g.globalAlpha=.3;g.fillStyle='#eee3d1';g.fillRect(0,265,1280,190);g.globalAlpha=1;
  for(let i=0;i<7;i++)tree(i*205+15,ground,1.05+(i%3)*.16,i);

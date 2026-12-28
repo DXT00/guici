@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#292923">
+<title>龟兹：壁中梦 · 森林入口背景五层预览（提示词 8.1–8.5）</title>
+<style>
+:root{color-scheme:dark;--ink:#e9dec9;--muted:#bfb39a;--line:#d5c3a066;--panel:#26251ecc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#23231f;color:var(--ink);font-family:"Songti SC","Noto Serif SC",Georgia,serif;overflow:hidden}
+#wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+#stage{position:relative;width:min(96vw,calc((100vh - 150px)*16/9));aspect-ratio:16/9;box-shadow:0 20px 60px #0008;border:1px solid #d5c3a044;background:#7f8a86;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.title{width:min(96vw,calc((100vh - 150px)*16/9));display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.title strong{font-size:16px;font-weight:500;letter-spacing:.16em}
+.title small{font:10px Georgia,serif;letter-spacing:.18em;color:var(--muted)}
+.panel{width:min(96vw,calc((100vh - 150px)*16/9));display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 12px;border:1px solid var(--line);background:var(--panel);border-radius:6px;font:11px/1.5 system-ui,"Microsoft YaHei",sans-serif;backdrop-filter:blur(6px)}
+.grp{display:flex;align-items:center;gap:6px}
+.grp label{cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--muted);white-space:nowrap}
+input[type=checkbox]{accent-color:#9cb3a6;cursor:pointer}
+button{border:1px solid #cdb89488;background:#2c2b24c0;color:#f0e4cf;border-radius:14px;padding:4px 10px;font:11px system-ui,sans-serif;cursor:pointer}
+button:hover{background:#3a382e}
+input[type=range]{width:150px;accent-color:#9cb3a6}
+.val{font-variant-numeric:tabular-nums;color:#d7c9ad;min-width:38px;text-align:right}
+.sep{width:1px;height:18px;background:var(--line)}
+.hint{font:10px/1.4 system-ui,sans-serif;color:var(--muted);width:min(96vw,calc((100vh - 150px)*16/9));display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){input[type=range]{width:110px}.panel{gap:6px 8px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="title"><strong>龟兹 · 壁中梦　森林入口背景</strong><small>CHAPTER 01 · FOREST ENTRY · 5-LAYER PARALLAX PREVIEW</small></div>
+  <div id="stage"><canvas id="scene" width="1280" height="720"></canvas></div>
+  <div class="panel">
+    <div class="grp"><span>镜头</span><input id="cam" type="range" min="-150" max="150" value="0"><span class="val" id="camVal">0</span></div>
+    <button id="auto" type="button">▶ 自动巡航</button>
+    <div class="sep"></div>
+    <div class="grp" id="toggles">
+      <label><input type="checkbox" data-layer="distant" checked>远景 0.12</label>
+      <label><input type="checkbox" data-layer="midground" checked>中景 0.30</label>
+      <label><input type="checkbox" data-layer="near" checked>近景 0.60</label>
+      <label><input type="checkbox" data-layer="foreground" checked>前景 1.00</label>
+      <label><input type="checkbox" data-layer="atmosphere" checked>雾层 0.08</label>
+    </div>
+    <div class="sep"></div>
+    <div class="grp">
+      <label><input type="checkbox" id="showAmo" checked>阿墨尺度</label>
+      <label><input type="checkbox" id="showGuide">地面/安全区</label>
+    </div>
+  </div>
+  <div class="hint">
+    <span>拖动滑块或按住画面左右拖动模拟镜头位移；勾选分层可单独查看每层内容</span>
+    <span id="status">加载中…</span>
+  </div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+const W=1280,H=720,GROUND=590,OVER=1.30;
+const BASE='assets/chapter01/backgrounds/forest_entry/';
+const defs=[
+ {id:'distant',   src:BASE+'distant/forest_entry_distant.png',     p:0.12,opaque:true },
+ {id:'midground', src:BASE+'midground/forest_entry_midground.png', p:0.30,opaque:false},
+ {id:'near',      src:BASE+'near/forest_entry_near.png',          p:0.60,opaque:false},
+ {id:'atmosphere',src:BASE+'atmosphere/forest_entry_mist.png',    p:0.08,opaque:false},
+ {id:'foreground',src:BASE+'foreground/forest_entry_foreground.png',p:1.00,opaque:false}
+];
+const imgs={},enabled={};
+defs.forEach(d=>{enabled[d.id]=true;const i=new Image();i.decoding='async';i.src=d.src;imgs[d.id]=i;});
+const amo=new Image();amo.decoding='async';amo.src='assets/amo/idle/amo_idle.png';
+const cam=document.getElementById('cam'),camVal=document.getElementById('camVal');
+const status=document.getElementById('status'),autoBtn=document.getElementById('auto');
+let cameraX=0,auto=false,autoDir=1,time=0,dragging=false,dragStartX=0,dragStartCam=0;
+
+function setCam(v){cameraX=Math.max(-150,Math.min(150,v));cam.value=cameraX;camVal.textContent=cameraX.toFixed(0);}
+cam.addEventListener('input',()=>{auto=false;autoBtn.textContent='▶ 自动巡航';setCam(Number(cam.value));});
+autoBtn.addEventListener('click',()=>{auto=!auto;autoBtn.textContent=auto?'❚❚ 暂停巡航':'▶ 自动巡航';});
+document.querySelectorAll('#toggles input').forEach(cb=>cb.addEventListener('change',()=>{enabled[cb.dataset.layer]=cb.checked;}));
+canvas.addEventListener('pointerdown',e=>{dragging=true;auto=false;autoBtn.textContent='▶ 自动巡航';dragStartX=e.clientX;dragStartCam=cameraX;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const r=canvas.getBoundingClientRect();setCam(dragStartCam-(e.clientX-dragStartX)*W/r.width*0.6);});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointercancel',()=>dragging=false);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){auto=false;setCam(cameraX-12)}if(e.key==='ArrowRight'){auto=false;setCam(cameraX+12)}});
+
+function drawLayer(def,extraX=0,alpha=1){
+  const im=imgs[def.id];if(!im.complete||!im.naturalWidth)return false;
+  const dw=W*OVER,dh=H*OVER;
+  const dx=(W-dw)/2-cameraX*def.p+extraX;
+  const dy=(H-dh)/2;
+  ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();return true;
+}
+function drawAmo(){
+  if(!amo.complete||!amo.naturalWidth)return;
+  const frameW=288,frameH=576,scale=178/278;
+  const dw=frameW*scale,dh=frameH*scale;
+  const x=340-cameraX,y=GROUND;
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#463b3438';ctx.beginPath();ctx.ellipse(0,2,dw*.19,4,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(amo,0,0,frameW,frameH,-dw/2,-dh,dw,dh);
+  ctx.restore();
+}
+function drawGuides(){
+  ctx.save();ctx.setLineDash([7,6]);
+  ctx.strokeStyle='#e2d7bf88';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(0,GROUND);ctx.lineTo(W,GROUND);ctx.stroke();
+  ctx.strokeStyle='#a7c2b266';
+  ctx.strokeRect(W*0.225,0,W*0.55,GROUND);
+  ctx.setLineDash([]);
+  ctx.font='11px system-ui,sans-serif';ctx.fillStyle='#efe5d0cc';
+  ctx.fillText('地面基准 y=590',10,GROUND-8);
+  ctx.fillText('中央 55% 角色活动安全区',W*0.225+8,22);
+  ctx.restore();
+}
+let last=0;
+function loop(now){
+  const dt=Math.min(2.5,(now-last)/16.67||1);last=now;time=now;
+  if(auto){cameraX+=autoDir*0.85*dt;if(cameraX>=150){cameraX=150;autoDir=-1}if(cameraX<=-150){cameraX=-150;autoDir=1}setCam(cameraX);}
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#697b79';ctx.fillRect(0,0,W,H);
+  let loaded=0;
+  for(const def of defs){
+    if(!enabled[def.id])continue;
+    const drift=def.id==='atmosphere'?Math.sin(time*0.00022)*18:0;
+    if(drawLayer(def,drift))loaded++;
+  }
+  if(document.getElementById('showAmo').checked)drawAmo();
+  if(document.getElementById('showGuide').checked)drawGuides();
+  status.textContent=`已加载 ${loaded}/${defs.length} 层 · 逻辑视口 1280×720 · 母版 1536×864（16:9）`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
