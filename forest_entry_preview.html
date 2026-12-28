@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2d3029">
+<title>龟兹：壁中梦 · 森林入口场景预览</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#292923;font-family:"Songti SC","Noto Serif SC",serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:#292923}
+canvas{display:block;width:100vw;height:100vh;width:100dvw;height:100dvh;object-fit:contain}
+.hud{position:fixed;inset:0;pointer-events:none;color:#eee4d0}
+.brand{position:absolute;left:clamp(14px,2.2vw,30px);top:clamp(12px,2vh,24px);text-shadow:0 1px 8px #1c211dcc}
+.brand strong{font-size:clamp(13px,1.4vw,18px);font-weight:500;letter-spacing:.22em}
+.brand small{display:block;margin-top:5px;font:10px Georgia,serif;letter-spacing:.2em;color:#d0c1a4}
+.status{position:absolute;right:clamp(12px,2vw,26px);top:clamp(12px,2vh,24px);padding:8px 12px;border:1px solid #d5c3a077;background:#26251e66;font:11px/1.7 sans-serif;letter-spacing:.06em;backdrop-filter:blur(5px)}
+.status span{display:block}
+.controls{position:absolute;left:50%;bottom:clamp(12px,2vh,24px);transform:translateX(-50%);padding:8px 16px;border:1px solid #d5c3a066;background:#26251e66;border-radius:30px;font-size:12px;letter-spacing:.08em;white-space:nowrap}
+button{pointer-events:auto;border:1px solid #cdb89488;background:#2c2b24aa;color:#f0e4cf;border-radius:22px;padding:8px 13px;font:12px sans-serif;cursor:pointer}
+#fullscreen{position:absolute;right:clamp(12px,2vw,26px);bottom:clamp(54px,8vh,82px)}
+#notice{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);padding:7px 12px;border-radius:4px;background:#342d26cc;color:#e6d8bf;font:11px sans-serif;opacity:0;transition:opacity .25s;pointer-events:none}
+#notice.show{opacity:1}
+@media(orientation:portrait) and (max-width:900px){.controls{bottom:90px}#fullscreen{bottom:145px}.status{max-width:45vw}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="scene" width="1280" height="720" aria-label="森林入口场景预览"></canvas></div>
+<div class="hud">
+ <div class="brand"><strong>龟兹 · 壁中梦</strong><small>KUCHA · DREAMS WITHIN THE MURALS</small></div>
+ <div class="status" id="assetStatus"><span>远景：加载中</span><span>中景：加载中</span><span>阿墨：加载中</span></div>
+ <div class="controls">← → 行走　空格 / ↑ 跳跃　点击画面也可聚焦键盘</div>
+ <button id="fullscreen" type="button">⛶ 全屏</button>
+</div>
+<div id="notice"></div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('scene');
+const ctx=canvas.getContext('2d');
+const W=1280,H=720,GROUND=590;
+const status=document.getElementById('assetStatus');
+const notice=document.getElementById('notice');
+const keys={left:false,right:false,jump:false};
+const assets={
+ distant:loadImage('assets/backgrounds/chapter01/forest_entry/distant/forest_entry_distant.webp'),
+ midground:loadImage('assets/backgrounds/chapter01/forest_entry/midground/a_wide_horizontal_digital_illustration_graphic_el.png'),
+ idle:loadImage('assets/amo/idle/amo_idle.png'),
+ walk:loadImage('assets/amo/walk/amo_walk.png')
+};
+function loadImage(src){
+ const image=new Image();image.decoding='async';image.src=src;return image;
+}
+const state={x:250,y:GROUND,vy:0,onGround:true,face:1,walking:false,frame:0,lastFrame:0,time:0};
+const character={frameW:288,frameH:576,scale:178/278};
+function setNotice(message){
+ notice.textContent=message;notice.classList.add('show');
+ clearTimeout(setNotice.timer);setNotice.timer=setTimeout(()=>notice.classList.remove('show'),1900);
+}
+function cover(image,alpha=1){
+ if(!image.complete||!image.naturalWidth)return false;
+ const scale=Math.max(W/image.naturalWidth,H/image.naturalHeight);
+ const dw=image.naturalWidth*scale,dh=image.naturalHeight*scale;
+ ctx.save();ctx.globalAlpha=alpha;
+ ctx.drawImage(image,(W-dw)/2,(H-dh)/2,dw,dh);
+ ctx.restore();return true;
+}
+function drawBackground(){
+ ctx.fillStyle='#a79d86';ctx.fillRect(0,0,W,H);
+ if(!cover(assets.distant,1)){
+  ctx.fillStyle='#697b79';ctx.fillRect(0,0,W,H*.58);
+  ctx.fillStyle='#a18a67';ctx.fillRect(0,H*.58,W,H*.42);
+ }
+ // 现有中景源图目前是完整构图图像；首版以低透明度叠合，避免将它误认为已完成的透明分层。
+ if(assets.midground.complete&&assets.midground.naturalWidth){
+  cover(assets.midground,.48);
+ }
+ // 轻柔地压住底部色阶，帮助角色与地面保持可读；不模拟尚未制作的前景素材。
+ const groundWash=ctx.createLinearGradient(0,470,0,H);
+ groundWash.addColorStop(0,'#756b5900');groundWash.addColorStop(1,'#54483a55');
+ ctx.fillStyle=groundWash;ctx.fillRect(0,470,W,H-470);
+}
+function drawCharacter(now){
+ const moving=state.walking;
+ const sheet=moving?assets.walk:assets.idle;
+ const count=6,fps=moving?8:3;
+ if(!sheet.complete||!sheet.naturalWidth||sheet.naturalWidth<count*character.frameW||sheet.naturalHeight<character.frameH){
+  // 资源加载期间只显示简洁占位剪影，不修改或替代仓库中的正式角色素材。
+  ctx.save();ctx.translate(state.x,state.y);ctx.fillStyle='#7d4c50';ctx.beginPath();ctx.ellipse(0,-46,17,43,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#54776e';ctx.beginPath();ctx.arc(0,-91,13,0,Math.PI*2);ctx.fill();ctx.restore();return;
+ }
+ const index=Math.floor(now/(1000/fps))%count;
+ const drawW=character.frameW*character.scale,drawH=character.frameH*character.scale;
+ ctx.save();ctx.translate(state.x,state.y);ctx.scale(state.face,1);
+ ctx.fillStyle='#463b3438';ctx.beginPath();ctx.ellipse(0,2,drawW*.19,4,0,0,Math.PI*2);ctx.fill();
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ // 六帧均使用同一 288×576 单元、同一缩放和底部中心锚点，不按单帧透明边界重新缩放。
+ ctx.drawImage(sheet,index*character.frameW,0,character.frameW,character.frameH,-drawW/2,-drawH,drawW,drawH);
+ ctx.restore();
+}
+function update(dt){
+ const speed=3.1;
+ state.walking=keys.left!==keys.right;
+ if(keys.left){state.x-=speed*dt;state.face=-1}
+ if(keys.right){state.x+=speed*dt;state.face=1}
+ state.x=Math.max(65,Math.min(W-65,state.x));
+ if(keys.jump&&state.onGround){state.vy=-10.5;state.onGround=false}
+ keys.jump=false;
+ if(!state.onGround){state.vy+=.48*dt;state.y+=state.vy*dt;if(state.y>=GROUND){state.y=GROUND;state.vy=0;state.onGround=true}}
+}
+function draw(now){
+ ctx.clearRect(0,0,W,H);drawBackground();
+ // 当前场景仍是单屏 1280×720，cameraX 保持 0；视差参数只在场景扩展为宽世界后启用。
+ drawCharacter(now);
+ const labels=[
+  '远景：'+(assets.distant.complete&&assets.distant.naturalWidth?'已加载':'加载失败'),
+  '中景：'+(assets.midground.complete&&assets.midground.naturalWidth?'已加载':'加载失败'),
+  '阿墨：'+(assets.idle.complete&&assets.idle.naturalWidth?'Idle 已加载':'Idle 加载中')
+ ];
+ status.innerHTML=labels.map(x=>'<span>'+x+'</span>').join('');
+}
+let last=0;
+function loop(now){const dt=Math.min(2.5,(now-last)/16.67||1);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
+function keyDown(e){
+ if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;
+ if(e.key==='ArrowUp'||e.key===' ')keys.jump=true;
+}
+function keyUp(e){
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;
+}
+window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
+window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false});
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+document.getElementById('fullscreen').addEventListener('click',async()=>{
+ try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});else if(document.exitFullscreen)await document.exitFullscreen();}
+ catch(e){setNotice('当前浏览器未允许网页全屏，请使用浏览器菜单');}
+});
+Promise.all(Object.values(assets).map(img=>new Promise(resolve=>{if(img.complete)return resolve();img.onload=resolve;img.onerror=resolve}))).then(()=>{
+ if(!assets.distant.naturalWidth)setNotice('远景图片加载失败，请通过仓库网站或本地静态服务器打开');
+});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
