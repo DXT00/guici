@@ -75,3 +75,12 @@
 - 自动化：GitHub Actions run 52288501247 成功；素材生成校验与 node --test tests/*.test.cjs 均通过。
 - 生成资源提交：9f83aee844304dbd280843818188d04a768a8161。插件版本：1.0.13。
 - 视觉检查：已回读图集与 Idle 单帧；透明背景仍需人工复核边缘残留和动作连续性。尚未合并 main 或部署。
+
+## 2026-12-28 — 阿墨最终素材合并 main
+
+- PR #4 已 squash 合并：6163408b522e66ac2224b93841df5a7218efcd79。
+- GitHub Actions run 52289339441 全部通过：Python 语法检查、六组 Sprite Sheet 生成与校验、Node 回归测试、生成资源提交和推送。
+- 最终六组图集与 36 张逐帧 PNG 已进入 main；单帧 288×576 RGBA，图集 1728×576，固定锚点 (144,576)。
+- main 现仅保留一个阿墨生产工作流：.github/workflows/amo-assets.yml。
+- 第一章 HTML、动画配置、源图处理脚本、自动化测试和开发记忆已一并合并。
+- 本次为 GitHub main 合并；未执行线上部署，也未进行真实浏览器/移动设备验收。
