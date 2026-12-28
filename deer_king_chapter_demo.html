@@ -21,7 +21,7 @@ $('fullscreenBtn').addEventListener('click',enterImmersive);
 $('closeFullscreenHelp').addEventListener('click',()=>$('fullscreenHelp').classList.remove('show'));
 function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!document.fullscreenElement);document.body.classList.toggle('is-standalone',!!(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone));}
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
-let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
+let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,muralLit=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
 const key={left:false,right:false,jump:false,action:false};let actionWas=false,jumpStarted=0,amoOneShot=null;
 /* Amo animation assets: legacy frames remain the compatibility fallback.
    New 288x576 sheets are optional and are activated only after the final PNG is committed. */
@@ -145,7 +145,7 @@ addEventListener('keydown',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'r
 document.querySelectorAll('.key').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();key[k]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{key[k]=false}))});
 function text(tag,words,hint){$('tag').textContent=tag;$('words').textContent=words;$('story').classList.add('show');$('hint').innerHTML='<span>'+hint+'</span>'}
 function hideText(){$('story').classList.remove('show')}
-function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;player.vy=0;player.on=true;hideText();let names=['序章 · 苏醒','触碰壁画','森林 · 墨迹感知','寻找壁画碎片','迷路的小鹿','鹿王','森林复苏'];$('progress').textContent=names[n]||'鹿王森林';}
+function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;player.vy=0;player.on=true;hideText();let names=['序章 · 苏醒','触碰壁画','森林 · 墨迹感知','寻找壁画碎片','迷路的小鹿','鹿王 · 相遇','森林复苏','返回石窟 · 点亮壁画'];$('progress').textContent=names[n]||'鹿王森林';}
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
  if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
@@ -155,7 +155,7 @@ function interact(){
  else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
  else if(scene===5&&near(900,ground,170)){kingFound=true;setScene(6);text('THE LOTUS LIGHT','鹿王低下头，莲华般的光从林地深处升起。它不是奖赏，而是森林记得慈悲的方式。','走向森林深处的光点');}
  else if(scene===6&&player.x>1020&&!restored){restored=true;setScene(7);text('FOREST RESTORED','溪水重新流动，枝叶舒展。森林的故事已经完整，远处石窟中的壁画正等待阿墨回去点亮。','前往壁画，完成本章');}
- else if(scene===7&&near(1060,ground,200)){$('ending').classList.add('show')}
+ else if(scene===7&&near(1060,ground,200)){setScene(8);text('RETURN TO THE CAVE','森林的记忆留在阿墨心中。她沿着壁画留下的光回到石窟。眼前的鹿王壁画，正等待最后一束火光。','靠近壁画，按 E / 点亮壁画');}\n else if(scene===8&&near(920,ground,200)){muralLit=true;$('ending').classList.add('show');}
 }
 function update(dt){
  // 墨迹感知阶段：沿着浮起的墨迹走到森林深处后自动进入碎片收集，不再要求玩家额外按一次互动键。
@@ -303,7 +303,7 @@ function drawGirl(){
 }
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
- if(scene<=1){hill(-100,430,700,220,'#9eafa2');hill(520,460,900,260,'#718b80');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===1)}
+ if(scene<=1||scene===8){hill(-100,430,700,220,'#9eafa2');hill(520,460,900,260,'#718b80');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===8?muralLit:scene===1)}
  else{
  // 远山、峡谷与雾瀑：多层低饱和水彩空间
  hill(-180,420,760,245,'#a99a88');hill(250,430,850,270,'#8e9584');hill(760,445,760,290,'#788879');
@@ -336,7 +336,7 @@ function draw(){
  let v=g.createRadialGradient(W/2,H/2,250,W/2,H/2,760);v.addColorStop(0,'#251c1800');v.addColorStop(1,'#251c1828');g.fillStyle=v;g.fillRect(0,0,W,H);
 }
 function loop(now){let dt=Math.min(2.5,(now-last)/16.67||1);last=now;t=now/1000;update(dt);draw();requestAnimationFrame(loop)}
-$('restart').onclick=()=>{scene=0;ink=false;shards=0;fawnHelp=false;kingFound=false;restored=false;collected.fill(false);player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};$('ending').classList.remove('show');$('progress').textContent='序章 · 苏醒';text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。','向右走，靠近石窟深处')};
+$('restart').onclick=()=>{scene=0;ink=false;shards=0;fawnHelp=false;kingFound=false;restored=false;muralLit=false;collected.fill(false);player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};$('ending').classList.remove('show');$('progress').textContent='序章 · 苏醒';text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。','向右走，靠近石窟深处')};
 text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她手中的小灯，亮起一点微光。','← → 行走 · 空格跳跃 · E 互动');requestAnimationFrame(loop);
 })();
 </script></body></html>
