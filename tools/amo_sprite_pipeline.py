@@ -135,7 +135,7 @@ def main():
         }
 
     config_path = ROOT / "assets" / "amo" / "amo_animations.json"
-    config_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    config_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     validate(manifest)
     print(json.dumps({"status": "ok", "config": str(config_path), "scale": scale,
                       "referenceMedianHeight": median_height,
