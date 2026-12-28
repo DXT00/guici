@@ -15,3 +15,11 @@
 - 第二轮发现脚本多行替换误把换行符写成字面量，随后出现 Python SyntaxError；已修复并在后续工作流增加 python -m py_compile 语法检查。
 - 验证：run 52288501247 生成全部 36 帧与六组图集，并通过资产校验和 Node 回归测试。
 - 预防：生成脚本变更必须先做 Python 编译检查；归一化必须同时验证宽高；自动生成失败时不提交部分结果。
+
+## 2026-12-28：重复阿墨工作流导致生成提交推送冲突
+
+- 症状：多条阿墨 GitHub Actions 工作流同时处理同一分支；各任务均生成成功并通过 Node 回归，但并发提交导致部分 git push 被拒绝（non-fast-forward）。
+- 证据：run 52288843696 的素材生成、语法检查和 Node 回归均成功，最后 Commit generated assets 步骤因远端分支已前进而失败。
+- 修复：删除重复工作流，仅保留 .github/workflows/amo-assets.yml；明确安装 rembg、Pillow、SciPy，增加 Python py_compile 和 Node 回归步骤。
+- 验证：run 52289339441 全部步骤成功，生成资源提交与推送成功；随后 PR #4 squash 合并 main。
+- 预防：同一组资源只允许一个写入型工作流；若工作流需要自动提交，必须避免并发运行并保留推送失败日志。
