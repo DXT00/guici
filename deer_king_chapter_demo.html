@@ -303,40 +303,93 @@ function drawGirl(){
  g.drawImage(img,bounds.x,bounds.y,bounds.w,bounds.h,-drawWidth*.5,-drawHeight,drawWidth,drawHeight);
  g.restore();
 }
+function caveBackdrop(lit=false){
+ sky();
+ // 石窟：穹顶、岩壁层理、壁画龛与地面光池，避免沿用森林远山。
+ let wall=g.createLinearGradient(0,0,0,H);wall.addColorStop(0,'#75665c');wall.addColorStop(.55,'#9c8774');wall.addColorStop(1,'#51453f');g.fillStyle=wall;g.fillRect(0,0,W,H);
+ g.globalAlpha=.22;for(let i=0;i<15;i++){g.strokeStyle=i%2?'#d7c3a6':'#342d2a';g.lineWidth=2+i%3;g.beginPath();g.moveTo(0,80+i*29);g.bezierCurveTo(330,30+i*31,780,125+i*22,1280,55+i*32);g.stroke()}g.globalAlpha=1;
+ g.fillStyle='#302a28';g.beginPath();g.moveTo(0,0);g.lineTo(0,180);g.quadraticCurveTo(260,70,430,150);g.quadraticCurveTo(650,20,850,125);g.quadraticCurveTo(1090,45,1280,160);g.lineTo(1280,0);g.closePath();g.fill();
+ // 侧壁凹龛和石柱
+ for(let i=0;i<5;i++){let x=70+i*260;g.fillStyle='#5b4b43';g.beginPath();g.moveTo(x,510);g.lineTo(x+18,190);g.quadraticCurveTo(x+105,80,x+192,190);g.lineTo(x+210,510);g.closePath();g.fill();g.strokeStyle='#b59a7d66';g.lineWidth=5;g.stroke()}
+ g.fillStyle='#423a35';g.fillRect(0,540,W,180);g.globalAlpha=.25;g.fillStyle='#d9b98d';for(let i=0;i<24;i++){g.beginPath();g.ellipse(i*57,620+(i%4)*18,25,5,0,0,7);g.fill()}g.globalAlpha=1;
+ mural(930,ground,lit);
+ // 火炬照亮的局部尘埃
+ let glow=g.createRadialGradient(870,430,8,870,430,290);glow.addColorStop(0,'#d7b47c33');glow.addColorStop(1,'#d7b47c00');g.fillStyle=glow;g.fillRect(550,120,600,520);
+}
+function muralThresholdBackdrop(){
+ caveBackdrop(false);
+ // 壁画颜色从石壁向外晕开，形成进入画中世界的视觉门槛。
+ let wash=g.createRadialGradient(920,310,35,920,310,420);wash.addColorStop(0,'#a8a17b66');wash.addColorStop(.55,'#78918444');wash.addColorStop(1,'#78918400');g.fillStyle=wash;g.fillRect(430,40,790,570);
+ g.save();g.globalAlpha=.58;g.strokeStyle='#d4bd91';g.lineWidth=4;
+ for(let i=0;i<5;i++){g.beginPath();g.moveTo(700+i*55,110);g.lineTo(910+i*55,310);g.lineTo(700+i*55,510);g.lineTo(490+i*55,310);g.closePath();g.stroke()}g.restore();
+}
+function forestBackdrop(){
+ sky();hill(-180,425,760,245,'#a99a88');hill(250,440,850,270,'#8e9584');hill(760,455,760,290,'#718579');
+ g.globalAlpha=.3;g.fillStyle='#eee3d1';g.fillRect(0,265,1280,190);g.globalAlpha=1;
+ for(let i=0;i<7;i++)tree(i*205+15,ground,1.05+(i%3)*.16,i);
+ // 溪谷作为森林主视觉线索
+ g.fillStyle='#657f7b';g.beginPath();g.moveTo(0,520);g.quadraticCurveTo(330,485,590,535);g.quadraticCurveTo(900,590,1280,500);g.lineTo(1280,625);g.quadraticCurveTo(850,650,560,585);g.quadraticCurveTo(250,555,0,610);g.closePath();g.fill();
+ g.globalAlpha=.4;g.strokeStyle='#d8d6bd';g.lineWidth=4;for(let i=0;i<5;i++){g.beginPath();g.moveTo(i*280,560+i%2*12);g.quadraticCurveTo(i*280+100,535,i*280+220,568);g.stroke()}g.globalAlpha=1;
+}
+function fragmentGlenBackdrop(){
+ sky();hill(-140,455,650,280,'#9a9581');hill(380,430,620,250,'#778579');hill(850,460,600,300,'#596e68');
+ // 碎片峡谷：高低石台、断崖和古树根，突出垂直层次。
+ g.fillStyle='#655b50';g.beginPath();g.moveTo(0,520);g.lineTo(210,520);g.lineTo(280,455);g.lineTo(420,455);g.lineTo(470,535);g.lineTo(680,535);g.lineTo(745,470);g.lineTo(930,470);g.lineTo(1010,545);g.lineTo(1280,545);g.lineTo(1280,720);g.lineTo(0,720);g.closePath();g.fill();
+ g.strokeStyle='#b9a184';g.lineWidth=5;g.beginPath();g.moveTo(0,520);g.lineTo(210,520);g.lineTo(280,455);g.lineTo(420,455);g.lineTo(470,535);g.lineTo(680,535);g.lineTo(745,470);g.lineTo(930,470);g.lineTo(1010,545);g.lineTo(1280,545);g.stroke();
+ tree(180,520,1.28,2);tree(1120,545,1.45,4);
+}
+function fawnClearingBackdrop(){
+ sky();hill(-100,440,700,220,'#a5a18a');hill(520,455,900,260,'#748b79');
+ // 林间空地与水潭：中部留白，避免角色与背景树丛混在一起。
+ for(let i=0;i<5;i++)tree(70+i*285,ground,1.12+(i%2)*.15,i+3);
+ g.fillStyle='#657e78';g.beginPath();g.ellipse(770,575,300,54,-.04,0,Math.PI*2);g.fill();
+ g.strokeStyle='#c4c5ad';g.lineWidth=4;g.globalAlpha=.6;g.beginPath();g.ellipse(770,568,245,34,-.04,0,Math.PI*2);g.stroke();g.globalAlpha=1;
+ g.fillStyle='#77725e';for(let i=0;i<9;i++){let x=440+i*78;g.beginPath();g.ellipse(x,540+(i%3)*12,28,13,-.2,0,7);g.fill()}
+ // 低矮灌木形成围合感
+ for(let i=0;i<12;i++){let x=(i*113)%1280,y=510+(i%3)*28;g.fillStyle=i%2?'#667b68':'#8c9476';g.beginPath();g.ellipse(x,y,42,20,-.15,0,7);g.fill()}
+}
+function deerSanctuaryBackdrop(){
+ sky();hill(-160,430,720,245,'#a49a84');hill(280,430,900,270,'#7f8b78');hill(850,455,650,290,'#596f67');
+ // 鹿王相遇空间：中央山谷、古树拱形轮廓与安静水面。
+ tree(120,ground,1.65,1);tree(1140,ground,1.75,3);
+ g.strokeStyle='#594b40';g.lineWidth=18;g.beginPath();g.moveTo(120,520);g.quadraticCurveTo(590,80,1140,520);g.stroke();
+ g.strokeStyle='#b5a08366';g.lineWidth=4;g.beginPath();g.moveTo(210,450);g.quadraticCurveTo(620,170,1050,450);g.stroke();
+ g.fillStyle='#687f77';g.beginPath();g.moveTo(0,565);g.quadraticCurveTo(390,520,650,568);g.quadraticCurveTo(980,620,1280,550);g.lineTo(1280,650);g.quadraticCurveTo(800,690,430,640);g.lineTo(0,650);g.closePath();g.fill();
+}
+function restoredGroveBackdrop(){
+ forestBackdrop();
+ // 森林复苏：同一地形增加水色、枝叶层次和回归动物的空间。
+ g.globalAlpha=.3;g.fillStyle='#d7c59b';g.fillRect(0,0,W,H);g.globalAlpha=1;
+ for(let i=0;i<18;i++){let x=(i*79+t*4)%1280,y=170+(i%6)*53;g.fillStyle=i%2?'#b4b18a':'#d0b58c';g.globalAlpha=.42;g.beginPath();g.ellipse(x,y,18,7,Math.sin(t+i),0,7);g.fill()}g.globalAlpha=1;
+}
+function forestExitBackdrop(){
+ restoredGroveBackdrop();
+ // 通往现实石窟的林间出口：远处形成石门轮廓，作为空间过渡。
+ g.fillStyle='#66584d';g.beginPath();g.moveTo(870,585);g.lineTo(880,310);g.quadraticCurveTo(1040,115,1200,310);g.lineTo(1210,585);g.closePath();g.fill();
+ g.fillStyle='#9b8a73';g.beginPath();g.moveTo(930,585);g.lineTo(938,325);g.quadraticCurveTo(1040,205,1148,325);g.lineTo(1155,585);g.closePath();g.fill();
+ g.globalAlpha=.35;g.fillStyle='#e7d2a7';g.beginPath();g.ellipse(1045,510,145,34,0,0,7);g.fill();g.globalAlpha=1;
+}
 function draw(){
- g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);sky();
- if(scene<=1||scene===8){hill(-100,430,700,220,'#9eafa2');hill(520,460,900,260,'#718b80');for(let i=0;i<7;i++)g.fillStyle='#d9c5ad22',g.fillRect(i*210,0,3,500);mural(scene===0?1020:920,ground,scene===8?muralLit:scene===1)}
- else{
- // 远山、峡谷与雾瀑：多层低饱和水彩空间
- hill(-180,420,760,245,'#a99a88');hill(250,430,850,270,'#8e9584');hill(760,445,760,290,'#788879');
- g.globalAlpha=.34;g.fillStyle='#eee3d1';g.fillRect(0,250,1280,210);g.globalAlpha=1;
- // 远处高崖与瀑布
- g.fillStyle='#7d8178';g.beginPath();g.moveTo(720,0);g.lineTo(850,0);g.lineTo(930,430);g.lineTo(690,430);g.closePath();g.fill();
- let fall=g.createLinearGradient(790,180,840,600);fall.addColorStop(0,'#e7e0d1aa');fall.addColorStop(.5,'#f3eee1cc');fall.addColorStop(1,'#b8c5b6aa');g.fillStyle=fall;g.beginPath();g.moveTo(785,120);g.quadraticCurveTo(825,280,800,440);g.lineTo(900,510);g.quadraticCurveTo(870,310,850,120);g.closePath();g.fill();
- g.globalAlpha=.38;for(let i=0;i<13;i++){g.strokeStyle='#f8f0df';g.lineWidth=2+(i%3);g.beginPath();g.moveTo(795+i*5,170);g.bezierCurveTo(820+i*4,280,790+i*6,390,830+i*6,520);g.stroke()}g.globalAlpha=1;
- // 远景巨幅飞天壁画融入雾山
- g.save();g.globalAlpha=.42;mural(330,385,true);g.restore();
- // 古树与林间平台
- for(let i=0;i<8;i++)tree(i*190+35,ground,1.05+(i%3)*.18,i);
- // 石台前景：断层、苔藓和水彩边缘
- let stone=g.createLinearGradient(0,500,0,720);stone.addColorStop(0,'#74675b');stone.addColorStop(1,'#514e47');g.fillStyle=stone;
- g.beginPath();g.moveTo(0,585);g.lineTo(260,585);g.quadraticCurveTo(340,580,420,586);g.lineTo(700,586);g.quadraticCurveTo(920,591,1080,585);g.lineTo(1280,585);g.lineTo(1280,720);g.lineTo(0,720);g.closePath();g.fill();
- g.strokeStyle='#b3a087';g.lineWidth=5;g.globalAlpha=.55;g.beginPath();g.moveTo(0,585);g.quadraticCurveTo(340,580,700,586);g.quadraticCurveTo(980,591,1280,585);g.stroke();g.globalAlpha=1;
- for(let i=0;i<34;i++){let x=(i*83)%1280,y=486+(i%5)*39;g.fillStyle=i%2?'#9a9b7b88':'#c1a58a66';g.beginPath();g.ellipse(x,y,12+(i%4)*4,3,0,0,7);g.fill()}
- // 林间雾气与漂浮的微光
- for(let i=0;i<7;i++){let x=(i*227+t*5)%1450-80,y=400+(i%3)*75;g.globalAlpha=.12;g.fillStyle='#fff1dc';g.beginPath();g.ellipse(x,y,110,24,0,0,7);g.fill()}g.globalAlpha=1;
+ g.setTransform(dpr,0,0,dpr,0,0);let scale=Math.max(innerWidth/W,innerHeight/H);g.translate((innerWidth-W*scale)/2,(innerHeight-H*scale)/2);g.scale(scale,scale);
+ // 每个运行时场景拥有独立构图；场景 7 是森林出口，场景 8 回到现实石窟。
+ if(scene===0)caveBackdrop(false);
+ else if(scene===1)muralThresholdBackdrop();
+ else if(scene===2)forestBackdrop();
+ else if(scene===3)fragmentGlenBackdrop();
+ else if(scene===4)fawnClearingBackdrop();
+ else if(scene===5)deerSanctuaryBackdrop();
+ else if(scene===6)restoredGroveBackdrop();
+ else if(scene===7)forestExitBackdrop();
+ else caveBackdrop(muralLit);
  if(scene===3){[300,660,1000].forEach((x,i)=>{if(!collected[i])fragment(x,ground-100,i)})}
- if(scene>=4){deer(850,ground,.86,false);if(scene>=5)deer(1000,ground,1.08,true)}
- if(scene>=6){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#ffe6a5';g.shadowBlur=14;g.fillStyle='#f6dfaa';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
- if(scene===7)mural(1080,ground,true);
- }
+ if(scene>=4&&scene<=5){deer(850,ground,.86,false);if(scene===5)deer(1000,ground,1.08,true)}
+ if(scene===6||scene===7){deer(850,ground,.86,false);deer(1000,ground,1.08,true)}
+ if(scene>=6&&scene<=7){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#d9c59b';g.shadowBlur=10;g.fillStyle='#d9c59b';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
+ if(scene===8)mural(930,ground,muralLit);
  // 因缘记忆：以独立色层和角色位置呈现过去，不把它伪装成已确认的克孜尔壁画原构图。
  if(memoryMode){g.save();g.fillStyle='#8b684733';g.fillRect(0,0,W,H);g.globalAlpha=.42;hill(120,430,1040,230,'#9b806c');g.globalAlpha=.92;deer(500,ground,.82,false);deer(760,ground,1.08,true);g.globalAlpha=.55;g.strokeStyle='#d7b48c';g.lineWidth=3;g.beginPath();g.moveTo(250,520);g.quadraticCurveTo(640,480,1030,520);g.stroke();g.globalAlpha=1;g.restore();}
- // 小鹿在第五阶段会呼吸、摆头；鹿王持续踏步，碎片持续漂浮
  drawGirl();
- // 空气中的墨迹微粒
  if(ink){for(let i=0;i<36;i++){let x=(i*79+t*(8+i%4)*((i%2)?1:-1))%W,y=(i*43+Math.sin(t+i)*18)%H;g.fillStyle='#e8e0bd88';g.beginPath();g.arc(x,y,1.5+(i%3),0,7);g.fill()}}
- // 暗角与纸面颗粒
  let v=g.createRadialGradient(W/2,H/2,250,W/2,H/2,760);v.addColorStop(0,'#251c1800');v.addColorStop(1,'#251c1828');g.fillStyle=v;g.fillRect(0,0,W,H);
 }
 function loop(now){let dt=Math.min(2.5,(now-last)/16.67||1);last=now;t=now/1000;update(dt);draw();requestAnimationFrame(loop)}
