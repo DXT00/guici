@@ -121,3 +121,9 @@ docs/
 | 角色 | 动作 | 资源目录 | 提示词文档 | 状态 |
 |---|---|---|---|---|
 | 阿墨（Amo） | Idle v2.0（头部稳定、轻微呼吸） | [assets/Art/Characters/Amo/idle](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/idle) | [amo/idle.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/idle.md) | 已归档，待生成与验收 |\n| 阿墨（Amo） | Land v2.0（落地缓冲与恢复，严格 3×2） | [assets/amo/land](https://github.com/DXT00/guici/tree/main/assets/amo/land) | [amo/land.md](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/amo/land.md) | 已归档，待生成与验收 |
+
+
+## 第一章完整美术提示词总入口
+
+- [第一章美术素材提示词与参考资料](https://github.com/DXT00/guici/blob/main/docs/art-prompts/chapter01-character-animation-prompts.md)：集中维护第一章角色动画提示词（含 Amo Idle/Land）、石窟与森林背景、环境图层、道具、特效，以及已核实的壁画/图像参考链接。
+- 角色动画动作仍按本归档规范保留独立动作记录；该总文档用于统一查阅第一章完整美术制作材料。
