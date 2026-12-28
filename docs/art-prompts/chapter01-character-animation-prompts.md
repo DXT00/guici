@@ -228,7 +228,7 @@ Negative: no extra characters, duplicate poses, motion trails, foot sliding, ste
 
 ## 2.1 仓库状态与建模原则
 
-现有目录（目前只有 `.gitkeep`，没有可验证模型图或动画帧）：
+当前已存在标准模型参考图 `fawn_model_reference.png`，但尚无可验证的正式动画帧：
 
 - 标准模型：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)
 - 待机：[assets/chapter01/characters/fawn/idle/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/idle)
@@ -236,12 +236,12 @@ Negative: no extra characters, duplicate poses, motion trails, foot sliding, ste
 - 转头：[assets/chapter01/characters/fawn/turn/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/turn)
 - 跟随：[assets/chapter01/characters/fawn/follow/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/follow)
 
-先生成一张标准模型设定图并确认，再把确认后的模型图作为后续所有动作的唯一参考。小鹿在第一章阶段 5 及之后出现，不得在阶段 4 碎片收集阶段提前出现。
+先检查并确认仓库中已有的 [fawn_model_reference.png](https://github.com/DXT00/guici/blob/main/assets/chapter01/characters/fawn/model/fawn_model_reference.png)。如果该图经人工验收符合角色基准，就直接作为后续所有动作的唯一参考；若不合格，再重新制作标准模型图。小鹿在第一章阶段 5 及之后出现，不得在阶段 4 碎片收集阶段提前出现。
 
 ## 2.2 小鹿标准模型图提示词（必须先生成、确认）
 
 **素材保存路径：**
-- 标准模型参考图：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)（文件名：`fawn_model_reference.png`）
+- 标准模型参考图：[assets/chapter01/characters/fawn/model/](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/fawn/model)（当前文件：[fawn_model_reference.png](https://github.com/DXT00/guici/blob/main/assets/chapter01/characters/fawn/model/fawn_model_reference.png)，已存在，待视觉验收）
 - 后续所有小鹿动作均以此文件作为唯一模型参考；确认前不得生成正式动作帧。
 
 
@@ -748,3 +748,307 @@ Negative: no extra characters, duplicate poses, motion trails, foot sliding, ste
 6. 每个独立素材先进入对应 source/incoming 目录，检查尺寸、透明边缘和画风后再归入正式资源目录。
 7. 不覆盖现有运行素材，不自动接入游戏；接入必须另行检查场景层级、遮挡、视差和性能。
 
+
+
+---
+
+# 6. 第一章背景场景提示词
+
+本章背景统一采用“龟兹壁画造型语言 + 传统水彩手绘景观”的方向。背景不是角色立绘，不要把阿墨、鹿王、小鹿画进背景；角色、可交互物件和环境特效必须分层制作。
+
+## 6.1 石窟苏醒场景
+
+**素材目录：** [assets/chapter01/backgrounds/cave/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/cave)
+
+**参考照片：**
+- [克孜尔第 181 窟壁画照片](https://commons.wikimedia.org/wiki/File:Cave_181_mural.jpg)：参考壁画颜料、人物/装饰构图和墙面风化。
+- [克孜尔第 198 窟壁画照片](https://commons.wikimedia.org/wiki/File:Mural,_Cave_198,_Kizil.jpg)：参考壁画局部、色彩衰变与墙面质感。
+- [克孜尔画家窟照片/图像资料](https://commons.wikimedia.org/wiki/File:Kizil,_Cave_of_the_Painters.png)：参考洞窟壁画装饰与整体色彩。
+- [克孜尔第 110 窟主室资料](https://sino-platonic.org/complete/spp348_kucha.pdf#page=21)：参考真实石窟内部空间、墙面和顶部结构；该链接为研究资料 PDF 页面。
+
+**Microsoft Image Creator 中文提示词：**
+
+为横版 2D 探索游戏绘制一张克孜尔石窟内部全景背景。场景是古老的龟兹佛教石窟主室，画面横向宽阔，能看见经长期风化的土黄色石壁、局部残存的龟兹佛教壁画、褪色的矿物颜料、古老装饰边带、墙面裂纹和自然剥落的灰泥。洞窟深处较暗，阿墨手中火炬形成一小片温暖、克制的局部照明，不要大面积金色光晕。地面必须形成清楚、连续、适合角色行走的横向平台轮廓。采用传统水彩手绘：透明颜料层层叠染、湿画法自然晕开、边缘轻微渗化、纸张和石灰墙颗粒清晰可见。色彩以石青、灰蓝、赭石、土红、灰褐和壁画白为主，整体安静、古老、神秘。16:9 横向构图，背景中不得出现人物、动物、火炬实体、UI、文字或现代物品。不要照片写实、3D 渲染、霓虹色或强烈魔法光效。
+
+## 6.2 石窟壁画近景
+
+**素材目录：** [assets/chapter01/backgrounds/cave/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/cave)
+
+**参考照片：**
+- [克孜尔第 219 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_219,_Kizil.jpg)
+- [克孜尔红穹顶窟壁画](https://commons.wikimedia.org/wiki/File:Kizil,_Red_Dome_Cave_paintings.jpg)
+- [Seattle Art Museum：克孜尔壁画残片藏品](https://art.seattleartmuseum.org/objects/35044/buddhist-mural-fragment-of-a-celestial-being)：参考灰泥底层、矿物颜料和壁画残片边缘。
+
+**提示词：**
+
+绘制一幅直接绘制在古老石窟灰泥墙面上的龟兹佛教壁画近景。画面表现一段已经褪色、局部剥落的古代本生故事壁画，使用龟兹壁画的平面化人物轮廓、装饰性边带、矿物颜料色块和克制的线描。墙面有细微裂纹、灰泥脱落、颜料斑驳和岁月留下的磨损。保留可辨认的古代绘画结构，但不要凭空添加现代画框、说明牌或文字。以传统水彩手绘方式重新表现壁画表面：透明颜料叠染、自然渗化、干笔纹理和旧墙颗粒。横向构图，适合作为游戏中可被点亮或修复的壁画主体。不要出现真实人物摄影、现代物品、发光符号或夸张魔法效果。
+
+## 6.3 森林入口
+
+**素材目录：** [assets/chapter01/backgrounds/forest_entry/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/forest_entry)
+
+**参考照片：**
+- [库车大龙池及天山山地景观摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)：参考山谷、山体、草地与水系的空间关系。
+- [联合国教科文组织新疆天山申报资料：天山野果林照片](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)：参考森林群落、山坡和远近层次。
+- [联合国教科文组织新疆天山申报资料：喀拉峻森林草甸照片](https://whc.unesco.org/uploads/nominations/1414.pdf#page=105)：参考林地与开阔草甸的交界。
+
+**提示词：**
+
+绘制一幅古老龟兹壁画世界中的森林入口全景，作为横版 2D 探索游戏的第一片户外区域。远处是层叠的天山山脉和浅色山谷，中远景有稀疏的古树、山坡、溪流和远处瀑布，中景逐渐出现更密集的树木、岩石与草丛。画面要有明确的远景、中景、近景层次，留出阿墨可以行走的清晰地面轮廓。自然环境参考库车—天山山地、峡谷、河谷和林地的真实地貌，不要变成热带雨林或欧洲童话森林。采用低饱和石绿、石青、赭石、灰褐和柔和土黄。必须呈现传统水彩手绘质感：大面积湿画法颜料铺色、透明叠染、自然色彩晕开、干笔树皮和纸面肌理。16:9 横向游戏背景，不出现角色、动物、文字、UI、现代建筑或强烈魔法光效。
+
+## 6.4 森林碎片区域
+
+**素材目录：** [assets/chapter01/backgrounds/forest_fragments/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/forest_fragments)
+
+**参考照片：**
+- [库车 Aay Gorge 河谷与岩壁照片档案](https://searcharchives.bl.uk/?f%5Bmaterial_type_si%5D%5B%5D=Photographs&f%5Brelated_places_ssim%5D%5B%5D=Xinjiang%2C%20China%2C%20Asia&f%5Burl_non_blank_si%5D%5B%5D=No&per_page=100&sort=date-desc)：参考峡谷地貌和岩石层次。
+- [克孜尔第 186 窟壁画照片](https://commons.wikimedia.org/wiki/File:Cave_186,_group,_Kizil.jpg)：参考龟兹壁画的构图节奏和矿物色彩。
+
+**提示词：**
+
+绘制古老龟兹壁画世界深处的一处森林空地。几株形态古朴、枝干扭曲的树木围出自然开阔空间，地面散布风化岩石、树根、低矮灌木和苔草。远处山体和森林逐渐融入石青、灰绿水彩雾气。画面中央和中上部留出足够空白，供游戏中独立的壁画碎片道具悬浮或出现；背景本身不要画出碎片。地面平台轮廓清楚，能够承载角色行走。整体是传统水彩手绘而不是数字模糊滤镜：有透明颜料层、湿画法色斑、自然渗边、干笔纹理和旧纸颗粒。低饱和矿物色，16:9 横向构图。不要角色、动物、碎片、文字、UI、发光粒子和现代物品。
+
+## 6.5 小鹿所在区域
+
+**素材目录：** [assets/chapter01/backgrounds/forest_fawn/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/forest_fawn)
+
+**参考照片：**
+- [联合国教科文组织新疆天山申报资料：野果林照片](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)：参考自然林地和树木群落。
+- [库车大龙池及天山景观资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)：参考河谷、草地与林地交界。
+
+**提示词：**
+
+绘制一处安静、受到古树环抱的森林小空地，作为第一章小鹿出现和停留的区域。场景有低矮灌木、自然盘绕的树根、少量柔软草地、风化岩石和稀疏落叶。中央保留一片开阔、平整、容易辨认的地面区域，便于小鹿与阿墨进行互动。远景森林以轻柔的灰绿色、石青色水彩层层淡出，近景树根、石块和植物轮廓更清楚。场景氛围温柔、安静、略带谨慎感，但不要阴森。传统水彩手绘、矿物颜料、透明叠染、自然晕边、旧纸纹理。横向 16:9。背景不得出现小鹿、鹿王、阿墨或其他动物；角色单独制作并在游戏中叠加。
+
+## 6.6 鹿王出现区域
+
+**素材目录：** [assets/chapter01/backgrounds/forest_deer_king/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/forest_deer_king)
+
+**参考照片：**
+- [克孜尔第 181 窟壁画](https://commons.wikimedia.org/wiki/File:Cave_181_mural.jpg)：参考庄重的龟兹壁画构图和矿物色。
+- [克孜尔第 17 窟供养人壁画资料](https://commons.wikimedia.org/wiki/File:Royal_family_Cave_17,_Kizil.jpg)：参考人物与装饰构图的秩序感。
+- [库车—天山山谷景观摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)：参考山谷和林地的空间氛围。
+
+**提示词：**
+
+绘制古老龟兹壁画世界深处一处庄严、宁静的森林圣境。画面两侧由古树和岩石自然围合，中远景有层叠山峦与柔和瀑布，中央必须留出宽阔、清晰的空地，作为鹿王出现和停留的位置。场景气质应安宁、慈悲、庄重，不要做成战斗 Boss 登场舞台。使用克孜尔壁画的装饰性轮廓和低饱和矿物色：石青、石绿、赭石、灰褐与壁画白。以真正的传统水彩手绘表现空气透视、湿画法颜料层、自然渗化边缘和纸面颗粒。16:9 横向游戏背景。不要画鹿王、其他动物、人物、光环、魔法阵、文字或UI。
+
+## 6.7 森林复苏区域
+
+**素材目录：** [assets/chapter01/backgrounds/forest_restoration/](https://github.com/DXT00/guici/tree/main/assets/chapter01/backgrounds/forest_restoration)
+
+**参考照片：**
+- [库车胡杨林摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)：参考河流、胡杨和荒漠边缘的生态关系。
+- [新疆天山野果林与森林景观资料](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)：参考复苏后的植被层次。
+
+**提示词：**
+
+绘制与“森林入口/森林碎片区域/小鹿区域/鹿王区域”属于同一地点的森林复苏状态。必须沿用同一组主要山体轮廓、树木位置、地面平台、岩石形状和镜头构图，不得生成一片完全不同的森林。变化只体现在局部环境：溪流恢复流动，原本枯淡的枝条出现少量新叶，草地和灌木恢复自然颜色，空气中的水彩雾气变得柔和清澈。颜色可以比复苏前稍丰富，但仍保持低饱和矿物颜料，不要突然变成鲜绿或金色奇幻世界。传统水彩手绘、透明颜料层层叠染、湿画法色彩过渡、纸面颗粒。16:9 横向构图，不出现角色、文字、UI、爆炸、光柱或魔法粒子。
+
+**连续性要求：** 复苏前后优先使用同一张背景底图，通过局部树叶、溪流、植物和色彩状态素材叠加完成变化；若必须生成两张背景，必须以复苏前背景作为参考图，锁定构图和主要物体位置。
+
+---
+
+# 7. 环境分层素材提示词
+
+环境素材必须拆成可独立摆放的透明图层，便于横向视差、前后遮挡和重复使用。不要把远山、树木、岩石、地面全部画在一张大图里。
+
+## 7.1 远山（Mountains）
+
+**目录：** [assets/chapter01/environment/mountains/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/mountains)
+
+**参考：** [新疆天山山地与森林地貌资料](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)、[库车峡谷与红色岩层摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)。
+
+**提示词：**
+
+绘制一组适用于横版 2D 游戏远景视差层的库车—天山山脉剪影。山体有自然层叠的山脊、远处峡谷和轻微积雪或裸露岩层，轮廓简洁而富有节奏。使用石青、灰蓝、灰绿和柔和赭灰色水彩薄层，远处颜色更淡、边缘更柔。横向宽幅，透明背景或可单独抠出的纯净背景；只绘制山体，不要树木、人物、建筑、文字和地面平台。
+
+## 7.2 古树（Trees）
+
+**目录：** [assets/chapter01/environment/trees/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/trees)
+
+**参考：** [库车胡杨林景观摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)、[新疆天山野果林资料](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)。
+
+**提示词：**
+
+绘制一株独立的古老树木，造型参考龟兹壁画中的装饰性树形，同时保留自然树木的结构逻辑。树干古朴、略有扭曲，树枝有清楚的分叉，树冠由可辨认的叶簇构成。低饱和石绿、灰绿、赭石和灰褐矿物色，树皮使用干笔纹理，树冠使用透明水彩叠染和自然颜料晕开。完整树体，透明背景 PNG，轮廓清晰，四周留安全边距。每张图只画一株树，不要森林背景、地面、人物、动物、文字或装饰边框。
+
+## 7.3 岩石与石台（Rocks）
+
+**目录：** [assets/chapter01/environment/rocks/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/rocks)
+
+**参考：** [库车红色岩层与峡谷照片资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)、[British Library 库车岩石地貌照片档案](https://searcharchives.bl.uk/?f%5Bmaterial_type_si%5D%5B%5D=Photographs&f%5Brelated_places_ssim%5D%5B%5D=Xinjiang%2C%20China%2C%20Asia&f%5Burl_non_blank_si%5D%5B%5D=No&per_page=100&sort=date-desc)。
+
+**提示词：**
+
+绘制可重复摆放的古老风化岩石和石台独立素材。岩石形态自然、不规则，有层理、裂隙、侵蚀边缘和少量苔草。石台顶部必须有清楚、近似水平的可站立表面，侧面体现自然岩层。使用灰褐、暖灰、赭石、少量灰绿水彩颜料。透明背景 PNG，完整物体不裁切，边缘清晰，不要投射到画布外的阴影。每张图片只出现一个独立岩石或石台，不要人物、树木、文字和背景。
+
+## 7.4 植物与树根（Plants）
+
+**目录：** [assets/chapter01/environment/plants/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/plants)
+
+**参考：** [新疆天山野果林资料](https://whc.unesco.org/uploads/nominations/1414.pdf#page=61)、[库车胡杨林摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)。
+
+**提示词：**
+
+绘制一组可独立使用的古老森林植物素材，包括蕨类、低矮灌木、藤蔓、裸露树根和不同形态的叶片。植物造型自然、克制，叶片结构清楚，不要热带巨型叶片或现代园艺盆栽。采用低饱和石绿、灰绿、土黄和赭石色水彩叠染，保留纸面纹理和自然渗边。透明背景 PNG；每张图片只画一种独立植物或一组同类叶片，不能把整片森林合并在一起。不要花盆、人物、动物、文字或背景。
+
+## 7.5 瀑布与溪流（Waterfalls）
+
+**目录：** [assets/chapter01/environment/waterfalls/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/waterfalls)
+
+**参考：** [库车—天山河谷与水系景观摄影资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)、[British Library 库车河流照片档案](https://searcharchives.bl.uk/?f%5Bmaterial_type_si%5D%5B%5D=Photographs&f%5Brelated_places_ssim%5D%5B%5D=Xinjiang%2C%20China%2C%20Asia&f%5Burl_non_blank_si%5D%5B%5D=No&per_page=100&sort=date-desc)。
+
+**提示词：**
+
+绘制一段古老山谷中的小型瀑布与溪流独立环境素材。水流从岩石间自然落下，形成柔和、连续的水带，底部连接浅溪。水体使用透明石青、灰蓝和少量灰绿水彩层叠表现，边缘自然晕开，不使用纯白高光线或夸张喷溅。透明背景 PNG，水流形状完整，便于叠加在独立岩石和地面图层上。不要人物、动物、建筑、文字或整张山谷背景。
+
+## 7.6 地面平台（Ground）
+
+**目录：** [assets/chapter01/environment/ground/](https://github.com/DXT00/guici/tree/main/assets/chapter01/environment/ground)
+
+**提示词：**
+
+绘制一组横版 2D 平台探索游戏使用的古老森林地面和石质平台。每段平台的顶部边缘必须清楚、连续、接近水平，角色双脚可以稳定站立；侧面表现自然土层、岩层、细小根系和少量草叶。地面顶部与下方结构分明，下方背景可以透明，方便程序叠加。使用低饱和赭石、暖灰褐、灰绿水彩颜料和干笔纹理。横向长条构图，透明背景 PNG。不要人物、动物、文字、模糊的顶部边缘、过多凸起或无法判断的碰撞轮廓。
+
+---
+
+# 8. 第一章独立道具提示词
+
+## 8.1 三枚壁画碎片
+
+**目录：** [assets/chapter01/props/fragments/](https://github.com/DXT00/guici/tree/main/assets/chapter01/props/fragments)
+
+**参考照片：**
+- [克孜尔第 219 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_219,_Kizil.jpg)
+- [Seattle Art Museum 克孜尔壁画残片藏品](https://art.seattleartmuseum.org/objects/35044/buddhist-mural-fragment-of-a-celestial-being)
+
+**提示词：**
+
+绘制三枚来自同一幅古代龟兹佛教壁画的独立灰泥碎片。每枚碎片都具有不同的不规则破损外轮廓，边缘能看见灰泥厚度、细小裂纹和风化痕迹；表面保留不同的褪色矿物颜料图案，三枚碎片的绘画风格、颜料和年代感必须属于同一幅壁画。使用克孜尔壁画的石青、石绿、赭石、土红、壁画白和灰褐色，表现传统水彩颜料叠染与旧墙颗粒。必须分别输出三张独立透明 PNG：fragment_01.png、fragment_02.png、fragment_03.png。每张图只出现一枚碎片，不能把三枚合成一张图，不能出现水晶、宝石、强发光、文字或现代装饰。
+
+## 8.2 莲华图案
+
+**目录：** [assets/chapter01/props/lotus/](https://github.com/DXT00/guici/tree/main/assets/chapter01/props/lotus)
+
+**参考照片：**
+- [克孜尔第 198 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_198,_Kizil.jpg)
+- [克孜尔红穹顶窟壁画](https://commons.wikimedia.org/wiki/File:Kizil,_Red_Dome_Cave_paintings.jpg)
+
+**提示词：**
+
+绘制一枚源自古代龟兹佛教壁画装饰语汇的莲华纹样。花瓣层次清楚、整体对称而优雅，线条具有古代壁画的平面装饰感，不要现代 Logo 或卡通花朵。使用低饱和土红、赭石、石青、壁画白和灰褐色矿物颜料，呈现传统水彩手绘、轻微颜料渗化和古老灰泥表面纹理。居中构图，完整图案，透明背景 PNG。不要文字、边框、金属金色、霓虹光效或立体浮雕。
+
+## 8.3 壁画装饰边框
+
+**目录：** [assets/chapter01/props/mural/](https://github.com/DXT00/guici/tree/main/assets/chapter01/props/mural)
+
+**参考照片：**
+- [克孜尔第 181 窟壁画](https://commons.wikimedia.org/wiki/File:Cave_181_mural.jpg)
+- [克孜尔第 219 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_219,_Kizil.jpg)
+
+**提示词：**
+
+绘制一段横向古代龟兹佛教壁画装饰边框，参考克孜尔石窟壁画中的几何纹样、连续花叶纹和重复装饰节奏。图案具有手绘的不完全规则感，颜料已经历岁月而褪色，局部有磨损和灰泥颗粒。使用低饱和土红、石青、赭石、灰绿和壁画白。传统水彩手绘，透明颜料叠染、自然渗边和旧墙肌理。横向长条，可平铺或重复使用；不要文字、现代花纹、金属质感和浮雕效果。
+
+## 8.4 火炬独立道具（仅在现有角色火炬需要单独替换时制作）
+
+**目录：** [assets/chapter01/props/torch/](https://github.com/DXT00/guici/tree/main/assets/chapter01/props/torch)
+
+**参考素材：** [现有阿墨角色与火炬素材](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo/torch)。
+
+**提示词：**
+
+以现有阿墨火炬素材为唯一造型依据，绘制一支古朴、简洁的手持火炬独立道具。保持木柄长度、握持区域、顶部结构和火焰比例与现有角色素材相符。火焰小而克制，以赭黄、土红和少量暖色水彩层次表现，不要巨大火球或强烈外发光。严格侧视，透明背景 PNG，完整显示火炬，不要手臂、人物、文字或额外装饰。此素材只有在确认现有火炬确实需要独立替换时才制作，不要重复生成已有正常资源。
+
+---
+
+# 9. 第一章特效素材提示词
+
+## 9.1 墨迹引导轨迹
+
+**目录：** [assets/chapter01/effects/ink/](https://github.com/DXT00/guici/tree/main/assets/chapter01/effects/ink)
+
+**提示词：**
+
+绘制一条具有古代龟兹壁画笔意的流动墨迹轨迹，形状优雅、方向明确，像一笔自然落下并延展的毛笔笔触。使用深灰蓝、灰绿和少量土褐色透明水彩墨迹，边缘自然渗化，浓淡有变化，局部有干笔纹理。透明背景 PNG，长条弯曲构图，轨迹连续且便于程序平移或淡入淡出。不要箭头、文字、粒子、霓虹光效或立体能量轨道。
+
+## 9.2 水彩雾气
+
+**目录：** [assets/chapter01/effects/mist/](https://github.com/DXT00/guici/tree/main/assets/chapter01/effects/mist)
+
+**参考：** [库车—天山河谷景观资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/)。
+
+**提示词：**
+
+绘制一层可叠加在森林远景上的柔和水彩雾气。雾气由灰绿、石青和暖灰色的透明颜料薄层组成，浓淡自然变化，有湿画法颜料融合和轻微纸面颗粒。整体轻盈、低对比，不遮挡角色和地面轮廓。横向宽幅、透明背景 PNG，可用于远景视差层。不要白色粒子、烟雾爆炸、发光光柱、文字或实体云朵。
+
+## 9.3 飘落树叶
+
+**目录：** [assets/chapter01/effects/leaves/](https://github.com/DXT00/guici/tree/main/assets/chapter01/effects/leaves)
+
+**提示词：**
+
+绘制一组可独立使用的森林树叶素材，叶片形态参考温带山地林木和古老胡杨林的自然叶形。每片叶子轮廓清楚，大小略有差异，颜色为低饱和石绿、灰绿、褪色赭黄和土褐。传统水彩手绘，透明颜料叠染、细微叶脉和自然渗边。透明背景 PNG，叶片之间留有足够空间，方便单独切片或程序旋转。不要树枝、整棵树、文字和荧光色。
+
+## 9.4 森林复苏效果
+
+**目录：** [assets/chapter01/effects/restoration/](https://github.com/DXT00/guici/tree/main/assets/chapter01/effects/restoration)
+
+**提示词：**
+
+绘制一组克制、细腻的森林复苏水彩效果素材：小叶片舒展、枯枝重新出现少量嫩叶、溪流恢复流动、淡淡的颜料色彩沿植物轮廓自然显现。效果像古老壁画逐渐恢复颜料，而不是魔法爆炸。使用低饱和石绿、灰绿、石青和柔和赭黄，透明水彩叠染、湿画法晕开、边缘自然渗化。透明背景 PNG，可拆成数个独立小元素。不要强光柱、金色爆闪、霓虹粒子、符文、文字或大面积遮挡。
+
+---
+
+# 10. 第一章参考照片与图像资料索引
+
+以下链接用于美术研究、造型和环境参考，不代表这些照片可以不经授权直接作为游戏成品素材。优先把它们作为 Image Creator 的参考图或人工绘制依据；真正入库的游戏素材仍需确认授权、来源和文件记录。
+
+## 10.1 克孜尔石窟壁画与洞窟照片
+
+- [克孜尔第 181 窟壁画](https://commons.wikimedia.org/wiki/File:Cave_181_mural.jpg) — 壁画整体构图、颜料和墙面风化。
+- [克孜尔第 198 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_198,_Kizil.jpg) — 壁画局部、矿物色和残损表面。
+- [克孜尔第 219 窟壁画](https://commons.wikimedia.org/wiki/File:Mural,_Cave_219,_Kizil.jpg) — 壁画人物与装饰构图。
+- [克孜尔红穹顶窟壁画](https://commons.wikimedia.org/wiki/File:Kizil,_Red_Dome_Cave_paintings.jpg) — 洞窟顶部装饰和色彩关系。
+- [克孜尔画家窟](https://commons.wikimedia.org/wiki/File:Kizil,_Cave_of_the_Painters.png) — 洞窟壁画整体视觉资料。
+- [克孜尔第 17 窟王族/供养人壁画](https://commons.wikimedia.org/wiki/File:Royal_family_Cave_17,_Kizil.jpg) — 人物造型、服饰和装饰性构图。
+- [Seattle Art Museum 克孜尔壁画残片藏品](https://art.seattleartmuseum.org/objects/35044/buddhist-mural-fragment-of-a-celestial-being) — 灰泥、颜料和残片边缘的博物馆藏品记录。
+
+## 10.2 鹿王本生故事叙事参考（注意地域区别）
+
+- [大英图书馆 International Dunhuang Programme：九色鹿本生故事壁画](https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/collection-items/) — 这是敦煌莫高窟第 257 窟的九色鹿本生故事，不是克孜尔壁画。只用于理解“鹿救人—被背叛—面见国王—慈悲宽恕”的叙事关系和连续画面组织；不能把敦煌画风直接替代龟兹画风。
+- [克孜尔本生故事与动物图像研究资料](https://heritageuniversityofkerala.com/Publications/P1/40_Bankar_PPJ_20230202.pdf#page=9) — 研究文章图版提及克孜尔第 17 窟等本生故事图像，可辅助研究动物与人物在壁画中的组合方式。
+
+## 10.3 库车与天山自然环境照片
+
+- [古韵龟兹·丝路库车摄影展资料](https://www.cccstockholm.org/en/2021/05/19/the-ancient-silk-road-kingdom-of-kucha-a-photographic-exhibition-documenting-the-charm-of-xinjiang-china/) — 库车红色岩层、河谷、大小龙池、胡杨林等景观介绍。
+- [British Library：新疆库车及 Aay Gorge 摄影档案检索](https://searcharchives.bl.uk/?f%5Bmaterial_type_si%5D%5B%5D=Photographs&f%5Brelated_places_ssim%5D%5B%5D=Xinjiang%2C%20China%2C%20Asia&f%5Burl_non_blank_si%5D%5B%5D=No&per_page=100&sort=date-desc) — 可查找库车河流、山体、岩石和峡谷历史摄影记录。
+- [UNESCO 新疆天山世界遗产提名资料](https://whc.unesco.org/uploads/nominations/1414.pdf) — 参考天山森林、野果林、草甸、山地和河谷的生态层次。
+
+## 10.4 项目自身角色参考图
+
+- [阿墨现有角色素材目录](https://github.com/DXT00/guici/tree/main/assets/Art/Characters/Amo) — 阿墨所有新动作的权威造型依据。
+- [阿墨 Idle 中性帧 00](https://github.com/DXT00/guici/blob/main/assets/Art/Characters/Amo/idle/amo_idle_00.png) — 阿墨站姿、头部、火炬和脚底锚点参考。
+- [阿墨 Jump 第 05 帧](https://github.com/DXT00/guici/blob/main/assets/Art/Characters/Amo/jump/amo_jump_05.png) — 阿墨空中姿态与角色轮廓参考。
+- [小鹿标准模型参考图](https://github.com/DXT00/guici/blob/main/assets/chapter01/characters/fawn/model/fawn_model_reference.png) — 小鹿后续动作的项目内模型参考，生成前先人工确认。
+- [鹿王标准模型目录](https://github.com/DXT00/guici/tree/main/assets/chapter01/characters/deer_king/model) — 当前尚无已确认的鹿王标准模型图；不能把小鹿或其他动物照片直接当作鹿王模型。
+
+---
+
+# 11. 第一章素材生成顺序与验收清单
+
+1. 先检查并确认现有小鹿模型参考图；再制作鹿王标准模型图。
+2. 完成第一章关键背景样稿：石窟、森林入口、鹿王区域。
+3. 确认同一森林的构图和地貌基准，再制作碎片区、小鹿区和复苏状态。
+4. 制作远山、树木、岩石、植物、瀑布和地面平台独立图层。
+5. 制作三枚壁画碎片、莲华、装饰边框等道具。
+6. 制作墨迹、雾气、落叶和森林复苏特效。
+7. 每个素材生成后先检查主体/构图、透明边缘、尺寸、画面风格和文件命名，再放入对应 Git 目录。
+8. 任何图片未经人工验收，不得替换现有正式素材或接入游戏。
+
+**背景验收重点：** 是否真正呈现水彩颜料叠染、自然渗化、纸面/灰泥肌理；是否保留横版游戏可读的地面平台；是否与其他森林区域保持同一地貌、树木和镜头连续性。
+
+**角色与动画验收重点：** 继续遵守本文前面的跨帧、跨动作组主体尺度、比例、相机、视角、锚点和 Sprite Sheet 等尺寸规范。不得把 1024×1024 源图直接当作最终游戏精灵图；阿墨最终仍统一归一化为 288×576 px 单帧，小鹿和鹿王先确认各自模型和尺寸基准。
+
+**版权与来源：** 参考照片应记录原始页面、作者/机构、许可说明和访问日期。研究参考不等于允许复制；未确认授权的图片不得直接作为游戏发布素材。
