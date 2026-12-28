@@ -11,8 +11,9 @@ test("forest restoration and chapter completion are separate scenes", () => {
 });
 
 test("return-to-cave scene uses the cave composition and mural lighting state", () => {
-  assert.match(html, /if\(scene<=1\|\|scene===8\)/);
-  assert.match(html, /scene===8\?muralLit:scene===1/);
+  assert.match(html, /if\(scene===0\)caveBackdrop\(false\)/);
+  assert.match(html, /else if\(scene===1\)muralThresholdBackdrop\(\)/);
+  assert.match(html, /else caveBackdrop\(muralLit\)/);
   assert.match(html, /muralLit=false/);
 });
 
