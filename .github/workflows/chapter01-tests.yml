@@ -1,0 +1,23 @@
+name: Chapter 01 regression tests
+
+on:
+  push:
+    branches:
+      - feature/chapter01-multi-scene-flow
+  pull_request:
+    paths:
+      - "deer_king_chapter_demo.html"
+      - "game/data/narrative/**"
+      - "tests/**"
+      - ".github/workflows/chapter01-tests.yml"
+
+jobs:
+  chapter01-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run chapter and narrative regression tests
+        run: node --test tests/*.test.cjs

@@ -84,3 +84,20 @@
 - main 现仅保留一个阿墨生产工作流：.github/workflows/amo-assets.yml。
 - 第一章 HTML、动画配置、源图处理脚本、自动化测试和开发记忆已一并合并。
 - 本次为 GitHub main 合并；未执行线上部署，也未进行真实浏览器/移动设备验收。
+
+
+## 2026-12-28：第一章多场景完成流程增量
+
+- 分支：`feature/chapter01-multi-scene-flow`。
+- 在 `deer_king_chapter_demo.html` 增加独立的返回现实石窟场景；森林恢复不再直接结束章节，必须返回壁画前互动并点亮后才完成。
+- 增加 `tests/chapter01-scene-flow.test.cjs`，保护场景分离、石窟构图、重玩重置和既有小鹿/鹿王/碎片阶段门槛。
+- 增加 `.github/workflows/chapter01-tests.yml`，在该功能分支 push 和相关 PR 上运行全部 Node 测试。
+- 本记录随功能分支提交；尚未合并 main，也未确认线上部署或浏览器视觉验收。
+
+## 2026-12-28：第一章场景背景构图拆分
+
+- 分支：`feature/chapter01-multi-scene-flow`。
+- 文件：`deer_king_chapter_demo.html`、`tests/chapter01-scene-flow.test.cjs`。
+- 内容：新增石窟、壁画入境、森林探索、碎片峡谷、小鹿空地、鹿王山谷、森林复苏、森林出口、现实石窟等独立背景绘制入口；场景 0–8 按运行时状态选择不同构图。
+- 保持：七阶段任务顺序、三枚碎片及自动推进、小鹿/鹿王出场门槛、记忆段落、森林恢复与返回现实点亮壁画流程；不调整阿墨角色尺寸、锚点、动作或移动参数。
+- 验证：新增场景构图静态回归断言；GitHub Actions 待最新提交运行。当前构图为程序化首轮结构，不代表最终水彩手绘背景；浏览器/移动端视觉验收尚未完成。
