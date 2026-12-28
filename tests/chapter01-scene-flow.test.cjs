@@ -33,3 +33,20 @@ test("deer king encounter opens a distinct memory scene before forest restoratio
   assert.match(html, /if\(memoryMode\)\{g\.save\(\);g\.fillStyle/);
   assert.match(html, /memoryMode=false;collected\.fill\(false\)/);
 });
+
+test("each chapter runtime scene has a dedicated background composition", () => {
+  for (const painter of [
+    "caveBackdrop", "muralThresholdBackdrop", "forestBackdrop",
+    "fragmentGlenBackdrop", "fawnClearingBackdrop", "deerSanctuaryBackdrop",
+    "restoredGroveBackdrop", "forestExitBackdrop"
+  ]) assert.match(html, new RegExp("function " + painter + "\\("));
+  assert.match(html, /if\(scene===0\)caveBackdrop\(false\)/);
+  assert.match(html, /else if\(scene===1\)muralThresholdBackdrop\(\)/);
+  assert.match(html, /else if\(scene===2\)forestBackdrop\(\)/);
+  assert.match(html, /else if\(scene===3\)fragmentGlenBackdrop\(\)/);
+  assert.match(html, /else if\(scene===4\)fawnClearingBackdrop\(\)/);
+  assert.match(html, /else if\(scene===5\)deerSanctuaryBackdrop\(\)/);
+  assert.match(html, /else if\(scene===6\)restoredGroveBackdrop\(\)/);
+  assert.match(html, /else if\(scene===7\)forestExitBackdrop\(\)/);
+  assert.match(html, /else caveBackdrop\(muralLit\)/);
+});
