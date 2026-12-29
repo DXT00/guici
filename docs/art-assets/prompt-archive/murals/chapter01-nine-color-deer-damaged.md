@@ -1,65 +1,65 @@
 # 第一章壁画 / 九色鹿本生图（残缺版）
 
 - Asset ID: chapter01_nine_color_deer_damaged
-- Artwork type: Static in-game mural, pre-restoration state
-- Prompt version: v1.0
+- Artwork type: 游戏内静态叙事壁画，修复前状态
+- Prompt version: v1.1（中文提示词）
 - Updated: 2026-12-29
 - Status: 已归档，尚未生成
 - Character baseline: 不适用；本素材为静态叙事壁画，不是角色动画
 - Asset directory: [assets/chapter01/mural/nine_color_deer](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)
 - Reference assets:
   - 故事传统参考：敦煌莫高窟第257窟《鹿王本生图》相关研究与图像资料；本提示词不要求复制原画。
-  - 美术基准：项目 guici-art-direction（Kucha / Kizil mural visual language、低饱和矿物颜料、水彩叠染）
-- Generation format: Microsoft Image Creator landscape 1536×1024 source image (3:2); final in-game dimensions to be normalized after checking the mural wall layout.
-- Reading order: left to right, integrated continuous narrative around a central deer.
+  - 美术基准：龟兹/克孜尔壁画语汇、低饱和矿物颜料、水彩叠染。
+- Generation format: Microsoft Image Creator 横版 1536×1024（3:2）；最终游戏尺寸需根据壁画墙面布局确认后统一处理。
+- Reading order: 以中央鹿王为视觉中心，故事从左向右连贯阅读。
 
-## Visual composition
-1. Central focus: dignified Nine-Color Deer on a riverbank, framed by a large diamond-shaped narrative field.
-2. Left episode: the deer rescues a drowning traveler.
-3. Center episode: the traveler promises secrecy; the deer turns calmly toward him.
-4. Right episode: the traveler betrays the deer before the king; the deer stands composed before the king.
-5. The panel is visibly damaged, but surviving pigment and the deer silhouette remain recognizable.
+## 画面构图与残损要求
+- 中央主体为庄严的九色鹿，左侧救人、中部承诺、右侧面见国王。
+- 采用同一幅连续叙事壁画，不做现代漫画分镜。
+- 灰泥剥落、裂纹、水渍和颜料脱落必须自然，仍保留可辨认的鹿王轮廓。
 
-## Microsoft Image Creator prompt
+## Microsoft Image Creator 中文提示词
 
 ```text
-Create a single horizontal ancient Buddhist narrative mural for the first chapter of a 2D exploration game, depicting the Ruru Jataka / Nine-Color Deer Jataka story. This is an original game-art interpretation, NOT an exact copy of any existing cave mural and NOT a claim that this exact composition survives in the Kizil Caves.
+为一款横版2D探索游戏的第一章创作一幅古代佛教叙事壁画，主题为“鹿王本生／九色鹿本生”。这是结合龟兹壁画美术语言进行的原创游戏美术设计，不是对任何现存石窟壁画的精确复制，也不声称这幅具体构图真实存在于克孜尔石窟。
 
-COMPOSITION AND STORY:
-Design one coherent elongated mural panel, landscape 3:2 composition, with a restrained Kucha / Kizil Buddhist mural visual language. Use a large central diamond-shaped narrative field as the visual anchor, with the story episodes integrated into the same continuous composition rather than separated into modern comic panels.
+【构图与故事】
+设计一幅完整、横向展开的古代壁画，画面比例为3:2。整体采用克孜尔、龟兹佛教壁画的克制风格。以中央大型菱格叙事区域作为视觉核心，将故事情节自然组织在同一幅连续画面中，不要设计成现代漫画式的多个独立分镜。
 
-The central focus is the noble Nine-Color Deer standing calmly on a rocky riverbank, its body decorated with nine distinct but muted mineral-pigment color areas. The deer must look graceful, dignified and compassionate, not cute or fantastical. Its antlers and body silhouette should be clear and elegant.
+画面中央是一只庄严、优雅的九色鹿，安静地站在河岸岩石上。鹿身具有九种彼此可辨、但低饱和的矿物颜料色块。鹿的形象应高贵、慈悲、沉静，不能可爱化或奇幻化。鹿角、身体轮廓和四肢结构清晰优雅。
 
-Integrate three readable narrative moments around the central deer:
-- On the left, the deer rescues a drowning traveler from a river, showing compassion and care. Keep the action calm and non-violent.
-- Near the center, the rescued traveler is shown making a promise, while the deer turns its head gently toward him.
-- On the right, the traveler betrays the deer's whereabouts before a human king and attendants; the deer stands composed before the king, expressing dignity rather than fear. The king listens as the truth is revealed.
-Use visual continuity and traditional mural conventions to connect these moments. Keep the number of people limited and their poses simple, formal and readable. The deer remains the dominant subject.
+围绕中央鹿王组织三个能够辨认的故事瞬间：
+- 左侧：鹿王从河水中救起一名落水旅人，表现慈悲与救助，动作平和，不表现暴力。
+- 中部：获救旅人向鹿王作出保守秘密的承诺，鹿王微微回头看向旅人。
+- 右侧：旅人向国王及随从泄露鹿王的行踪；鹿王平静地站在国王面前，神态庄严而不恐惧，国王正在倾听鹿王陈述。
+通过传统壁画式的构图与空间关系，将三个瞬间连贯起来。人物数量适度，姿态简洁、端庄、易于辨认。鹿王始终是画面最重要的主体。
 
-KUCH AESTHETIC:
-The visual foundation is ancient Kucha / Kizil Buddhist mural art: flattened decorative space, rhythmic contour lines, stylized human figures, elegant animal anatomy, mineral-pigment color blocks, restrained ornamental borders, and a subtle diamond-shaped Jataka composition. Combine this with delicate watercolor pigment layering and aged plaster texture. It should feel like a mural painted directly onto a cave wall, not a framed illustration or a modern storybook image.
+【龟兹壁画美术风格】
+以古代龟兹、克孜尔佛教壁画为主要视觉依据：装饰性平面空间、富有节奏的线描、程式化人物造型、优雅准确的动物结构、矿物颜料色块、克制的装饰边框，以及含蓄的菱格本生叙事构图。结合细腻的水彩颜料叠染和古老灰泥墙面质感。画面应像直接绘制在石窟墙壁上的古代壁画，而不是装裱插画或现代童话绘本。
 
-DAMAGED STATE:
-This is the BEFORE-restoration state. The mural is ancient and visibly incomplete. Large irregular areas of plaster have fallen away, especially around parts of the river scene, the traveler's body, sections of the king's attendants, and portions of the ornamental border. Fine cracks, abrasion, powdery plaster loss, water stains and pigment flaking are visible. Some figures are only partially legible. The central deer's outline and a few patches of its nine-color body remain recognizable, but several pigment areas are faded or missing. Preserve scattered traces of original color: muted azurite blue, malachite green, earth red, ochre and warm brown. Do NOT make the entire mural blank, uniformly gray, or completely colorless. The surviving pigment must look genuinely old and embedded in plaster.
+【残缺状态——修复前】
+这是尚未修复的古老壁画。画面必须呈现真实、明显的年代损伤与残缺。部分区域出现不规则灰泥脱落，重点分布在河流情节周围、旅人身体局部、国王随从局部以及装饰边框的一些位置。墙面有细小裂纹、磨蚀、粉化、灰泥剥落、水渍和颜料脱落痕迹。部分人物只能辨认出不完整的轮廓。
 
-PALETTE AND MATERIAL:
-Use low-saturation mineral pigments only: azurite / muted lapis blue, malachite green, ochre, earth red, muted reddish brown, warm gray-brown and aged mural off-white. The deer's nine colors should be nine distinct subdued pigment tones, harmonized as mineral colors rather than a bright rainbow. Watercolor pigment layering, soft bleeding edges, granular pigment deposits, worn lime plaster, subtle wall texture. Shadows are colored and soft, never large pure-black areas.
+中央鹿王的整体轮廓和九色鹿身体上的少量色块仍然可以辨认，但部分颜料区域已经褪色或缺失。保留零散的原始颜料痕迹，包括低饱和石青、石绿、土红、赭石和暖灰褐。不要把整幅壁画处理成空白、统一灰色或完全无色。残存颜料必须像真正沉积在古老灰泥墙面中的矿物颜料。
 
-PRESENTATION:
-Show the mural straight-on as a flat wall painting, with the complete outer composition visible and a small amount of aged plaster surrounding it. The mural itself fills most of the frame. Keep the composition clear enough to be recognized in a game close-up. No perspective distortion.
+【色彩与材质】
+只使用低饱和矿物颜料：石青或沉静的青金石蓝、石绿、赭石、土红、灰红褐、暖灰褐和古壁画白。鹿身九种颜色必须彼此区分，但整体协调、沉静，不能成为鲜艳彩虹色。表现水彩颜料层层叠染、柔和渗化的边缘、矿物颜料颗粒沉积、老化石灰灰泥和细腻墙面肌理。暗部使用有色柔和阴影，不要大面积纯黑。
 
-STRICT EXCLUSIONS:
-No modern objects, no modern clothing, no western medieval fantasy, no glossy 3D, no anime, no chibi, no cute cartoon deer, no photorealistic wildlife, no neon, no saturated rainbow, no shiny gold, no magical glow, no glowing portal, no dramatic action violence, no blood, no text, no captions, no labels, no watermark, no UI, no frame mockup, no museum display, no people standing in front of the mural.
+【画面呈现】
+正面平视展示壁画，像直接面对石窟墙面观看。完整显示壁画外轮廓和装饰边框，周围保留少量古老石灰墙面，壁画本身占据画面主要区域。构图必须清楚，适合游戏中的壁画近景观察。不要透视变形。
+
+【严格禁止】
+不要现代物品，不要现代服装，不要西方中世纪奇幻风，不要光亮3D质感，不要日漫，不要Q版，不要可爱卡通鹿，不要野生动物照片写实风，不要霓虹色，不要鲜艳彩虹色，不要闪亮金色，不要魔法发光，不要传送门，不要夸张暴力动作，不要血腥内容，不要文字、标题、标签、水印、游戏UI，不要画框效果，不要博物馆展陈效果，不要人物站在壁画前面。
 ```
 
 ## Generation result
 - Output: 尚未生成
-- Review: pending
-- Rework: 待生成后检查故事可读性、龟兹壁画风格、残损程度和构图完整性。
+- Review: 待检查
+- Rework: 生成后检查故事可读性、龟兹壁画风格、残损程度和构图完整性。
 
 ## Final mural asset
 - Damaged mural: `nine_color_deer_damaged.png` — 待生成
-- Restored mural: 见配套文档 — 待生成
 
 ## Prompt change log
-- 2026-12-29 — v1.0：初次归档；确立九色鹿故事的三段式横向叙事与残损状态。
+- 2026-12-29 — v1.0：初次归档。
+- 2026-12-29 — v1.1：将完整生成提示词改为中文，保留项目美术基准并强化两种状态的用途约束。
