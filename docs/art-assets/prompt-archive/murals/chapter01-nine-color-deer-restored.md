@@ -1,59 +1,67 @@
 # 第一章壁画 / 九色鹿本生图（复原上色版）
 
 - Asset ID: chapter01_nine_color_deer_restored
-- Artwork type: Static in-game mural, restored state
-- Prompt version: v1.0
+- Artwork type: 游戏内静态叙事壁画，修复后状态
+- Prompt version: v1.1（中文提示词）
 - Updated: 2026-12-29
 - Status: 已归档，尚未生成
 - Character baseline: 不适用；本素材为静态叙事壁画，不是角色动画
 - Asset directory: [assets/chapter01/mural/nine_color_deer](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)
 - Reference assets:
-  - 必须先生成并上传残缺版：[`nine_color_deer_damaged.png`](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)
-  - 故事传统参考：敦煌莫高窟第257窟《鹿王本生图》相关研究与图像资料；本提示词不要求复制原画。
-  - 美术基准：项目 guici-art-direction（Kucha / Kizil mural visual language、低饱和矿物颜料、水彩叠染）
-- Generation format: Microsoft Image Creator landscape 1536×1024 source image (3:2), using the damaged mural as an image reference.
-- Reading order: Preserve the exact left-to-right narrative composition of the damaged reference.
+  - 必须先生成并上传残缺版，作为本次图像参考：[九色鹿本生图资源目录](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)。
+  - 美术基准：龟兹/克孜尔壁画语汇、低饱和矿物颜料、水彩叠染。
+- Generation format: Microsoft Image Creator 横版 1536×1024（3:2），必须上传残缺版作为图像参考。
+- Reading order: 严格保留残缺版从左向右的叙事构图。
 
-## Restoration requirements
-- The damaged image is the mandatory composition reference.
-- Preserve every figure, pose, contour, object, border and story position.
-- Restore pigment and legibility only; do not redesign or add content.
-- Keep the nine deer colors distinct but subdued mineral pigments.
+## 复原要求
+- 残缺版是唯一构图参考。
+- 保留所有人物、姿态、轮廓、物件、边框和故事位置。
+- 只恢复颜料、线条和画面可读性，不重新设计或增加内容。
+- 鹿身九种颜色彼此可辨，但必须是低饱和矿物色。
 
-## Microsoft Image Creator prompt
+## Microsoft Image Creator 中文提示词
 
 ```text
-Use the uploaded damaged Nine-Color Deer Jataka mural as the STRICT composition and design reference. Create the restored, fully legible version of that exact same mural for the first chapter of the 2D exploration game 《龟兹：壁中梦》.
+请将我上传的“九色鹿本生图残缺版”作为严格的构图与造型参考，为横版2D探索游戏《龟兹：壁中梦》创作这幅壁画修复、上色后的完整状态。
 
-ABSOLUTE MATCH REQUIREMENT:
-Preserve the reference image's exact composition, aspect ratio, camera angle, mural boundaries, decorative border, central diamond-shaped narrative field, deer position and silhouette, antlers, body proportions, all human figures, gestures, river, rocks, landscape motifs, and the left-to-right story sequence. Do not redesign, rearrange, add, remove, enlarge, shrink, mirror, crop, or reinterpret any figure or object. The restored image must align with the damaged image as a direct before-and-after pair. Only restore missing plaster details, recover faded contours, and reinstate the original mineral-pigment colors.
+【绝对一致要求】
+必须保留参考图中完全相同的构图、画面比例、观察角度、壁画边界、装饰边框、中央菱格叙事区域、鹿王的位置与轮廓、鹿角形状、身体比例、所有人物、人物动作、河流、岩石、山水元素，以及从左向右的故事顺序。
 
-STORY CONTENT TO PRESERVE:
-The Nine-Color Deer compassionately rescues a drowning traveler; the traveler promises not to reveal the deer's whereabouts; later the traveler betrays the deer before a king; the deer calmly stands before the king and the truth is understood. Preserve the same narrative moments and figure positions shown in the reference. Do not add extra episodes or characters.
+禁止重新设计、重新排列、增加、删除、放大、缩小、镜像、裁切或重新解释任何人物和物件。修复版必须能够与残缺版直接进行前后对照。只允许修复缺失的灰泥细节、恢复褪色的轮廓线和补回原有矿物颜料色彩。
 
-RESTORATION:
-Reveal the original mural beneath the damage. Reconstruct missing pigment areas in a conservative manner consistent with the surviving shapes and linework in the reference. Restore elegant contour lines, the deer's nine distinct color areas, human garments, river and landscape details, and the ornamental border. Keep the nine deer colors distinct but subdued, using harmonious mineral pigments rather than a bright rainbow. The deer should remain dignified, graceful and compassionate, never cute, aggressive or magical.
+【必须保留的故事内容】
+九色鹿从河中救起落水旅人；旅人承诺不泄露鹿王的行踪；后来旅人向国王泄露鹿王所在；鹿王平静地站在国王面前，使国王理解真相。必须保留参考图中相同的故事瞬间和人物位置，不得增加额外情节或人物。
 
-KUCH AESTHETIC:
-Ancient Kucha / Kizil Buddhist mural visual language: flattened decorative space, rhythmic contour lines, stylized human figures, elegant animal anatomy, mineral-pigment color blocks, restrained ornament and a subtle diamond-shaped Jataka composition. Watercolor pigment layering, soft pigment edges, granular mineral color, aged plaster surface. This is an original game-art fusion inspired by the Ruru / Nine-Color Deer Jataka narrative tradition; do not imitate a specific surviving mural pixel-for-pixel and do not claim it is an authentic Kizil mural.
+【壁画修复】
+呈现古老壁画在损伤之下原本的完整面貌。根据参考图中仍然存在的形状和线条，以克制、合理的方式补全缺失颜料。恢复优雅的轮廓线、鹿身九种不同颜色、人物衣饰、河流与山水细节，以及装饰边框。
 
-RESTORED PALETTE:
-Muted azurite and lapis blue, malachite green, ochre, earth red, muted reddish brown, warm gray-brown and mural off-white. Use soft, historically inspired mineral colors with clear separation between forms. No bright cyan, neon green, vivid orange-red, saturated rainbow, metallic gold, glossy highlights or modern digital gradients. The restored mural may be more legible and chromatically complete than the damaged state, but it must still look ancient and matte, with subtle age and plaster grain.
+鹿身九种颜色应彼此清楚区分，但必须使用协调、低饱和的矿物颜料色，不得使用鲜艳彩虹色。鹿王始终保持庄严、优雅、慈悲的气质，不要可爱化、攻击化或魔法化。
 
-PRESENTATION:
-Straight-on flat mural view, identical framing and scale to the reference image. Preserve the surrounding plaster margin and full mural boundaries. The final result should look like the same ancient wall painting after careful pigment recovery, not a newly painted poster.
+【龟兹壁画美术风格】
+采用古代龟兹、克孜尔佛教壁画的视觉语言：装饰性平面空间、富有节奏的线描、程式化人物造型、优雅的动物结构、矿物颜料色块、克制的装饰纹样，以及含蓄的菱格本生叙事构图。使用水彩颜料叠染、柔和的颜料边缘、矿物色颗粒和古老灰泥墙面质感。
 
-STRICT EXCLUSIONS:
-No changes to composition or story sequence, no new figures, no missing figures, no text, no captions, no labels, no watermark, no UI, no modern objects, no western medieval fantasy, no glossy 3D, no anime, no chibi, no cute cartoon deer, no photorealistic wildlife, no neon, no saturated rainbow, no shiny gold, no magical glow, no glowing portal, no museum display, no frame mockup.
+这是以Ruru鹿本生／九色鹿故事传统为灵感、融合龟兹壁画美术语言的原创游戏美术设计。不要逐像素仿制某一幅现存壁画，也不要声称这是克孜尔石窟中真实存在的原作。
+
+【复原后的色彩】
+使用低饱和石青、青金石蓝、石绿、赭石、土红、灰红褐、暖灰褐和壁画白。色彩应柔和、沉静，人物与物体之间仍然有清晰的层次区分。禁止明亮青蓝、荧光绿、鲜艳橙红、饱和度很高的彩虹色、金属金色、光亮高光和现代数字渐变。
+
+复原版可以比残缺版更完整、更清晰、色彩更丰富，但仍必须保留古老壁画的哑光质感、细微年代痕迹和灰泥颗粒。
+
+【画面呈现】
+正面平视展示壁画，画面取景、比例和大小必须与参考图一致。保留周围墙面边缘和完整壁画边界。最终效果应像同一幅古代墙画经过颜料修复后重新显现，而不是重新绘制的一张现代海报。
+
+【严格禁止】
+禁止改变构图和故事顺序；禁止新增或删除人物；不要文字、标题、标签、水印、游戏UI；不要现代物品；不要西方中世纪奇幻风；不要光亮3D；不要日漫；不要Q版；不要可爱卡通鹿；不要野生动物照片写实风；不要霓虹色；不要鲜艳彩虹色；不要闪亮金色；不要魔法发光；不要传送门；不要博物馆展陈效果；不要画框效果。
 ```
 
 ## Generation result
 - Output: 尚未生成
-- Review: pending
-- Rework: 待生成后检查与残缺版的构图一致性、颜色层次和壁画质感。
+- Review: 待检查
+- Rework: 生成后检查与残缺版的构图一致性、颜色层次和壁画质感。
 
 ## Final mural asset
 - Restored mural: `nine_color_deer_restored.png` — 待生成
 
 ## Prompt change log
-- 2026-12-29 — v1.0：初次归档；明确以残缺版作为复原版唯一构图参考。
+- 2026-12-29 — v1.0：初次归档。
+- 2026-12-29 — v1.1：将完整生成提示词改为中文，保留项目美术基准并强化两种状态的用途约束。
