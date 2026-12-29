@@ -131,3 +131,9 @@ docs/
 ## 序章《苏醒》美术提示词总入口
 
 - [三层沉睡石窟场景美术设计与完整素材提示词](https://github.com/DXT00/guici/blob/main/docs/art-prompts/prologue-three-level-cave-design.md)：包括三层空间关系、入口/主室/壁画发现区镜头流程、资产清单、每个场景和独立素材的 Microsoft Image Creator 提示词、图层组合与验收规则。文档已归档；图片尚未生成。
+
+
+## 第一章《鹿王森林》壁画提示词
+
+- [九色鹿本生图（残缺版）](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/murals/chapter01-nine-color-deer-damaged.md) — [壁画资源目录](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)；首次发现时的残损状态。
+- [九色鹿本生图（复原上色版）](https://github.com/DXT00/guici/blob/main/docs/art-assets/prompt-archive/murals/chapter01-nine-color-deer-restored.md) — [壁画资源目录](https://github.com/DXT00/guici/tree/main/assets/chapter01/mural/nine_color_deer)；必须以残缺版为构图参考，只恢复颜料与可读性。
