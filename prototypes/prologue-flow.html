@@ -176,7 +176,7 @@ ctx.save();if(camera==='entry'){ctx.translate(-105,-35)}else if(camera==='mural'
 drawFarCave();drawSideGallery();drawFirstHall();drawMural();drawTorch();drawFrontOcclusion();
 if(!unlocked)drawLockedOverlay();
 let px=camera==='entry'?Math.min(playerX,510):camera==='mural'?900:playerX;
-drawGirl(px,790,1.05);
+let py=playerLevel===0?790:playerLevel===1?455:300;drawGirl(px,py,playerLevel===0?1.05:.78);
 drawHotspot(1240,665,stage>=3);drawHotspot(790,455,stage>=2);drawHotspot(1380,390,unlocked);
 if(unlocked){drawHotspot(510,460,true);drawHotspot(1280,355,true)}
 // gentle dusty pigment grain
