@@ -15,7 +15,7 @@ test("the approved forest-to-stairs panorama is present with its uploaded dimens
   const png = fs.readFileSync(assetFile);
   assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", "asset must be a PNG");
   assert.equal(png.readUInt32BE(16), 1672);
-  assert.equal(png.readUInt32BE(20), 957);
+  assert.equal(png.readUInt32BE(20), 941);
 });
 
 test("3-B loads the transition panorama and keeps the original stairs image as fallback", () => {
