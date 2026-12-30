@@ -17,10 +17,10 @@
   const startInForest = fromCaveMural && caveLinkParams.get("start") === "forest";
   const veil = document.getElementById("veil");
   const returnBar = document.getElementById("returnBar");
-  if (fromCaveMural && veil) {
-    veil.classList.add("show");
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => veil.classList.remove("show"), 120)));
-  }
+  // 首屏必须由遮罩覆盖，直到本场景所需图片全部完成加载；
+  // 不允许先绘制无资源的旧场景/占位场景，再切换到正式背景。
+  if (veil) veil.classList.add("show");
+  let assetsReady = false;
   if (returnBar) {
     returnBar.addEventListener("click", () => {
       location.href = "cave_exploration_prototype.html?ch1=lit";
@@ -82,6 +82,11 @@
     Object.assign(assets, imgs);
     assets.fawnIdle = [imgs.fawnIdle, imgs.fawn2, imgs.fawn3, imgs.fawn4, imgs.fawn5, imgs.fawn6];
     assets.fawnWalk = [imgs.fawnWalk, imgs.fawnWalk2, imgs.fawnWalk3, imgs.fawnWalk4, imgs.fawnWalk5, imgs.fawnWalk6];
+    // 两批资源都完成（包括失败回调）后，才允许显示游戏画面。
+    assetsReady = true;
+    requestAnimationFrame(() => {
+      if (veil) veil.classList.remove("show");
+    });
   });
 
   const keys = { left: false, right: false, jump: false };
@@ -285,6 +290,13 @@
   addEventListener("resize", resize); resize();
 
   function draw() {
+    // 保险闸：即使遮罩 CSS 尚未绘制，也绝不渲染未准备好的旧场景。
+    if (!assetsReady) {
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = "#211b1b";
+      g.fillRect(0, 0, W, H);
+      return;
+    }
     const s = store.get(), hud = stats.hud();
     const region = s.world === D.WORLD.MURAL_WORLD
       ? D.REGIONS.find(r => s.player.x >= r.from && s.player.x < r.to) : null;
