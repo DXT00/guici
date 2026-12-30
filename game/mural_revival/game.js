@@ -1,5 +1,5 @@
 /* 《龟兹：壁中梦》鹿王壁画复活原型 · 主控制器
- * 组装 11 个模块，驱动输入、物理、事件与渲染。独立运行，不改动 deer_king_chapter_demo.html。
+ * 组装 11 个模块，驱动输入、物理、事件与渲染；作为石窟主流程进入的第一章鹿王森林。
  */
 (function () {
   "use strict";
@@ -11,7 +11,7 @@
   // ?from=mural&start=forest 时跳过本页自带的现实洞窟「观察壁画→入画」，
   // 直接落在有小鹿引导的画中森林入口；走完森林剧情唤醒壁画后，
   // 结局面板提供「回到石窟 · 第一章已点亮」按钮返回序章。
-  // 不带参数时本页行为与原来完全相同。
+  // 不带参数时保留本页自带的现实洞窟观察入口。
   const caveLinkParams = new URLSearchParams(location.search);
   const fromCaveMural = caveLinkParams.get("from") === "mural";
   const startInForest = fromCaveMural && caveLinkParams.get("start") === "forest";
