@@ -405,7 +405,7 @@
       ctx.restore();
     }
 
-    if (state.chapterStage === "3A_FRAGMENTS") {
+    if (state.chapterStage === "STAGE4_FRAGMENTS") {
       D.FRAGMENTS.forEach((fragment, index) => {
         if (state.fragments[index]) return;
         const bob = Math.sin(t * 2.4 + index * 1.7) * 7;
@@ -493,7 +493,7 @@
     ctx.font = '14px "Songti SC",serif'; ctx.fillStyle = "#F0E4CF";
     ctx.fillText("鹿王壁画 · " + { damaged: "残缺", emerging: "显现", restored: "复原", echoing: "回响" }[state.mural.state], 36, 42);
     ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = "#C7B99E";
-    const stageLabel = state.chapterStage === "3B_STAIRS" ? "3-B 横向石阶" : state.chapterStage === "3A_FRAGMENTS" ? `3-A 碎片 ${state.fragmentsCollected}/3` : state.chapterStage === "3C_RIVER" ? "3-C 溪流渡口" : "3-A 林缘初醒";
+    const stageLabel = state.chapterStage === "3B_STAIRS" ? "3-B 横向石阶" : state.chapterStage === "STAGE4_FRAGMENTS" ? `阶段4 碎片 ${state.fragmentsCollected}/3` : state.chapterStage === "3C_RIVER" ? "3-C 溪流渡口" : "3-A 林缘初醒";
     ctx.fillText(`${stageLabel}　记忆 ${hud.collected}/${hud.total}　${region ? region.name : "现实洞窟"}`, 36, 64);
     // 五类记忆图标
     let ix = 392;
