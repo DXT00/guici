@@ -265,8 +265,12 @@
     if (assets.bgMidground) drawParallaxLayer(ctx, assets.bgMidground, cam, 0.18, 0.78, W, H);
     ctx.save(); ctx.translate(-cam, 0);
     if (assets.bgStairs && assets.bgStairs.complete && assets.bgStairs.naturalWidth) {
-      // 完整水彩背景仅负责视觉层；碰撞与可站立平台仍由 STAIR_PLATFORMS 独立控制。
-      ctx.drawImage(assets.bgStairs, 900, 0, 2750, H);
+      // 按原图宽高比绘制，禁止把 16:9 背景横向压扁/拉长。
+      // 背景覆盖 3-B 的长场景范围；超出画布的上下部分自然裁切，碰撞仍由 STAIR_PLATFORMS 控制。
+      const bgW = 2750;
+      const bgH = bgW * assets.bgStairs.naturalHeight / assets.bgStairs.naturalWidth;
+      const bgY = (H - bgH) / 2;
+      ctx.drawImage(assets.bgStairs, 900, bgY, bgW, bgH);
     } else {
       const cliff = ctx.createLinearGradient(0, 150, 0, 600);
       cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
@@ -363,13 +367,22 @@
     }
 
     // 区域 2：古树 + 石块机关 + 树枝通道
-    ctx.strokeStyle = P.greyBrown; ctx.lineWidth = 26; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(1150, D.GROUND); ctx.quadraticCurveTo(1130, 400, 1170, 230); ctx.stroke();
-    wash(ctx, 1170, 210, 95, 55, P.stoneGreen, 0.55);
-    wash(ctx, 1110, 235, 60, 38, "#6A8A76", 0.5);
     if (!state.mural.puzzles.forestPath) {
+      ctx.strokeStyle = P.greyBrown; ctx.lineWidth = 26; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(1150, D.GROUND); ctx.quadraticCurveTo(1130, 400, 1170, 230); ctx.stroke();
+      wash(ctx, 1170, 210, 95, 55, P.stoneGreen, 0.55);
+      wash(ctx, 1110, 235, 60, 38, "#6A8A76", 0.5);
       ctx.fillStyle = P.greyBrown; roundRect(ctx, 1256, D.GROUND - 26, 48, 26, 5); ctx.fill();
       ctx.strokeStyle = P.earthYellow; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      // 古树机关完成后，树干横倒在林地上，作为已清出的通路视觉反馈。
+      ctx.save(); ctx.translate(1128, D.GROUND - 12); ctx.rotate(-0.08);
+      ctx.strokeStyle = P.greyBrown; ctx.lineWidth = 28; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(90, -18, 190, -4); ctx.stroke();
+      ctx.strokeStyle = "#9A785B"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(28, -7); ctx.lineTo(78, -12); ctx.moveTo(112, -8); ctx.lineTo(154, -2); ctx.stroke();
+      ctx.restore();
+      wash(ctx, 1290, D.GROUND - 42, 54, 14, P.stoneGreen, 0.28);
     }
 
     // 区域 5：复原壁画远景与返回石门
