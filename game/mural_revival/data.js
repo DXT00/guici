@@ -97,7 +97,7 @@
     { id: "companion_tree", type: "clue", x: 1120, y: GROUND, region: "ancient_tree", source: "companion_clue",
       title: "跟随小鹿", hint: "小鹿停在古树根旁，低头望着一块松动的石头", label: "小鹿的停留" },
     { id: "mech_stone", type: "mechanism", puzzleId: "forestPath", x: 1280, y: GROUND, region: "ancient_tree",
-      title: "推动树根石块", hint: "石块松动，树枝缓缓落下，搭成一条通往高处的通道", label: "树根石块" },
+      title: "推倒古树", hint: "阿墨推动树根处松动的石块，古树倾倒，横卧的树干让出一条通路", label: "古树机关" },
     { id: "mem_pattern", type: "memory", memoryType: "pattern", x: 1620, y: 380, region: "ancient_tree",
       requiresPuzzles: ["forestPath"],
       title: "纳入纹样记忆", hint: "高处石面上的菱格边框重新拼接，露出完整的装饰纹样", label: "纹样记忆 · 菱格" },
