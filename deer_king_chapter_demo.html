@@ -197,7 +197,7 @@ function interact(){
  if(scene===2&&near(fawnCompanion.x,ground,150)&&!fawnCompanion.following){fawnCompanion.visible=true;fawnCompanion.following=true;fawnCompanion.helped=true;fawnHelp=true;text('A COMPANION ON THE WAY','阿墨放慢脚步，轻轻回应小鹿。小鹿认出了她的善意，决定跟在她身后。她们将一起寻找鹿王。','继续沿着墨迹前进，小鹿会跟随你');}
  else if(scene===5&&memoryMode){memoryMode=false;kingFound=true;setScene(6);text('THE LOTUS LIGHT','记忆渐渐淡去。阿墨看见鹿王并未离开森林，而是以自己的选择守护了那只母鹿。远处的溪水重新响起。','走向森林深处的光点');}
  else if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
- else if(scene===1&&near(920,ground,170)){playAmoOneShot('interact','torch',performance.now(),1200);setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+ else if(scene===1&&near(920,ground,170)){playAmoOneShot('interact','torch',performance.now(),1200);setScene(2);ink=true;text('FOREST ENCOUNTER','壁画的墨迹在她眼前浮起。森林入口处，一只迷路的小鹿正怯怯地望着阿墨。靠近它并按 E，便能开始同行。','靠近小鹿，按 E / 与它建立同行关系');}
  else if(scene===2&&player.x>1030&&fawnCompanion.following){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('FOLLOW THE FAWN','三枚壁画碎片重新汇聚。阿墨没有独自离开，小鹿仍紧紧跟在她身后。她们循着墨迹与林间回声继续寻找鹿王。','向右探索，小鹿会一路跟随');}
  else if(scene===4&&player.x>850){setScene(5);text('THE DEER KING','小鹿带着阿墨来到森林深处。鹿王静静伫立在林间，终于出现在她们面前。','走到鹿王面前，按 E / 倾听');}
