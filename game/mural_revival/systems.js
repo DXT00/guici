@@ -43,6 +43,8 @@
         timeState: "present", // past | present | future（菱格世界）
         player: { x: 160, y: this.data.GROUND, vy: 0, face: 1, onGround: true },
         cameraX: 0,
+        // 第一章 3-A：小鹿在林缘等待互动；帮助后由 CompanionSystem 独立跟随。
+        companion: { helped: false, following: false, x: 690, y: this.data.GROUND, vx: 0, vy: 0, onGround: true, face: 1, state: "idle", waitAt: null },
         mural,
         memories,
         clues: [],             // 已发现线索 id
