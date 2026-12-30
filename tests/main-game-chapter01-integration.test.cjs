@@ -23,9 +23,9 @@ test("the published entry leads from the cave mural into the integrated first ch
 test("the fawn encounter precedes the three-fragment stage", () => {
   assert.ok(data.includes('id: "fawn_meet", type: "companion", x: 350'));
   assert.ok(systems.includes('chapterStage: "3A_FAWN"'));
-  assert.ok(systems.includes('s.chapterStage = "3A_FRAGMENTS"'));
+  assert.ok(systems.includes('s.chapterStage = "STAGE4_FRAGMENTS"'));
   assert.ok(game.includes('s.chapterStage === "3A_FAWN" && !s.companion.helped'));
-  assert.ok(game.includes('s.chapterStage === "3A_FRAGMENTS"'));
+  assert.ok(game.includes('s.chapterStage === "STAGE4_FRAGMENTS"'));
 });
 
 test("three fragments automatically transition to the separate 3-B scene", () => {
