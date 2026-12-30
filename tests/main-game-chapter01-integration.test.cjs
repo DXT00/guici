@@ -39,7 +39,7 @@ test("the fawn follows across ground and reachable stairs using idle and walk an
   assert.match(game, /companion\.update\(dt\)/);
   assert.match(systems, /const canClimb = targetY < c\.y - 38/);
   assert.match(systems, /D\.PLATFORMS\.find\(pl =>/);
-  assert.match(render, /const walking = state === "walk"/);
+  assert.match(render, /const walking = !!state && state\.state === "walk"/);
   assert.match(render, /同一显示宽高与地面锚点/);
 });
 
