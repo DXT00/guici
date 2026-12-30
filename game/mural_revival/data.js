@@ -48,12 +48,28 @@
     { id: "mural_restore", name: "壁画复原", from: 3600, to: 4400, hint: "完成图像关系谜题，返回现实唤醒壁画" }
   ]);
 
-  // 单向平台：从上方落下可站立，可向上穿过。落差控制在 ~60px、水平重叠便于起跳。
+  // 3-A：帮助小鹿后，沿林缘路线收集固定三枚壁画碎片。
+  const FRAGMENTS = Object.freeze([
+    { id: "fragment_01", x: 500, y: GROUND - 96, radius: 54 },
+    { id: "fragment_02", x: 660, y: GROUND - 112, radius: 54 },
+    { id: "fragment_03", x: 835, y: GROUND - 98, radius: 54 }
+  ]);
+
+  // 3-B 独立横向石阶：平路为连续地面，上行区使用七块独立跳台。
+  const STAIR_PLATFORMS = Object.freeze([
+    { x1: 1000, x2: 1645, y: 590, type: "flat", id: "lower_path" },
+    { x1: 1685, x2: 1805, y: 575, type: "step", id: "step_pad_01" },
+    { x1: 1880, x2: 2000, y: 554, type: "step", id: "step_pad_02" },
+    { x1: 2075, x2: 2195, y: 533, type: "step", id: "step_pad_03" },
+    { x1: 2270, x2: 2390, y: 512, type: "step", id: "step_pad_04" },
+    { x1: 2465, x2: 2585, y: 491, type: "step", id: "step_pad_05" },
+    { x1: 2660, x2: 2780, y: 470, type: "step", id: "step_pad_06" },
+    { x1: 2855, x2: 2975, y: 449, type: "step", id: "step_pad_07" },
+    { x1: 2990, x2: 3650, y: 452, type: "flat", id: "upper_path" }
+  ]);
+
+  // 3-C 及后续森林区域的平台。
   const PLATFORMS = Object.freeze([
-    // 3-B 横向石阶：只在上行区域放置三块独立踏台，平路保持连续地面。
-    { x: 960,  y: 520, w: 150, region: "ancient_tree", stair: 1 },
-    { x: 1190, y: 450, w: 150, region: "ancient_tree", stair: 2 },
-    { x: 1420, y: 380, w: 160, region: "ancient_tree", stair: 3, hidden: true }, // 树根机关开启后显现
     { x: 2730, y: 490, w: 230, region: "diamond_world" },
     { x: 2960, y: 420, w: 250, region: "diamond_world" },
     { x: 3200, y: 470, w: 240, region: "diamond_world" },
@@ -64,7 +80,7 @@
   // 可交互节点：线索、机关、记忆、进出壁画。
   const NODES = Object.freeze([
     // 3-A：森林入口初遇。必须先与小鹿互动，才可继续前往 3-B 石阶。
-    { id: "fawn_meet", type: "companion", x: 690, y: GROUND, region: "forest_entry",
+    { id: "fawn_meet", type: "companion", x: 350, y: GROUND, region: "forest_entry",
       title: "与迷路的小鹿同行", hint: "小鹿终于愿意靠近阿墨。她决定陪它一起寻找鹿王。", label: "小鹿初遇" },
     // 区域 1：图像记忆线索链（小鹿行为引导）
     { id: "clue_prints", type: "clue", x: 420, y: GROUND, region: "forest_entry", source: "observe",
@@ -171,7 +187,7 @@
 
   return Object.freeze({
     WORLD, MURAL_STATES, MEMORY_TYPES, MEMORY_TYPE_KEYS, DISCOVERY_SOURCES,
-    WORLD_WIDTH, GROUND, VIEW, REGIONS, PLATFORMS, NODES, CAVE_NODES,
+    WORLD_WIDTH, GROUND, VIEW, REGIONS, FRAGMENTS, STAIR_PLATFORMS, PLATFORMS, NODES, CAVE_NODES,
     MURALS, MEMORIES, PUZZLES
   });
 });
