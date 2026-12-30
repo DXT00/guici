@@ -246,7 +246,7 @@
         if (!landed) p.onGround = false;
         if (s.chapterStage === "3C_RIVER" && !s.mural.puzzles.riverFlow && p.y >= 500 && p.x > 2030 && p.x < 2400) p.x = 2030;
         companion.update(dt);
-        s.cameraX = Math.max(0, Math.min(D.WORLD_WIDTH - W, p.x - W / 2));
+        s.cameraX = s.chapterStage === "3B_STAIRS" ? Math.max(0, Math.min(3650 - W, p.x - 390)) : Math.max(0, Math.min(D.WORLD_WIDTH - W, p.x - W / 2));
       }
     }
   }
@@ -269,7 +269,7 @@
       if (s.sceneId === "forest_3b_stairs") R.drawForest3B(g, s, t, assets, companion.getBehavior());
       else R.drawMuralWorld(g, s, t, assets, nearby, companion.getBehavior());
       // 前景框景层（仅作边缘装饰）
-      if (assets.bgForeground && s.player.x < 2700) {
+      if (s.sceneId !== "forest_3b_stairs" && assets.bgForeground && s.player.x < 2700) {
         g.save(); g.globalAlpha = 0.5; g.drawImage(assets.bgForeground, 0, 0, W, H); g.restore();
       }
     }
