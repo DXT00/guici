@@ -38,6 +38,16 @@ test("three fragments unlock the dedicated seven-pad 3-B stair route", () => {
   assert.ok(systems.includes("c.vy = -11.5"));
 });
 
+test("fallen ancient tree is a climbable collision ramp reaching the elevated fragment", () => {
+  assert.ok(data.includes("const TREE_RAMP = Object.freeze({ x1: 1128, y1: 578, x2: 1680, y2: 430"));
+  assert.ok(data.includes("TREE_RAMP, PLATFORMS"));
+  assert.ok(game.includes("const ramp = s.mural.puzzles.forestPath ? D.TREE_RAMP : null"));
+  assert.ok(game.includes("const crossedRampTop = p.vy >= 0"));
+  assert.ok(game.includes("Math.abs((p.y - 70) - fragment.y) <= fragment.radius"));
+  assert.ok(render.includes("const ramp = D.TREE_RAMP"));
+  assert.ok(render.includes("ctx.lineTo(cx2, cy2)"));
+});
+
 test("fawn idle and walk animations use a shared display anchor", () => {
   assert.ok(game.includes("assets.fawnIdle = ["));
   assert.ok(game.includes("assets.fawnWalk = ["));
