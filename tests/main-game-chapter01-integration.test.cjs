@@ -28,11 +28,17 @@ test("the fawn encounter precedes the three-fragment stage", () => {
   assert.ok(game.includes('s.chapterStage === "STAGE4_FRAGMENTS"'));
 });
 
-test("three fragments automatically transition to the separate 3-B scene", () => {
+test("3-A-1 retains fragments, fallen-tree and river-flow tasks before 3-B", () => {
   assert.ok(data.includes('id: "fragment_01"'));
   assert.ok(data.includes('id: "fragment_02"'));
   assert.ok(data.includes('id: "fragment_03"'));
-  assert.ok(game.includes("s.fragmentsCollected === 3 && scenes.enterForest3B()"));
+  assert.ok(game.includes("s.fragmentsCollected === 3"));
+  assert.ok(game.includes("s.mural.puzzles.forestPath && s.mural.puzzles.riverFlow"));
+  assert.ok(game.includes("forestTasksDone && p.x > 2550 && scenes.enterForest3B()"));
+  assert.ok(game.includes("阿墨：小鹿，你怎么一个人在这里？"));
+  assert.ok(game.includes("小鹿：我和鹿群走散了"));
+  assert.ok(render.includes("古树机关完成后，树干横倒"));
+  assert.ok(render.includes("bgW * assets.bgStairs.naturalHeight / assets.bgStairs.naturalWidth"));
   assert.ok(systems.includes('s.sceneId = "forest_3b_stairs"'));
   assert.ok(game.includes('s.sceneId === "forest_3b_stairs"'));
   assert.ok(game.includes("scenes.completeForest3B()"));
