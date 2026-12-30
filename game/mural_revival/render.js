@@ -79,7 +79,7 @@
   /* ---------- 小鹿（idle / walk 共用底部锚点与显示基准） ---------- */
   function drawFawn(ctx, x, y, scale, t, assets, state) {
     const idle = (assets.fawnIdle || []).filter(i => i && i.complete && i.naturalWidth);
-    const walking = state === "walk";
+    const walking = !!state && state.state === "walk";
     const actionFrames = walking ? (assets.fawnWalk || []) : (assets.fawnIdle || []);
     const ready = actionFrames.filter(i => i && i.complete && i.naturalWidth);
     const base = idle[0] || ready[0];
