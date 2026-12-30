@@ -181,6 +181,7 @@
 
   function reset() {
     store.reset();
+    fawnDialogueStep = 0;
     if (startInForest) scenes.enterMural();
     say(startInForest ? "森林剧情已重置：先帮助林缘小鹿，再收集三枚碎片。" : "原型已重置。");
   }
