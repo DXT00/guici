@@ -35,9 +35,9 @@ test("Land falls back to the last Jump frame until final Land art exists", () =>
 });
 
 test("first chapter stage names and animal appearance gates remain unchanged", () => {
-  for (const stage of ["序章 · 苏醒", "触碰壁画", "森林 · 墨迹感知", "寻找壁画碎片", "迷路的小鹿", "鹿王", "森林复苏"]) {
+  for (const stage of ["序章 · 苏醒", "触碰壁画", "森林入口 · 初遇小鹿", "寻找壁画碎片", "陪伴小鹿寻找鹿王", "鹿王 · 相遇", "森林复苏", "返回石窟 · 点亮壁画"]) {
     assert.ok(html.includes(stage), "missing stage: " + stage);
   }
-  assert.match(gameScript, /if\(scene>=4&&scene<=5\)\{deer\(850,ground,.86,false\);if\(scene===5\)deer\(1000,ground,1.08,true\)\}/);
+  assert.match(gameScript, /if\(scene===5\)\{deer\(850,ground,.86,false\);deer\(1000,ground,1.08,true\)\}/);
   assert.match(gameScript, /if\(scene===6\|\|scene===7\)\{deer\(850,ground,.86,false\);deer\(1000,ground,1.08,true\)\}/);
 });
