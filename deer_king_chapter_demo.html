@@ -23,6 +23,52 @@ function syncImmersiveState(){document.body.classList.toggle('is-fullscreen',!!d
 addEventListener('fullscreenchange',syncImmersiveState);addEventListener('resize',syncImmersiveState);syncImmersiveState();
 let dpr=1,cam=0,t=0,last=0,scene=0,ink=false,shards=0,fawnHelp=false,kingFound=false,restored=false,muralLit=false,memoryMode=false,player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};
 const key={left:false,right:false,jump:false,action:false};let actionWas=false,jumpStarted=0,amoOneShot=null;
+
+// 小鹿同行系统：在森林入口初遇后持续跟随阿墨；使用仓库已有独立动画帧。
+const fawnCompanion={visible:false,following:false,helped:false,x:270,y:ground,state:"idle",phase:0,face:1};
+const fawnAnimations={idle:{count:6,fps:4,path:"assets/chapter01/characters/fawn/idle/fawn_idle_"},walk:{count:6,fps:8,path:"assets/chapter01/characters/fawn/walk/fawn_walk_"}};
+const fawnFrames={idle:[],walk:[]};
+for(const [action,spec] of Object.entries(fawnAnimations)){
+ for(let i=1;i<=spec.count;i++){
+  const img=new Image();img.decoding="async";
+  img.src=spec.path+String(i).padStart(2,"0")+".png";
+  fawnFrames[action].push(img);
+ }
+}
+function fawnFrame(now){
+ const action=fawnCompanion.state==="walk"?"walk":"idle";
+ const spec=fawnAnimations[action],frames=fawnFrames[action];
+ const ready=frames.filter(img=>img.complete&&img.naturalWidth>0);
+ if(ready.length!==spec.count)return null;
+ return frames[Math.floor(now*spec.fps/1000)%spec.count];
+}
+function updateFawnCompanion(dt){
+ if(!fawnCompanion.visible||!fawnCompanion.following)return;
+ const desired=player.x-(player.face||1)*78;
+ const dx=desired-fawnCompanion.x;
+ fawnCompanion.state=Math.abs(dx)>13?"walk":"idle";
+ fawnCompanion.face=dx<0?-1:1;
+ const speed=fawnCompanion.state==="walk"?Math.min(4.2,Math.abs(dx)*.12):0;
+ fawnCompanion.x+=Math.sign(dx)*speed*dt;
+ fawnCompanion.x=Math.max(36,Math.min(1240,fawnCompanion.x));
+ fawnCompanion.y=ground;
+}
+function drawFawnCompanion(){
+ if(!fawnCompanion.visible)return;
+ const img=fawnFrame(performance.now());
+ const x=fawnCompanion.x-cam,y=ground;
+ g.save();g.translate(x,y);if(fawnCompanion.face<0)g.scale(-1,1);
+ g.fillStyle="#463b3430";g.beginPath();g.ellipse(0,2,24,5,0,0,Math.PI*2);g.fill();
+ if(img){
+  const h=88,w=h*(img.naturalWidth/img.naturalHeight);
+  g.drawImage(img,-w*.5,-h,w,h);
+ }else{
+  // 图片未加载时的可见占位，仍沿用项目鹿类的赭石淡彩造型。
+  deer(0,0,.58,false);
+ }
+ g.restore();
+}
+
 /* Amo animation assets: legacy frames remain the compatibility fallback.
    New 288x576 sheets are optional and are activated only after the final PNG is committed. */
 const amoSpriteSpec={
@@ -145,15 +191,16 @@ addEventListener('keydown',e=>{let k={ArrowLeft:'left',KeyA:'left',ArrowRight:'r
 document.querySelectorAll('.key').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();key[k]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{key[k]=false}))});
 function text(tag,words,hint){$('tag').textContent=tag;$('words').textContent=words;$('story').classList.add('show');$('hint').innerHTML='<span>'+hint+'</span>'}
 function hideText(){$('story').classList.remove('show')}
-function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;player.vy=0;player.on=true;hideText();let names=['序章 · 苏醒','触碰壁画','森林 · 墨迹感知','寻找壁画碎片','迷路的小鹿','鹿王 · 相遇','森林复苏','返回石窟 · 点亮壁画'];$('progress').textContent=names[n]||'鹿王森林';}
+function setScene(n){scene=n;player.vx=0;cam=0;player.x=100;player.y=ground;player.vy=0;player.on=true;if(fawnCompanion.following){fawnCompanion.x=player.x-78;fawnCompanion.y=ground;}hideText();let names=['序章 · 苏醒','触碰壁画','森林入口 · 初遇小鹿','寻找壁画碎片','陪伴小鹿寻找鹿王','鹿王 · 相遇','森林复苏','返回石窟 · 点亮壁画'];$('progress').textContent=names[n]||'鹿王森林';if(n>=2&&n<=7)fawnCompanion.visible=true;}
 function near(x,y=ground,dist=100){return Math.abs(player.x-x)<dist&&Math.abs(player.y-y)<170}
 function interact(){
- if(scene===5&&memoryMode){memoryMode=false;kingFound=true;setScene(6);text('THE LOTUS LIGHT','记忆渐渐淡去。阿墨看见鹿王并未离开森林，而是以自己的选择守护了那只母鹿。远处的溪水重新响起。','走向森林深处的光点');}
+ if(scene===2&&near(fawnCompanion.x,ground,150)&&!fawnCompanion.following){fawnCompanion.visible=true;fawnCompanion.following=true;fawnCompanion.helped=true;fawnHelp=true;text('A COMPANION ON THE WAY','阿墨放慢脚步，轻轻回应小鹿。小鹿认出了她的善意，决定跟在她身后。她们将一起寻找鹿王。','继续沿着墨迹前进，小鹿会跟随你');}
+ else if(scene===5&&memoryMode){memoryMode=false;kingFound=true;setScene(6);text('THE LOTUS LIGHT','记忆渐渐淡去。阿墨看见鹿王并未离开森林，而是以自己的选择守护了那只母鹿。远处的溪水重新响起。','走向森林深处的光点');}
  else if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
  else if(scene===1&&near(920,ground,170)){playAmoOneShot('interact','torch',performance.now(),1200);setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
  else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
- else if(scene===3&&shards>=3){setScene(4);text('THE LITTLE FAWN','一只小鹿被藤蔓与雾气困住，听见脚步便怯怯后退。阿墨放低灯火，等待它靠近。','走近小鹿，按 E / 伸出手');}
- else if(scene===4&&near(850,ground,140)){fawnHelp=true;setScene(5);text('THE DEER KING','小鹿带她穿过林间溪流。森林尽头，鹿王静静伫立。它的角间有一圈柔和的光。','走到鹿王面前，按 E / 倾听');}
+ else if(scene===3&&shards>=3){setScene(4);text('FOLLOW THE FAWN','三枚壁画碎片重新汇聚。阿墨没有独自离开，小鹿仍紧紧跟在她身后。她们循着墨迹与林间回声继续寻找鹿王。','向右探索，小鹿会一路跟随');}
+ else if(scene===4&&player.x>850){setScene(5);text('THE DEER KING','小鹿带着阿墨来到森林深处。鹿王静静伫立在林间，终于出现在她们面前。','走到鹿王面前，按 E / 倾听');}
  else if(scene===5&&near(900,ground,170)){memoryMode=true;text('A MEMORY IN THE MURAL','壁画中的时间缓缓展开：一只怀孕的母鹿面临危险，鹿王选择替她承担。阿墨没有改变故事，只是走进这段记忆，见证鹿王的决定。','按 E / 继续见证这段记忆');}
  else if(scene===6&&player.x>1020&&!restored){restored=true;setScene(7);text('FOREST RESTORED','溪水重新流动，枝叶舒展。森林的故事已经完整，远处石窟中的壁画正等待阿墨回去点亮。','前往壁画，完成本章');}
  else if(scene===7&&near(1060,ground,200)){setScene(8);text('RETURN TO THE CAVE','森林的记忆留在阿墨心中。她沿着壁画留下的光回到石窟。眼前的鹿王壁画，正等待最后一束火光。','靠近壁画，按 E / 点亮壁画');}
@@ -167,11 +214,13 @@ function update(dt){
  if(key.jump&&player.on){player.vy=-11;player.on=false;jumpStarted=performance.now()}
  const wasOnGround=player.on;player.vy=Math.min(15,player.vy+.55*dt);player.y+=player.vy*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.on=true;if(!wasOnGround)playAmoOneShot('land','jumpEnd',performance.now(),140)}
  player.x=Math.max(40,Math.min(1200,player.x));cam=0; // 当前关卡宽度在单屏范围内，关闭错误的镜头跟随，避免角色视觉上固定在屏幕中央。
+ if(scene===2&&!fawnCompanion.helped){fawnCompanion.visible=true;fawnCompanion.x=270;fawnCompanion.y=ground;}
+ updateFawnCompanion(dt);
  if(scene===3){
    for(let i=0;i<3;i++){let x=[300,660,1000][i];if(!collected[i]&&near(x,ground-100,48)){collected[i]=true;shards++;}}
    // 实时显示收集进度；集齐三枚后自动进入小鹿阶段，避免仍停留在“收集碎片”提示。
    if(shards<3){$('hint').innerHTML='<span>壁画碎片 '+shards+' / 3</span><span>触碰漂浮的碎片</span>';}
-   else{setScene(4);text('THE LITTLE FAWN','三枚壁画碎片重新汇聚。林间传来细微的呼唤，一只迷路的小鹿正等待帮助。','走近小鹿，按 E / 伸出手');}
+   else{setScene(4);text('FOLLOW THE FAWN','三枚壁画碎片重新汇聚。小鹿一直陪伴在阿墨身边，她们继续沿着墨迹寻找鹿王。','向右探索，小鹿会一路跟随');}
  }
  if(key.action&&!actionWas)interact();actionWas=key.action;
  if(scene===0&&player.x>760)text('AWAKENING','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她举起一支古朴火炬，火焰在幽暗石窟里轻轻摇曳。','向右走，靠近石窟深处'); 
@@ -424,17 +473,18 @@ function draw(){
  else if(scene===7)forestExitBackdrop();
  else caveBackdrop(muralLit);
  if(scene===3){[300,660,1000].forEach((x,i)=>{if(!collected[i])fragment(x,ground-100,i)})}
- if(scene>=4&&scene<=5){deer(850,ground,.86,false);if(scene===5)deer(1000,ground,1.08,true)}
+ if(scene===5){deer(850,ground,.86,false);deer(1000,ground,1.08,true)}
  if(scene===6||scene===7){deer(850,ground,.86,false);deer(1000,ground,1.08,true)}
  if(scene>=6&&scene<=7){for(let i=0;i<24;i++){let x=(i*67+t*15)%1280,y=180+Math.sin(t*1.2+i)*80;g.shadowColor='#d9c59b';g.shadowBlur=10;g.fillStyle='#d9c59b';g.beginPath();g.arc(x,y,2+(i%3),0,7);g.fill()}g.shadowBlur=0}
   // 因缘记忆：以独立色层和角色位置呈现过去，不把它伪装成已确认的克孜尔壁画原构图。
  if(memoryMode){g.save();g.fillStyle='#8b684733';g.fillRect(0,0,W,H);g.globalAlpha=.42;hill(120,430,1040,230,'#9b806c');g.globalAlpha=.92;deer(500,ground,.82,false);deer(760,ground,1.08,true);g.globalAlpha=.55;g.strokeStyle='#d7b48c';g.lineWidth=3;g.beginPath();g.moveTo(250,520);g.quadraticCurveTo(640,480,1030,520);g.stroke();g.globalAlpha=1;g.restore();}
+ if(scene>=2&&scene<=7)drawFawnCompanion();
  drawGirl();
  if(ink){for(let i=0;i<36;i++){let x=(i*79+t*(8+i%4)*((i%2)?1:-1))%W,y=(i*43+Math.sin(t+i)*18)%H;g.fillStyle='#e8e0bd88';g.beginPath();g.arc(x,y,1.5+(i%3),0,7);g.fill()}}
  let v=g.createRadialGradient(W/2,H/2,250,W/2,H/2,760);v.addColorStop(0,'#251c1800');v.addColorStop(1,'#251c1828');g.fillStyle=v;g.fillRect(0,0,W,H);
 }
 function loop(now){let dt=Math.min(2.5,(now-last)/16.67||1);last=now;t=now/1000;update(dt);draw();requestAnimationFrame(loop)}
-$('restart').onclick=()=>{scene=0;ink=false;shards=0;fawnHelp=false;kingFound=false;restored=false;muralLit=false;memoryMode=false;collected.fill(false);player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};$('ending').classList.remove('show');$('progress').textContent='序章 · 苏醒';text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。','向右走，靠近石窟深处')};
+$('restart').onclick=()=>{scene=0;ink=false;shards=0;fawnHelp=false;kingFound=false;restored=false;muralLit=false;memoryMode=false;fawnCompanion.visible=false;fawnCompanion.following=false;fawnCompanion.helped=false;fawnCompanion.x=270;fawnCompanion.state='idle';collected.fill(false);player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};$('ending').classList.remove('show');$('progress').textContent='序章 · 苏醒';text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。','向右走，靠近石窟深处')};
 /* 与序章石窟（cave_exploration_prototype.html）衔接：在石窟主室触碰鹿王壁画入画后，
    以 ?from=mural&start=forest 进入本页：跳过本页自带的石窟序章，直接落在森林入口（阶段3 墨迹感知），
    其后七阶段故事与原流程完全一致；走完返回现实点亮壁画后，结局面板按钮变为「回到石窟」，
@@ -446,7 +496,7 @@ if(fromCaveMural){
  document.body.appendChild(muralFade);requestAnimationFrame(()=>requestAnimationFrame(()=>{muralFade.style.opacity='0';setTimeout(()=>muralFade.remove(),1400)}));
  $('restart').textContent='回到石窟 · 第一章已点亮';
 }
-if(fromCaveMural&&caveLinkParams.get('start')==='forest'){setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+if(fromCaveMural&&caveLinkParams.get('start')==='forest'){setScene(2);ink=true;fawnCompanion.visible=true;fawnCompanion.following=false;fawnCompanion.helped=false;fawnCompanion.x=270;text('FOREST ENCOUNTER','森林入口处，一只迷路的小鹿怯怯地望着阿墨。靠近它并按 E，便能开始同行。','靠近小鹿，按 E / 与它建立同行关系');}
 $('restart').addEventListener('click',()=>{if(fromCaveMural)location.href='cave_exploration_prototype.html?ch1=lit';});
 if(!fromCaveMural)text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她手中的小灯，亮起一点微光。','← → 行走 · 空格跳跃 · E 互动');requestAnimationFrame(loop);
 })();
