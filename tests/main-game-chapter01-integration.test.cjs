@@ -22,7 +22,7 @@ test("the published entry leads from the cave mural into the integrated first ch
 
 test("the forest entrance requires the player to meet the fawn before entering the stair route", () => {
   assert.match(data, /id: "fawn_meet", type: "companion", x: 690/);
-  assert.match(data, /companion: \{[\s\S]*?helped: false, following: false/);
+  assert.match(systems, /companion: \{ helped: false, following: false/);
   assert.match(game, /if \(!s\.companion\.helped\) p\.x = Math\.min\(p\.x, 860\)/);
   assert.match(systems, /if \(node\.type === "companion"\)[\s\S]*?s\.companion\.following = true/);
 });
