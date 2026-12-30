@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>序章 · 纪念碑谷式宏大探索与定格壁画</title>
+<style>
+  :root{
+    --azurite:#354D67; --lapis:#34436D; --malachite:#52776C; --greycyan:#647B79;
+    --ochre:#895B45; --earthred:#985D4C; --earthyellow:#A18A67; --greyumber:#776B5B;
+    --muralwhite:#C4BBA5; --paper:#EFE3C8; --ink:#4A3C34;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#E7DABC;color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC",serif;min-height:100vh}
+  body{padding:18px 20px 34px;
+    background-image:radial-gradient(1200px 520px at 18% 0%,#F4E9D2 0%,#E7DABC 55%,#DCCAA6 100%)}
+  .wrap{max-width:1240px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  h1{font-size:21px;font-weight:500;letter-spacing:.1em;margin:0;color:#3E322A}
+  h1 small{display:block;font:11px Georgia,serif;letter-spacing:.2em;color:#8C7A63;margin-top:5px;font-weight:400}
+  .badge{font:11px system-ui,sans-serif;color:#6E5C48;border:1px solid #B9A37E;border-radius:999px;padding:5px 12px;background:#F3E8D0}
+
+  .stage{position:relative;border:1px solid #C6B18A;border-radius:14px;overflow:hidden;
+    box-shadow:0 18px 50px #6b5a3f33,inset 0 0 0 1px #fff4;background:#EADCC0}
+  svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+  #markers text{paint-order:stroke;stroke:#F2E8D0;stroke-width:4px;stroke-linejoin:round}
+  .stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(#8a7a5f22 1px,transparent 1px);background-size:6px 6px}
+
+  .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;
+    background:#F2E8D0cc;border:1px solid #C6B18A;border-radius:10px;padding:10px 14px;
+    font:12px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  .ctrl .scenes{display:flex;gap:6px;flex-wrap:wrap}
+  button{border:1px solid #A18A6799;background:#EFE3C8;color:#4A3C34;border-radius:999px;
+    padding:6px 13px;font:12px "Songti SC",serif;letter-spacing:.05em;cursor:pointer;transition:.2s}
+  button:hover{background:#F7EED9}
+  button.on{background:#895B45;color:#F5EAD4;border-color:#895B45}
+  .play{background:#354D67;color:#F2E7D2;border-color:#354D67}
+  .play:hover{background:#425A75}
+  input[type=range]{accent-color:#895B45;width:190px;cursor:pointer}
+  .sep{width:1px;height:20px;background:#C6B18A}
+
+  .caption{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{background:#F2E8D0cc;border:1px solid #C6B18A;border-radius:10px;padding:12px 16px}
+  .box h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;color:#3E322A}
+  .box h3 em{font-style:normal;font:10px Georgia,serif;letter-spacing:.14em;color:#8C7A63;margin-left:8px}
+  .box p{margin:0;font-size:12px;line-height:1.75;color:#5b4a3a}
+  .box strong{color:#8a4a37;font-weight:500}
+  .legend{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 20px;font:11.5px system-ui,sans-serif;color:#5f4f3e}
+  .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+  .l-path{width:28px;height:0;border-top:2px dashed #895B45}
+  .l-focus{width:11px;height:11px;border-radius:50%;background:#D9A95E;box-shadow:0 0 6px #E7C98E}
+  .l-arch{width:22px;height:10px;border:2px solid #354D67;border-bottom:0;border-radius:11px 11px 0 0}
+  @media(max-width:820px){.caption{grid-template-columns:1fr}input[type=range]{width:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>序章 · 纪念碑谷式宏大探索，最后定格第一章壁画
+      <small>PROLOGUE · GRAND CAVE EXPLORATION → CAMERA FOCUS ON CHAPTER 01 MURAL</small></h1>
+    <span class="badge">等距错觉转译 2D 横版 · 龟兹矿物色</span>
+  </header>
+
+  <div class="stage">
+    <svg id="scene" viewBox="-80 -60 1760 990" role="img" aria-label="宏大石窟探索与定格壁画分镜">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F6EBD2"/><stop offset="0.5" stop-color="#EBD9B4"/><stop offset="1" stop-color="#D8C19A"/>
+        </linearGradient>
+        <linearGradient id="stoneTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#D8C29B"/><stop offset="1" stop-color="#BFA67F"/>
+        </linearGradient>
+        <linearGradient id="stoneL" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#A18A67"/><stop offset="1" stop-color="#776B5B"/>
+        </linearGradient>
+        <linearGradient id="stoneR" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8C7658"/><stop offset="1" stop-color="#5C4B3A"/>
+        </linearGradient>
+        <radialGradient id="focusGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#F8E2AD" stop-opacity="0.9"/>
+          <stop offset="0.45" stop-color="#ECC888" stop-opacity="0.4"/>
+          <stop offset="1" stop-color="#ECC888" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="torch" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#F7DFA0" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="#F7DFA0" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="waterfall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F6EFDC" stop-opacity="0"/>
+          <stop offset="0.12" stop-color="#F6EFDC" stop-opacity="0.9"/>
+          <stop offset="0.85" stop-color="#F6EFDC" stop-opacity="0.75"/>
+          <stop offset="1" stop-color="#F6EFDC" stop-opacity="0.2"/>
+        </linearGradient>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 1 L9 5 L1 9" fill="none" stroke="#895B45" stroke-width="1.6"/>
+        </marker>
+      </defs>
+
+      <!-- 天光底 -->
+      <rect x="-120" y="-100" width="1840" height="1100" fill="url(#sky)"/>
+
+      <!-- 远景：层叠远山 + 亮雾（空灵感） -->
+      <g opacity="0.55" fill="#C4C8B4">
+        <path d="M-120 460 Q 180 320 420 430 Q 660 280 900 400 Q 1180 260 1460 420 L 1720 460 L 1720 900 L -120 900 Z"/>
+      </g>
+      <g opacity="0.62" fill="#A3B5AB">
+        <path d="M-120 540 Q 220 420 500 520 Q 820 380 1080 500 Q 1380 400 1720 530 L 1720 900 L -120 900 Z"/>
+      </g>
+      <g opacity="0.7" fill="#8A9E94">
+        <path d="M-120 620 Q 260 520 580 610 Q 900 480 1220 600 Q 1480 520 1720 610 L 1720 900 L -120 900 Z"/>
+      </g>
+      <rect x="-120" y="560" width="1840" height="300" fill="#F6ECD6" opacity="0.42"/>
+
+      <!-- 巨型半透明飞天（右上，壁画世界气息） -->
+      <g id="apsara" opacity="0.4" transform="translate(1320,300)">
+        <path d="M-240 -60 Q -80 -180 120 -90 Q 260 -30 320 60" fill="none" stroke="#52776C" stroke-width="20" stroke-linecap="round"/>
+        <path d="M-210 10 Q -40 -100 150 -20 Q 260 20 300 110" fill="none" stroke="#985D4C" stroke-width="14" stroke-linecap="round"/>
+        <ellipse cx="20" cy="-10" rx="34" ry="50" transform="rotate(-25 20 -10)" fill="#985D4C"/>
+        <circle cx="-25" cy="-56" r="20" fill="#DCB88E"/>
+        <circle cx="-28" cy="-78" r="10" fill="#6B5340"/>
+        <path d="M-5 -24 Q -70 -10 -110 -52" fill="none" stroke="#DCB88E" stroke-width="10" stroke-linecap="round"/>
+      </g>
+
+      <!-- 瀑布（右侧，柔化） -->
+      <g opacity="0.55">
+        <rect x="1480" y="330" width="46" height="360" fill="url(#waterfall)"/>
+        <ellipse cx="1503" cy="688" rx="96" ry="24" fill="#F6EFDC" opacity="0.5"/>
+      </g>
+
+      <!-- ===================== 纪念碑谷式轴测石窟结构 ===================== -->
+      <!-- 用等距斜块表现「似断还连」的回廊与石阶，配色走龟兹矿物色 -->
+      <g id="iso-cave">
+        <!-- 券顶拱（菱格本生） -->
+        <path d="M260 300 Q 800 40 1340 300" fill="none" stroke="#776B5B" stroke-width="20" stroke-linecap="round"/>
+        <path d="M260 300 Q 800 40 1340 300" fill="none" stroke="#E6D5B4" stroke-width="6" stroke-linecap="round"/>
+        <g fill="none" stroke="#A18A67" stroke-width="2" opacity="0.85">
+          <path d="M440 236 l18 -11 18 11 -18 11z"/><path d="M540 200 l19 -12 19 12 -19 12z"/>
+          <path d="M645 172 l19 -12 19 12 -19 12z"/><path d="M755 155 l20 -12 20 12 -20 12z"/>
+          <path d="M865 160 l20 -12 20 12 -20 12z"/><path d="M975 185 l19 -12 19 12 -19 12z"/>
+          <path d="M1080 220 l18 -11 18 11 -18 11z"/>
+        </g>
+        <g opacity="0.5">
+          <path d="M755 143 l12 -7 12 7 -12 7z" fill="#985D4C"/>
+          <path d="M645 160 l12 -7 12 7 -12 7z" fill="#354D67"/>
+          <path d="M865 148 l12 -7 12 7 -12 7z" fill="#52776C"/>
+        </g>
+
+        <!-- 上层回廊：等距斜向长台（左上 → 右中），似断还连 -->
+        <g id="upper-corridor">
+          <!-- 顶面 -->
+          <polygon points="360,400 760,330 1180,330 780,400" fill="url(#stoneTop)" stroke="#A18A67" stroke-width="1.5"/>
+          <!-- 左侧立面 -->
+          <polygon points="360,400 780,400 780,448 360,448" fill="url(#stoneL)"/>
+          <!-- 右侧立面 -->
+          <polygon points="780,400 1180,330 1180,378 780,448" fill="url(#stoneR)"/>
+          <!-- 矮栏 -->
+          <polyline points="360,384 760,314 1180,314" fill="none" stroke="#A18A67" stroke-width="4"/>
+          <g stroke="#8C7658" stroke-width="3">
+            <line x1="420" y1="378" x2="420" y2="400"/><line x1="520" y1="362" x2="520" y2="384"/>
+            <line x1="620" y1="346" x2="620" y2="368"/><line x1="720" y1="330" x2="720" y2="352"/>
+            <line x1="860" y1="330" x2="860" y2="352"/><line x1="980" y1="330" x2="980" y2="352"/>
+            <line x1="1100" y1="330" x2="1100" y2="352"/>
+          </g>
+        </g>
+
+        <!-- 左石阶：彭罗斯式「向上的阶梯却通向更低处」错觉 -->
+        <g id="ramp-left">
+          <polygon points="150,690 360,400 420,400 230,690" fill="url(#stoneTop)" stroke="#A18A67" stroke-width="1.5"/>
+          <polygon points="230,690 420,400 420,455 230,735" fill="url(#stoneR)"/>
+          <g stroke="#8C7658" stroke-width="2.4">
+            <path d="M180 630 l60 0 M210 575 l60 0 M240 520 l60 0 M270 465 l60 0 M300 410 l60 0"/>
+          </g>
+        </g>
+
+        <!-- 右石阶：从上层回廊折回主室（另一条错觉阶梯） -->
+        <g id="ramp-right">
+          <polygon points="1180,330 1380,600 1320,600 1120,330" fill="url(#stoneTop)" stroke="#A18A67" stroke-width="1.5"/>
+          <polygon points="1120,330 1320,600 1320,650 1120,380" fill="url(#stoneL)"/>
+          <g stroke="#8C7658" stroke-width="2.4">
+            <path d="M1160 400 l60 0 M1190 460 l60 0 M1220 520 l60 0 M1250 580 l60 0"/>
+          </g>
+        </g>
+
+        <!-- 主室地面：大块等距台基（宏大） -->
+        <g id="main-floor">
+          <polygon points="230,690 1120,690 1380,600 360,600" fill="#DEC9A4" opacity="0.35"/>
+          <polygon points="230,690 1380,690 1380,760 230,760" fill="url(#stoneL)"/>
+          <polygon points="1380,690 1520,610 1520,680 1380,760" fill="url(#stoneR)"/>
+          <line x1="230" y1="690" x2="1380" y2="690" stroke="#E8D6B0" stroke-width="4"/>
+          <!-- 石板缝 -->
+          <g stroke="#B49E7C" stroke-width="1.2" opacity="0.55">
+            <line x1="380" y1="690" x2="360" y2="760"/><line x1="560" y1="690" x2="550" y2="760"/>
+            <line x1="740" y1="690" x2="740" y2="760"/><line x1="920" y1="690" x2="930" y2="760"/>
+            <line x1="1100" y1="690" x2="1120" y2="760"/><line x1="1280" y1="690" x2="1310" y2="760"/>
+          </g>
+        </g>
+
+        <!-- 中景石柱列（遮挡 / 凹凸错觉） -->
+        <g id="pillars">
+          <g transform="translate(470,400)">
+            <rect x="0" y="0" width="52" height="290" fill="url(#stoneL)"/>
+            <ellipse cx="26" cy="14" rx="38" ry="14" fill="#D8C29B"/>
+            <rect x="-8" y="278" width="68" height="14" fill="#9A8360"/>
+          </g>
+          <g transform="translate(1120,400)">
+            <rect x="0" y="0" width="52" height="290" fill="url(#stoneL)"/>
+            <ellipse cx="26" cy="14" rx="38" ry="14" fill="#D8C29B"/>
+            <rect x="-8" y="278" width="68" height="14" fill="#9A8360"/>
+          </g>
+        </g>
+
+        <!-- 前景大石柱（阿墨走到后面会被遮住） -->
+        <g transform="translate(640,430)" opacity="0.92">
+          <rect x="0" y="0" width="62" height="260" fill="#5C4B3A"/>
+          <ellipse cx="31" cy="16" rx="44" ry="16" fill="#9A8360"/>
+          <rect x="-10" y="248" width="82" height="14" fill="#776B5B"/>
+        </g>
+
+        <!-- 千佛小龛（左壁装饰） -->
+        <g id="niches" opacity="0.6" fill="#8E7A67">
+          <g transform="translate(300,470)"><path d="M-16 34 L-16 8 Q0 -6 16 8 L16 34z" fill="none" stroke="#A18A67"/><circle cx="0" cy="16" r="5"/><ellipse cx="0" cy="30" rx="8" ry="9"/></g>
+          <g transform="translate(300,530)"><path d="M-16 34 L-16 8 Q0 -6 16 8 L16 34z" fill="none" stroke="#A18A67"/><circle cx="0" cy="16" r="5"/><ellipse cx="0" cy="30" rx="8" ry="9"/></g>
+          <g transform="translate(1240,470)"><path d="M-16 34 L-16 8 Q0 -6 16 8 L16 34z" fill="none" stroke="#A18A67"/><circle cx="0" cy="16" r="5"/><ellipse cx="0" cy="30" rx="8" ry="9"/></g>
+          <g transform="translate(1240,530)"><path d="M-16 34 L-16 8 Q0 -6 16 8 L16 34z" fill="none" stroke="#A18A67"/><circle cx="0" cy="16" r="5"/><ellipse cx="0" cy="30" rx="8" ry="9"/></g>
+        </g>
+
+        <!-- 秋树（左） -->
+        <g transform="translate(340,690)">
+          <path d="M0 0 Q-16 -90 8 -170" fill="none" stroke="#6E4E3A" stroke-width="12" stroke-linecap="round"/>
+          <g opacity="0.62" fill="#985D4C">
+            <ellipse cx="-30" cy="-180" rx="34" ry="24"/><ellipse cx="18" cy="-205" rx="40" ry="28"/>
+            <ellipse cx="52" cy="-175" rx="30" ry="22"/><ellipse cx="0" cy="-160" rx="28" ry="20"/>
+          </g>
+        </g>
+
+        <!-- 下层隐蔽甬道（石柱后向下） -->
+        <g id="lower-passage">
+          <polygon points="470,760 470,830 1080,830 1080,760" fill="#4A3B2F"/>
+          <path d="M500 830 L500 790 Q560 764 620 790 L620 830 M760 830 L760 790 Q820 764 880 790 M980 830 L980 790 Q1020 770 1060 790 L1060 830"
+                fill="none" stroke="#A18A67" stroke-width="3" opacity="0.65"/>
+          <!-- 隐藏壁画残片 -->
+          <rect x="700" y="788" width="90" height="36" fill="#E2D2AE" stroke="#A18A67" stroke-width="1.5"/>
+        </g>
+
+        <!-- ============ 定格焦点：第一章 鹿王森林 残缺壁画 ============ -->
+        <g id="ch1-mural" transform="translate(720,440)">
+          <circle id="focusHalo" cx="190" cy="150" r="250" fill="url(#focusGlow)" opacity="0.35"/>
+          <!-- 龛楣 -->
+          <path d="M-16 24 Q190 -54 396 24 L396 300 L-16 300 Z" fill="#6A5647" stroke="#B49E7E" stroke-width="3"/>
+          <!-- 墙面 -->
+          <rect x="0" y="0" width="380" height="290" fill="#D9C7A2"/>
+          <!-- 菱格边框 -->
+          <rect x="14" y="14" width="352" height="262" fill="none" stroke="#8A755C" stroke-width="2.4"/>
+          <g fill="none" stroke="#A18A67" stroke-width="1.4">
+            <path d="M30 30 q18 -10 36 0 q-18 10 -36 0z M90 30 q18 -10 36 0 q-18 10 -36 0z M150 30 q18 -10 36 0 q-18 10 -36 0z M210 30 q18 -10 36 0 q-18 10 -36 0z M270 30 q18 -10 36 0 q-18 10 -36 0z"/>
+          </g>
+          <!-- 山峦 -->
+          <path d="M20 250 Q90 150 150 195 Q230 130 360 250 Z" fill="#647B79" opacity="0.62"/>
+          <path d="M40 250 Q120 185 190 215 Q270 170 340 250 Z" fill="#354D67" opacity="0.5"/>
+          <!-- 鹿（朝右） -->
+          <g transform="translate(185,195)" opacity="0.85">
+            <ellipse cx="0" cy="-8" rx="42" ry="19" fill="#985D4C"/>
+            <ellipse cx="34" cy="-30" rx="12" ry="21" transform="rotate(20 34 -30)" fill="#985D4C"/>
+            <ellipse cx="45" cy="-42" rx="9" ry="7" fill="#985D4C"/>
+            <g stroke="#34436D" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M-26 6 v34 M-10 8 v34 M14 6 v34 M28 4 v34"/>
+              <path d="M38 -56 l-8 -22 l-12 -10 M38 -56 l10 -20 l12 -10"/>
+            </g>
+            <circle cx="47" cy="-44" r="1.8" fill="#2A2320"/>
+          </g>
+          <!-- 菱格发亮（入画入口暗示） -->
+          <g id="glowDiamond" opacity="0.0">
+            <path d="M300 120 l24 -14 24 14 -24 14z" fill="#F5DCA0" stroke="#E7C98E" stroke-width="2"/>
+            <circle cx="324" cy="120" r="34" fill="url(#focusGlow)"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===================== 探索动线（虚线） ===================== -->
+      <g id="route" fill="none" stroke="#895B45" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arr)" opacity="0.92">
+        <path d="M120 705 L 175 665"/>                       <!-- 入窟 → 左石阶起 -->
+        <path d="M250 540 L 390 388"/>                       <!-- 左石阶上行 -->
+        <path d="M430 368 L 1060 315"/>                      <!-- 上层回廊 -->
+        <path d="M1160 360 L 1300 575"/>                     <!-- 右石阶下行 -->
+        <path d="M1280 660 L 700 680"/>                      <!-- 主室向中轴 -->
+        <path d="M560 700 L 560 790 L 980 805 L 1030 760"/>  <!-- 石柱后下层甬道回环 -->
+        <path d="M1030 700 L 790 700"/>                       <!-- 定格壁画前 -->
+      </g>
+
+      <!-- 动线节点编号 -->
+      <g id="markers" font-family="Songti SC,serif" font-size="13" text-anchor="middle">
+        <g transform="translate(120,705)"><circle r="15" fill="#7A4B3B"/><text y="5" fill="#F4EAD4">①</text><text y="-24" fill="#4A3C34" font-size="11">入窟·大远景</text></g>
+        <g transform="translate(310,455)"><circle r="15" fill="#7A4B3B"/><text y="5" fill="#F4EAD4">②</text><text y="-24" fill="#4A3C34" font-size="11">似断还连石阶</text></g>
+        <g transform="translate(760,320)"><circle r="15" fill="#7A4B3B"/><text y="5" fill="#F4EAD4">③</text><text y="-24" fill="#4A3C34" font-size="11">高位回廊</text></g>
+        <g transform="translate(1240,470)"><circle r="15" fill="#7A4B3B"/><text y="5" fill="#F4EAD4">④</text><text y="28" fill="#4A3C34" font-size="11">石柱凹凸错觉</text></g>
+        <g transform="translate(780,805)"><circle r="15" fill="#7A4B3B"/><text y="5" fill="#F4EAD4">⑤</text><text y="30" fill="#4A3C34" font-size="11">下层甬道回环</text></g>
+        <g transform="translate(910,400)"><circle r="18" fill="#C9964B"/><text y="5" fill="#2A2018">⑥</text><text y="-26" fill="#8A4A37" font-size="12">定格·第一章壁画</text></g>
+      </g>
+
+      <!-- 阿墨（随分镜移动，剪影 + 火炬） -->
+      <g id="amo" transform="translate(120,705)">
+        <ellipse cx="0" cy="0" rx="14" ry="3" fill="#4A3C3422"/>
+        <circle id="amoTorchGlow" cx="20" cy="-36" r="60" fill="url(#torch)"/>
+        <path d="M-9 0 Q-12 -18 -2 -24 L2 -24 Q12 -18 9 0 Z" fill="#985D4C"/>
+        <circle cx="0" cy="-28" r="6" fill="#3E322A"/>
+        <line x1="11" y1="-22" x2="18" y2="-36" stroke="#5A4634" stroke-width="2"/>
+        <circle cx="19" cy="-38" r="3.4" fill="#E99A43"/>
+        <circle cx="19.5" cy="-39" r="1.6" fill="#FFE8A6"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ctrl">
+    <div class="scenes" id="scenes">
+      <button data-i="0" class="on">① 开窟大远景</button>
+      <button data-i="1">② 跟随探索</button>
+      <button data-i="2">③ 路径收束</button>
+      <button data-i="3">④ 火炬定格</button>
+      <button data-i="4">⑤ 入画触发</button>
+    </div>
+    <div class="sep"></div>
+    <button class="play" id="play">▶ 播放镜头收束</button>
+    <input type="range" id="slider" min="0" max="4" step="0.01" value="0">
+    <span id="pct" style="color:#8C7A63;min-width:74px;text-align:right">大远景</span>
+  </div>
+
+  <div class="caption">
+    <div class="box">
+      <h3 id="capTitle">① 开窟大远景<em>ZOOM 0.42</em></h3>
+      <p id="capText">镜头先铺开整座石窟：券顶菱格、上层回廊、左石阶、主室石柱、下层甬道一次入画。阿墨只是入口处一个小小光点，<strong>先建立「这是一座宏大石窟」</strong>，壁画还藏在空间深处。</p>
+    </div>
+    <div class="box">
+      <h3>纪念碑谷式空间转译<em>2D · 龟兹壁画</em></h3>
+      <p>借鉴<strong>动态不可能</strong>（火光/状态切换让石阶「突然接通」）、<strong>凹凸与遮挡错觉</strong>（石柱背面认出同一空间）、<strong>光驱动显现</strong>与「旅程线」收束；不照搬等距 3D，保留已定的 2D 横版与低饱和矿物色。</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="l-path"></i>阿墨探索动线（宏大空间 → 中轴壁画）</span>
+    <span><i class="l-focus"></i>定格焦点：第一章《鹿王森林》鹿王壁画</span>
+    <span><i class="l-arch"></i>券顶菱格 / 拱券结构</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const svg = document.getElementById('scene');
+  const amo = document.getElementById('amo');
+  const halo = document.getElementById('focusHalo');
+  const glowDiamond = document.getElementById('glowDiamond');
+  const captions = [
+    ['① 开窟大远景','ZOOM 0.42','镜头先铺开整座石窟：券顶菱格、上层回廊、左石阶、主室石柱、下层甬道一次入画。阿墨只是入口处一个小小光点，<strong>先建立「这是一座宏大石窟」</strong>，壁画还藏在空间深处。'],
+    ['② 跟随探索','ZOOM 0.56','阿墨沿似断还连的石阶上行、穿高位回廊、绕石柱进下层甬道，镜头横纵跟随，逐一揭开空间关系与「认出石柱背面」的空间记忆。'],
+    ['③ 路径收束','ZOOM 0.66','动线收束到主室中轴，飞天飘带与瀑布向两侧退后，中心鹿形壁画的轮廓开始凸显——<strong>由面到点，注意力聚拢</strong>。'],
+    ['④ 火炬定格','ZOOM 0.90','阿墨走近第一章鹿王壁画举起火炬，镜头停下；残缺鹿形在火光里泛起旧色，某个菱格微微发亮。<strong>「就是这一幅」</strong>——旅程终点。'],
+    ['⑤ 入画触发','FOCUS','按 E，壁画记忆回响，发亮的菱格化作可进入的画中世界入口——序章结束，第一章《鹿王森林》正式开始。']
+  ];
+  // 每段的 viewBox [x,y,w,h] 与阿墨位置 [x,y]
+  const keys = [
+    { vb: [-80,-60,1760,990], amo:[120,705], halo:0.22, glow:0 },
+    { vb: [180,220,1180,664], amo:[760,340], halo:0.28, glow:0 },
+    { vb: [440,270,980,551],  amo:[860,700], halo:0.42, glow:0.15 },
+    { vb: [610,360,700,394],  amo:[790,700], halo:0.7,  glow:0.65 },
+    { vb: [610,360,700,394],  amo:[790,700], halo:1.0,  glow:1.0 }
+  ];
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const capTitle = document.getElementById('capTitle');
+  const capText = document.getElementById('capText');
+  const slider = document.getElementById('slider');
+  const pct = document.getElementById('pct');
+  const btns = [...document.querySelectorAll('#scenes button')];
+  let playing = false, raf = 0;
+
+  function apply(v){
+    const i = Math.min(3, Math.floor(v)), f = v - i;
+    const a = keys[i], b = keys[Math.min(4, i+1)];
+    const t = i === 4 ? 0 : f;
+    const vb = a.vb.map((x,k) => lerp(x, b.vb[k], t));
+    svg.setAttribute('viewBox', vb.join(' '));
+    const ax = lerp(a.amo[0], b.amo[0], t), ay = lerp(a.amo[1], b.amo[1], t);
+    amo.setAttribute('transform', `translate(${ax.toFixed(1)},${ay.toFixed(1)})`);
+    halo.setAttribute('opacity', lerp(a.halo, b.halo, t).toFixed(3));
+    glowDiamond.setAttribute('opacity', lerp(a.glow, b.glow, t).toFixed(3));
+    const idx = Math.round(v);
+    btns.forEach((btn,k) => btn.classList.toggle('on', k === idx));
+    const c = captions[idx];
+    capTitle.innerHTML = c[0] + '<em>' + c[1] + '</em>';
+    capText.innerHTML = c[2];
+    pct.textContent = ['大远景','探索中','收束中','定格壁画','入画'][idx];
+  }
+  slider.addEventListener('input', () => { playing = false; apply(+slider.value); });
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    playing = false; const v = +btn.dataset.i; slider.value = v; apply(v);
+  }));
+  document.getElementById('play').addEventListener('click', () => {
+    if (playing) { playing = false; return; }
+    playing = true; slider.value = 0; apply(0);
+    let start = null;
+    const step = ts => {
+      if (!playing) return;
+      if (start == null) start = ts;
+      const p = Math.min(1, (ts - start) / 6500);
+      const v = p * 4; slider.value = v; apply(v);
+      if (p < 1) raf = requestAnimationFrame(step); else playing = false;
+    };
+    raf = requestAnimationFrame(step);
+  });
+  apply(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#211b1b">
+<link rel="icon" href="data:,">
+<title>龟兹：壁中梦 · 立体洞窟探索原型</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#211b1b;overscroll-behavior:none;touch-action:none;font-family:"Songti SC","Noto Serif SC",serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;width:100vw;height:100vh;width:100dvw;height:100dvh;object-fit:contain}
+.pad{position:absolute;inset:0;pointer-events:none}
+.group{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:12px}
+.group.left{left:max(14px,env(safe-area-inset-left))}.group.right{right:max(14px,env(safe-area-inset-right))}
+.key{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1px solid #d5c3a077;background:#2b2622aa;color:#f0e4cf;font:18px "Songti SC",serif;backdrop-filter:blur(6px)}
+.key:active{background:#6b5544cc}
+.tag{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));font:10px Georgia;letter-spacing:.18em;color:#c7b99e;background:#26251e88;border:1px solid #d5c3a055;padding:5px 12px;border-radius:14px}
+#veil{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 64% 66%,#f8e6bb 0%,#e3c28d 30%,#b08057 62%,#4a3324 100%);transition:opacity .62s ease,transform 1.05s ease;transform:scale(1)}
+#veil.show{opacity:1;transform:scale(1.18)}
+@media(orientation:landscape) and (max-width:900px){.key{width:50px;height:50px;font-size:16px}.tag{display:none}}
+</style></head><body>
+<div id="stage"><canvas id="cave" width="1280" height="720" aria-label="龟兹石窟立体洞窟探索原型"></canvas></div>
+<div id="veil" aria-hidden="true"></div>
+<div class="tag">五主室逐章点亮 · 三层空间 · 石窟总览 C</div>
+<div class="pad">
+  <div class="group left"><button class="key" data-k="left">◀</button><button class="key" data-k="right">▶</button></div>
+  <div class="group right"><button class="key" data-k="overview" style="width:46px;height:46px;font-size:13px">室</button><button class="key" data-k="action">触</button><button class="key" data-k="jump">跳</button></div>
+</div>
+<script src="game/cave_exploration/data.js"></script>
+<script src="game/cave_exploration/systems.js"></script>
+<script src="game/cave_exploration/render.js"></script>
+<script src="game/cave_exploration/game.js"></script>
+</body></html>

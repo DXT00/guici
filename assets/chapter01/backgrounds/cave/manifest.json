@@ -1,0 +1,24 @@
+{
+  "scene": "prologue-cave-main-hall",
+  "styleReference": "docs/art-assets/style-reference-guide.jpg",
+  "canvas": { "w": 1536, "h": 864, "logical": { "w": 1280, "h": 720 } },
+  "layers": [
+    { "id": "BG-CAVE-01", "name": "暖金天光与层叠峰柱远景", "file": "distant/bg_cave_01_warm_sky_peaks.png", "parallax": 0.15, "transparent": false },
+    { "id": "BG-CAVE-02", "name": "瀑布与山雾", "file": "distant/bg_cave_02_waterfall_mist.png", "parallax": 0.15, "transparent": true, "note": "从带瀑布远景抠出右侧柔化瀑布+底部水雾+山腰薄雾；整幅不透明备选底图 bg_cave_02_waterfall_vista.png 仍保留" },
+    { "id": "BG-CAVE-03", "name": "巨型半透明飞天", "file": "midground/bg_cave_03_apsara.png", "parallax": 0.35, "transparent": true },
+    { "id": "BG-CAVE-04", "name": "券顶菱格本生饰带", "file": "midground/bg_cave_04_vault_diamonds.png", "parallax": 0.35, "transparent": true, "note": "拱形券顶菱格+完整联珠下缘，拱外三角全透" },
+    { "id": "BG-CAVE-05", "name": "石壁层理与侧室拱门", "file": "midground/bg_cave_05_wall_arches.png", "parallax": 0.35, "transparent": true },
+    { "id": "BG-CAVE-06", "name": "千佛小龛壁面", "file": "midground/bg_cave_06_thousand_buddha_niches.png", "parallax": 0.35, "transparent": true },
+    { "id": "BG-CAVE-07", "name": "龟兹中心方柱窟内景（备选底图）", "file": "distant/bg_cave_07_pillar_hall.png", "parallax": 0.15, "transparent": false, "note": "整幅不透明正宗中心方柱窟内景（上宽下窄方柱+正面圆拱龛），造型合考据；因是封闭内景会盖住 01 天光，默认不叠入主画面，留作备用底图" },
+    { "id": "BG-CAVE-08", "name": "主室秋树与千佛小龛带", "file": "midground/bg_cave_08_autumn_tree.png", "parallax": 0.35, "transparent": true },
+    { "id": "BG-CAVE-09", "name": "主室地面与石板", "file": "near/bg_cave_09_floor.png", "parallax": 1.0, "transparent": true },
+    { "id": "BG-CAVE-10", "name": "左右石阶坡道", "file": "near/bg_cave_10_stairs.png", "parallax": 1.0, "transparent": true },
+    { "id": "BG-CAVE-11", "name": "上层高位回廊", "file": "near/bg_cave_11_upper_gallery.png", "parallax": 1.0, "transparent": true },
+    { "id": "BG-CAVE-12", "name": "下层隐蔽甬道", "file": "near/bg_cave_12_lower_passage.png", "parallax": 1.0, "transparent": true },
+    { "id": "BG-CAVE-13", "name": "主室石门（左/右）", "file": "near/bg_cave_13_gates.png", "parallax": 1.0, "transparent": true },
+    { "id": "BG-CAVE-14", "name": "前景遮挡方柱（左 / 右）", "file": "foreground/bg_cave_14_foreground_pillars.png", "parallax": 1.22, "transparent": true, "note": "按修订后 §3.14 龟兹方柱提示词重新生成（1536x1024→抠棋盘假透明→裁 bbox 入 1536x864，轻校暖色）；上宽下窄倒梯形、正面圆拱浅龛、无柱头柱础；运行时左右半各对齐一根前景柱；旧西方圆柱废弃稿另存 foreground/bg_cave_14_western_columns_UNUSED.png" },
+    { "id": "BG-CAVE-15", "name": "底部岩台剪影与草叶", "file": "foreground/bg_cave_15_foreground_rocks.png", "parallax": 1.22, "transparent": true },
+    { "id": "BG-CAVE-16", "name": "雾带与浮尘层", "file": "atmosphere/bg_cave_16_mist_dust.png", "parallax": 1.0, "transparent": true }
+  ],
+  "note": "全部锚定基调样板图，统一 1536x864；除 01/07 外均从假透明棋盘转真 alpha；07 为整幅备选底图；14 为正式龟兹方柱（旧西方圆柱稿废弃归档）；来源原图见 source/。"
+}

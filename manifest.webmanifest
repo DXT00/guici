@@ -2,7 +2,7 @@
   "name": "龟兹：壁中梦",
   "short_name": "壁中梦",
   "description": "龟兹壁画主题横版探索游戏",
-  "start_url": "/deer_king_chapter_demo.html",
+  "start_url": "/cave_exploration_prototype.html",
   "scope": "/",
   "display": "fullscreen",
   "display_override": [

@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#E7DABC">
+<link rel="icon" href="data:,">
+<title>龟兹：壁中梦 · 序章「拱洞穿透 × 光柱贯通」可玩原型</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#E7DABC;overscroll-behavior:none;
+    touch-action:none;font-family:"Songti SC","Noto Serif SC",serif}
+  #stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(1200px 600px at 20% 0%,#F4E9D2,#E7DABC 60%,#D8C6A4)}
+  canvas{display:block;width:100vw;height:100vh;width:100dvw;height:100dvh;object-fit:contain}
+  .pad{position:absolute;inset:0;pointer-events:none}
+  .group{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px}
+  .group.left{left:max(14px,env(safe-area-inset-left))}.group.right{right:max(14px,env(safe-area-inset-right))}
+  .key{pointer-events:auto;min-width:54px;height:54px;padding:0 12px;border-radius:27px;border:1px solid #8C7658aa;
+    background:#F2E8D0d8;color:#4A3C34;font:15px "Songti SC",serif;backdrop-filter:blur(6px);cursor:pointer}
+  .key:active{background:#BFA67F}
+  .tag{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+    font:10px Georgia;letter-spacing:.16em;color:#5C4A38;background:#F2E8D0cc;border:1px solid #C6B18A;padding:5px 12px;border-radius:14px}
+  @media(orientation:landscape) and (max-width:900px){.key{min-width:46px;height:46px;font-size:13px}.tag{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1280" height="720" aria-label="拱洞穿透与光柱贯通可玩原型"></canvas></div>
+<div class="pad">
+  <div class="group left"><button class="key" data-k="left">◀</button><button class="key" data-k="right">▶</button></div>
+  <div class="group right"><button class="key" data-k="light">光 Q</button><button class="key" data-k="action">触 E</button></div>
+</div>
+<script>
+(() => {
+"use strict";
+const D = {
+  W:1280, H:720,
+  UPPER:300, LOWER:590,           // 两层可站立地面（脚底 y）
+  BAND_TOP:300, BAND_BOTTOM:470,  // 主断层石带（灰青厚岩层，开圆拱洞）
+  ARCH:[280,640,1000],            // 左/中/右三个拱洞的 x
+  PORTAL:[0,2],                   // 左、右拱洞为可穿层门户；中拱洞对准壁画
+  CLUE_IMAGE_X:640,               // 上层图像线索（券顶观察位）
+  CLUE_COLOR_X:1140,              // 下层色彩线索（右光揭示的颜料龛）
+  MURAL_X:640,                    // 下层中心鹿王壁画
+  AMO_H:56
+};
+const c=document.getElementById('c'), g=c.getContext('2d');
+const P={azurite:'#354D67',lapis:'#34436D',malachite:'#52776C',greycyan:'#647B79',
+  ochre:'#895B45',earthred:'#985D4C',earthyellow:'#A18A67',greybrown:'#776B5B',
+  muralwhite:'#C4BBA5',ink:'#4A3C34',deep:'#2A2320',gold:'#F3DDA6'};
+function seeded(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function wash(ctx,x,y,rx,ry,col,a,rot){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.translate(x,y);if(rot)ctx.rotate(rot);
+  ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* ---------- 状态 ---------- */
+const S={
+  plane:'lower', x:170, face:1, light:0,
+  clueImage:false, clueColor:false, muralLit:false,
+  transition:null, ending:0, time:0, notice:'', noticeUntil:0,
+  cam:{zoom:1, cx:D.W/2, cy:D.H/2, tz:1, tx:D.W/2, ty:D.H/2},
+  used:new Set()
+};
+function say(msg,ms){S.notice=msg;S.noticeUntil=S.time+(ms||3200);}
+const sprites={idle:null,walk:null};
+function loadImg(src,k){const i=new Image();i.decoding='async';i.onload=()=>sprites[k]=i;i.src=src;}
+loadImg('assets/amo/idle/amo_idle.png','idle');
+loadImg('assets/amo/walk/amo_walk.png','walk');
+
+/* ---------- 输入 ---------- */
+const keys={left:false,right:false};
+let walking=false;
+function setKey(code,down){
+  if(code==='ArrowLeft'||code==='KeyA')keys.left=down;
+  else if(code==='ArrowRight'||code==='KeyD')keys.right=down;
+}
+window.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();
+  if(e.repeat){setKey(e.code,true);return;}
+  if(e.code==='KeyR'){reset();return;}
+  if(e.code==='KeyQ'){cycleLight();return;}
+  if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){interact();return;}
+  setKey(e.code,true);
+});
+window.addEventListener('keyup',e=>setKey(e.code,false));
+window.addEventListener('blur',()=>{keys.left=keys.right=false;});
+document.querySelectorAll('[data-k]').forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();
+    if(k==='action')interact();else if(k==='light')cycleLight();else keys[k]=true;});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{
+    if(k!=='action'&&k!=='light')keys[k]=false;}));
+});
+
+function reset(){
+  S.plane='lower';S.x=170;S.face=1;S.light=0;S.clueImage=false;S.clueColor=false;
+  S.muralLit=false;S.transition=null;S.ending=0;S.notice='';S.noticeUntil=0;S.used.clear();
+  S.cam={zoom:1,cx:D.W/2,cy:D.H/2,tz:1,tx:D.W/2,ty:D.H/2};
+  say('把光柱移向拱洞：光柱对准的拱洞才会接通，走进去按 E 穿层。',5200);
+}
+
+/* ---------- 光柱显形机关 ---------- */
+function cycleLight(){S.light=(S.light+1)%3;audio('light');
+  const names=['左拱洞','中拱洞（壁画）','右拱洞'];
+  say('光柱移向'+names[S.light]+'。',2200);
+}
+function audio(kind){
+  try{
+    if(!audio.ctx)audio.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const a=audio.ctx;if(a.state==='suspended')a.resume();
+    const o=a.createOscillator(),gn=a.createGain();
+    const f={light:392,portal:330,clue:523,awaken:440}[kind]||440;
+    o.type='sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(0.0001,a.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.045,a.currentTime+0.05);
+    gn.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+(kind==='awaken'?1.2:0.5));
+    o.connect(gn);gn.connect(a.destination);o.start();o.stop(a.currentTime+1.3);
+    if(kind==='awaken')[329.6,392,523.2].forEach((ff,i)=>setTimeout(()=>{
+      const oo=a.createOscillator(),gg=a.createGain();oo.type='sine';oo.frequency.value=ff;
+      gg.gain.setValueAtTime(0.0001,a.currentTime);gg.gain.exponentialRampToValueAtTime(0.04,a.currentTime+0.08);
+      gg.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+1.6);oo.connect(gg);gg.connect(a.destination);
+      oo.start();oo.stop(a.currentTime+1.7);},i*180));
+  }catch(e){}
+}
+
+/* ---------- 交互判定 ---------- */
+function nearArch(){
+  for(let i=0;i<3;i++)if(Math.abs(S.x-D.ARCH[i])<52)return i;
+  return -1;
+}
+function target(){ // 返回当前应显示的交互提示（优先级：线索/壁画 > 拱洞）
+  const y=S.plane==='upper'?D.UPPER:D.LOWER;
+  if(S.plane==='upper'&&Math.abs(S.x-D.CLUE_IMAGE_X)<62&&!S.clueImage)
+    return {type:'image',x:D.CLUE_IMAGE_X,y,title:'观察券顶菱格（图像记忆）'};
+  if(S.plane==='lower'&&Math.abs(S.x-D.CLUE_COLOR_X)<62&&!S.clueColor&&S.light===2)
+    return {type:'color',x:D.CLUE_COLOR_X,y,title:'光下显现的颜料龛（色彩记忆）'};
+  if(S.plane==='lower'&&Math.abs(S.x-D.MURAL_X)<70&&!S.muralLit)
+    return {type:'mural',x:D.MURAL_X,y,title:'点亮鹿王壁画'};
+  const ai=nearArch();
+  if(ai>=0&&D.PORTAL.includes(ai))
+    return {type:'portal',arch:ai,x:D.ARCH[ai],y,lit:S.light===ai,
+      title:S.light===ai?'沿光柱穿入拱洞':'拱洞封闭 · 需光柱对准'};
+  return null;
+}
+function interact(){
+  if(S.transition||S.ending>0)return;
+  const t=target();if(!t){audio('clue');return;}
+  if(t.type==='image'){
+    S.clueImage=true;S.used.add('image');audio('clue');
+    say('高处看清券顶菱格本生故事，与中心壁画遥相呼应——获得「图像记忆」。',4200);return;
+  }
+  if(t.type==='color'){
+    S.clueColor=true;S.used.add('color');audio('clue');
+    say('光柱照出的凹龛里残留石绿与土红颜料——获得「色彩记忆」。',4200);return;
+  }
+  if(t.type==='mural'){
+    if(!S.clueImage||!S.clueColor){
+      const miss=[];if(!S.clueImage)miss.push('高处的图像记忆');if(!S.clueColor)miss.push('右光下的色彩记忆');
+      say('壁画仍残缺：还需'+miss.join('与')+'，并让光柱对准中拱洞。',4600);return;
+    }
+    if(S.light!==1){say('让光柱对准中拱洞，光才能贯通壁画。',3600);return;}
+    S.muralLit=true;S.ending=0.01;audio('awaken');
+    // 镜头收束定格到壁画
+    S.cam.tx=D.MURAL_X+40;S.cam.ty=480;S.cam.tz=1.48;
+    say('第一章 ·《鹿王森林》壁画苏醒：石青、石绿、土红归来，鹿影微微呼吸，菱格亮起可入画的入口。',7000);
+    return;
+  }
+  if(t.type==='portal'){
+    if(!t.lit){audio('clue');
+      say('光柱未至，这座拱洞仍是实心石壁。按 Q 把光柱移到此处。',3600);return;}
+    const from=S.plane,to=from==='lower'?'upper':'lower';
+    S.transition={t:0,from,to,arch:t.arch};audio('portal');
+    say(to==='upper'?'穿过拱洞，来到断层之上的高位回廊。':'穿过拱洞，落回断层之下的主室。',3000);
+  }
+}
+
+/* ---------- 更新 ---------- */
+let last=0;
+function update(dt){
+  S.time+=dt/60;
+  if(S.transition){
+    S.transition.t+=dt/60/0.72;
+    if(S.transition.t>=1){
+      S.plane=S.transition.to;S.x=D.ARCH[S.transition.arch];S.transition=null;
+    }
+  }else if(S.ending===0){
+    const a=(keys.right?1:0)-(keys.left?1:0);
+    walking=a!==0;
+    if(a)S.face=a;
+    S.x=Math.max(60,Math.min(1220,S.x+a*3.6*dt));
+  }
+  if(S.ending>0&&S.ending<1)S.ending=Math.min(1,S.ending+dt/60/1.8);
+  if(S.notice&&S.time>S.noticeUntil)S.notice='';
+  // 镜头过渡
+  const cam=S.cam,k=Math.min(1,0.05*dt);
+  if(S.transition){cam.tz=1.08;cam.tx=D.W/2;cam.ty=D.H/2;}
+  cam.zoom+=(cam.tz-cam.zoom)*k;cam.cx+=(cam.tx-cam.cx)*k;cam.cy+=(cam.ty-cam.cy)*k;
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  g.clearRect(0,0,D.W,D.H);
+  g.fillStyle='#E7D6B4';g.fillRect(0,0,D.W,D.H);
+  g.save();
+  g.translate(D.W/2,D.H/2);g.scale(S.cam.zoom,S.cam.zoom);g.translate(-S.cam.cx,-S.cam.cy);
+
+  drawBackdrop();
+  drawLightWallAndPillars();
+  drawVault();
+  drawUpperGallery();
+  drawFaultBand();
+  drawLowerHall();
+  drawLightShaft();
+  drawClueNodes();
+  drawAmo();
+  drawHint();
+
+  g.restore();
+  // 穿层淡入淡出
+  if(S.transition){
+    const t=S.transition.t, a=t<0.5?t*2:(1-t)*2;
+    g.fillStyle='rgba(247,236,208,'+(a*0.55)+')';g.fillRect(0,0,D.W,D.H);
+  }
+  drawHUD();
+  if(S.notice&&S.ending<1)drawNotice();
+  if(S.ending>=1)drawEnding();
+}
+
+function drawBackdrop(){
+  const gr=g.createLinearGradient(0,0,0,D.H);
+  gr.addColorStop(0,'#F4E9D0');gr.addColorStop(0.5,'#E8D6B4');gr.addColorStop(1,'#D2BB96');
+  g.fillStyle=gr;g.fillRect(-120,-120,D.W+240,D.H+240);
+  // 远山入雾（宏大空灵）
+  const hill=(by,amp,col,a,seed,step)=>{g.save();g.globalAlpha=a;g.fillStyle=col;g.beginPath();
+    g.moveTo(-120,by+400);g.lineTo(-120,by);let x=-120,i=0;
+    while(x<D.W+120){const w=step*(0.72+seeded(i+seed)*0.6),h=amp*(0.55+seeded(i*3+seed)*0.75),nx=x+w;
+      g.bezierCurveTo(x+w*0.16,by-h*0.45,x+w*0.3,by-h,x+w*0.5,by-h);
+      g.bezierCurveTo(x+w*0.7,by-h,x+w*0.86,by-h*0.5,nx,by-amp*0.06);x=nx;i++;}
+    g.lineTo(D.W+120,by+400);g.closePath();g.fill();g.restore();};
+  hill(210,120,'#C6CABB',0.42,11,420);
+  hill(260,110,'#A6B7AC',0.45,37,380);
+  // 远飞天（淡）
+  g.save();g.globalAlpha=0.16;g.translate(990,120);g.scale(0.6,0.6);
+  g.strokeStyle=P.malachite;g.lineWidth=24;g.lineCap='round';
+  g.beginPath();g.moveTo(-200,-30);g.bezierCurveTo(-60,-140,120,-120,260,-20);g.stroke();
+  g.fillStyle=P.earthred;g.beginPath();g.ellipse(20,-10,30,44,-0.3,0,7);g.fill();
+  g.fillStyle='#DCB88E';g.beginPath();g.arc(-20,-58,18,0,7);g.fill();g.restore();
+  // 瀑布
+  g.save();g.globalAlpha=0.42;
+  const wg=g.createLinearGradient(0,60,0,300);wg.addColorStop(0,'rgba(246,239,220,0)');
+  wg.addColorStop(0.2,'rgba(246,239,220,0.9)');wg.addColorStop(1,'rgba(246,239,220,0.2)');
+  g.fillStyle=wg;g.fillRect(1160,60,36,240);g.restore();
+}
+
+function drawLightWallAndPillars(){
+  // 浅色墙面（远）
+  g.fillStyle='#EDE0C2';g.fillRect(0,80,D.W,D.LOWER-80);
+  [110,440,840,1170].forEach((x,i)=>{g.fillStyle=i%2?'#E4D2AC':'#F3E4BE';g.globalAlpha=0.5;
+    g.fillRect(x,80,38,D.LOWER-80);});g.globalAlpha=1;
+  // 深色壁柱（近，前后穿插，深灰褐派生）
+  const dp=g.createLinearGradient(0,0,1,0);
+  [190,470,810,1090].forEach(x=>{
+    const gr=g.createLinearGradient(x,0,x+54,0);
+    gr.addColorStop(0,'#332E30');gr.addColorStop(0.45,'#463E40');gr.addColorStop(1,'#2A2628');
+    g.fillStyle=gr;g.fillRect(x,80,54,D.LOWER-80);
+    g.fillStyle='#A18A67';g.fillRect(x-6,80,66,10);g.fillRect(x-6,D.LOWER-10,66,10);
+  });
+  // 千佛小龛
+  g.save();g.globalAlpha=0.42;g.fillStyle=P.ochre;
+  [350,930].forEach(x=>{g.beginPath();g.moveTo(x-14,180);g.lineTo(x-14,155);g.quadraticCurveTo(x,142,x+14,155);
+    g.lineTo(x+14,180);g.closePath();g.strokeStyle=P.ochre;g.lineWidth=1.5;g.stroke();
+    g.beginPath();g.arc(x,162,4,0,7);g.fill();g.beginPath();g.ellipse(x,174,7,8,0,0,7);g.fill();});
+  g.restore();
+}
+
+function drawVault(){
+  g.strokeStyle='#776B5B';g.lineWidth=14;g.lineCap='round';
+  g.beginPath();g.moveTo(80,96);g.quadraticCurveTo(D.W/2,-26,D.W-80,96);g.stroke();
+  g.strokeStyle='#E6D5B4';g.lineWidth=4;g.stroke();
+  // 菱格
+  g.save();g.globalAlpha=0.78;g.strokeStyle='#A18A67';g.lineWidth=1.8;
+  const cols=[P.earthred,P.malachite,P.azurite,P.earthyellow,P.ochre];
+  for(let i=0;i<9;i++){const x=200+i*110,y=52-Math.sin((x/D.W)*Math.PI)*44;
+    g.beginPath();g.moveTo(x,y-15);g.lineTo(x+15,y);g.lineTo(x,y+15);g.lineTo(x-15,y);g.closePath();g.stroke();
+    if(i%2===0){g.fillStyle=cols[i%cols.length];g.globalAlpha=0.35;
+      g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y);g.lineTo(x,y+9);g.lineTo(x-9,y);g.closePath();g.fill();g.globalAlpha=0.78;}
+  }
+  // 天井光口（随光柱移动）
+  const lx=D.ARCH[S.light];
+  g.fillStyle='#F8ECCB';g.globalAlpha=0.95;g.fillRect(lx-46,6,92,26);
+  g.strokeStyle='#A18A67';g.lineWidth=2;g.strokeRect(lx-46,6,92,26);
+  g.restore();
+  // 悬垂三角
+  g.save();g.globalAlpha=0.5;g.strokeStyle=P.malachite;g.fillStyle=P.malachite;g.lineWidth=1.4;
+  for(let i=0;i<7;i++){const x=540+i*34,h=22+seeded(i*4)*40;
+    g.beginPath();g.moveTo(x,32);g.lineTo(x,32+h);g.stroke();
+    g.beginPath();g.moveTo(x-6,32+h);g.lineTo(x,32+h+14);g.lineTo(x+6,32+h);g.closePath();g.fill();}
+  g.restore();
+}
+
+function drawUpperGallery(){
+  // L1 回廊地面（断层石带顶面）
+  g.fillStyle='#DEC9A4';g.fillRect(0,D.UPPER,D.W,14);
+  g.fillStyle='#F0E1BD';g.fillRect(0,D.UPPER-4,D.W,6);
+  // 矮栏
+  g.fillStyle='rgba(176,152,120,0.62)';g.fillRect(0,D.UPPER-44,D.W,20);
+  g.fillStyle='rgba(226,204,164,0.85)';g.fillRect(0,D.UPPER-48,D.W,6);
+  g.fillStyle='rgba(150,128,96,0.72)';
+  for(let x=30;x<D.W;x+=130)g.fillRect(x,D.UPPER-48,10,48);
+}
+
+function drawFaultBand(){
+  const y=D.BAND_TOP,h=D.BAND_BOTTOM-D.BAND_TOP;
+  // 断层石带本体（灰青厚岩层）
+  const gr=g.createLinearGradient(0,y,0,y+h);
+  gr.addColorStop(0,'#7B8C84');gr.addColorStop(0.5,'#647B79');gr.addColorStop(1,'#4E605D');
+  g.fillStyle=gr;g.fillRect(0,y,D.W,h);
+  g.fillStyle='#9FB0A8';g.fillRect(0,y,D.W,7);
+  // 裂纹
+  g.save();g.strokeStyle='#3C4B47';g.lineWidth=1.8;g.globalAlpha=0.8;
+  for(let i=0;i<9;i++){const x=90+i*140;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x-12,y+34);g.lineTo(x+14,y+72);g.lineTo(x-4,y+h);g.stroke();}
+  g.restore();
+  // 三个圆拱洞：洞口透出「另一层」的错位光景
+  const archW=64, archTop=D.BAND_TOP+34, archBot=D.BAND_BOTTOM;
+  for(let i=0;i<3;i++){
+    const x=D.ARCH[i],lit=S.light===i;
+    g.save();
+    g.beginPath();g.moveTo(x-archW,archBot);g.lineTo(x-archW,archTop);
+    g.arc(x,archTop,archW,Math.PI,0);g.lineTo(x+archW,archBot);g.closePath();
+    // 洞内：透出明光（接通）或暗石（封闭）
+    const ig=g.createLinearGradient(0,archTop-archW,0,archBot);
+    if(lit){ig.addColorStop(0,'#FBF1D4');ig.addColorStop(1,'#E7C98E');}
+    else {ig.addColorStop(0,'#B9C7BE');ig.addColorStop(1,'#8FA39A');}
+    g.fillStyle=ig;g.fill();
+    g.clip();
+    if(lit){
+      // 洞内纵深：错位的小台阶与远光（动态不可能错觉）
+      g.fillStyle='rgba(255,244,214,0.5)';g.fillRect(x-20,archTop-archW,40,archBot-archTop+archW);
+      g.strokeStyle='rgba(137,91,69,0.45)';g.lineWidth=2;
+      for(let k=0;k<4;k++){const yy=archTop+8+k*30;g.beginPath();g.moveTo(x-46,yy);g.lineTo(x+46,yy);g.stroke();}
+    }else{
+      // 未接通：石缝暗示实心
+      g.strokeStyle='#6E7F78';g.lineWidth=2;
+      for(let k=0;k<4;k++){g.beginPath();g.moveTo(x-archW,archTop+k*34);g.lineTo(x+archW,archTop+12+k*34);g.stroke();}
+    }
+    g.restore();
+    // 拱洞描边
+    g.beginPath();g.moveTo(x-archW,archBot);g.lineTo(x-archW,archTop);
+    g.arc(x,archTop,archW,Math.PI,0);g.lineTo(x+archW,archBot);
+    g.strokeStyle=lit?'#C9964B':'#3E514C';g.lineWidth=lit?5:4;g.stroke();
+    g.beginPath();g.moveTo(x-archW+10,archBot);g.lineTo(x-archW+10,archTop);
+    g.arc(x,archTop,archW-10,Math.PI,0);g.lineTo(x+archW-10,archBot);
+    g.strokeStyle='#C4BBA5';g.globalAlpha=0.6;g.lineWidth=1.6;g.stroke();g.globalAlpha=1;
+  }
+}
+
+function drawLowerHall(){
+  // 主室地面
+  g.fillStyle='#C2A87F';g.fillRect(0,D.LOWER,D.W,D.H-D.LOWER+60);
+  g.fillStyle='#E8D6B0';g.fillRect(0,D.LOWER-4,D.W,7);
+  g.strokeStyle='#B49E7C';g.lineWidth=1.2;g.globalAlpha=0.55;
+  for(let x=60;x<D.W;x+=90){g.beginPath();g.moveTo(x,D.LOWER+4);g.lineTo(x-10,D.LOWER+34);g.stroke();}
+  g.globalAlpha=1;
+  // 中心鹿王壁画（下层后墙）
+  drawMural(430,352,420,210);
+  // 底层 L5 暗甬道带
+  g.fillStyle='#5A4B3D';g.fillRect(0,660,D.W,60);
+  g.fillStyle='#3F342A';g.fillRect(0,660,D.W,10);
+  g.strokeStyle='#A18A67';g.lineWidth=2;g.globalAlpha=0.5;
+  for(let x=120;x<D.W;x+=280){g.beginPath();g.moveTo(x-40,720);g.lineTo(x-40,694);
+    g.quadraticCurveTo(x,672,x+40,694);g.lineTo(x+40,720);g.stroke();}
+  g.globalAlpha=1;
+}
+
+function drawMural(x,y,w,h){
+  const lit=S.muralLit;
+  g.save();g.translate(x,y);
+  // 龛楣
+  g.fillStyle=lit?'#6A5647':'#5A4B41';
+  g.beginPath();g.moveTo(-14,20);g.quadraticCurveTo(w/2,-44,w+14,20);g.lineTo(w+14,h+12);g.lineTo(-14,h+12);g.closePath();g.fill();
+  g.strokeStyle=lit?'#E7C98E':'#8C785F';g.lineWidth=3;g.stroke();
+  // 墙面
+  const wg=g.createLinearGradient(0,0,0,h);
+  wg.addColorStop(0,lit?'#E6D4AE':'#CFC0A2');wg.addColorStop(1,lit?'#B09A76':'#A69476');
+  g.fillStyle=wg;g.fillRect(0,0,w,h);
+  // 菱格边框
+  g.strokeStyle=lit?'#A18A67':'#8A755C';g.lineWidth=2;g.globalAlpha=0.8;
+  g.strokeRect(12,12,w-24,h-24);
+  for(let i=0;i<7;i++){const gx=16+i*((w-32)/7),s=(w-32)/14;
+    g.beginPath();g.moveTo(gx,12);g.lineTo(gx+s,26);g.lineTo(gx,40);g.lineTo(gx-s,26);g.closePath();g.stroke();}
+  g.globalAlpha=1;
+  // 山
+  g.globalAlpha=lit?0.9:0.32;
+  g.fillStyle=lit?P.azurite:'#7A7060';
+  g.beginPath();g.moveTo(16,h-42);g.quadraticCurveTo(w*0.22,h*0.42,w*0.42,h*0.62);
+  g.quadraticCurveTo(w*0.65,h*0.3,w-16,h-42);g.closePath();g.fill();
+  g.fillStyle=lit?P.greycyan:'#867B69';
+  g.beginPath();g.moveTo(16,h-42);g.quadraticCurveTo(w*0.35,h*0.58,w*0.58,h*0.7);
+  g.quadraticCurveTo(w*0.8,h*0.48,w-16,h-42);g.closePath();g.fill();
+  // 鹿（朝右）
+  g.save();g.translate(w*0.52,h*0.68);g.scale(0.95,0.95);
+  g.globalAlpha=lit?1:0.4;
+  g.fillStyle=lit?P.earthred:'#9A8B74';
+  g.beginPath();g.ellipse(0,-12,48,22,-0.06,0,7);g.fill();
+  g.beginPath();g.ellipse(40,-38,14,24,0.35,0,7);g.fill();
+  g.beginPath();g.ellipse(52,-52,10,8,-0.15,0,7);g.fill();
+  g.strokeStyle=lit?P.lapis:'#6E6053';g.lineWidth=5;g.lineCap='round';
+  for(const lx of [-28,-12,18,34]){g.beginPath();g.moveTo(lx,4);g.lineTo(lx-2,40);g.stroke();}
+  g.lineWidth=3.5;g.strokeStyle=lit?'#D9B978':'#8C7C69';
+  g.beginPath();g.moveTo(46,-68);g.lineTo(36,-98);g.lineTo(22,-112);
+  g.moveTo(36,-98);g.lineTo(52,-120);g.moveTo(56,-66);g.lineTo(68,-92);g.lineTo(80,-104);g.stroke();
+  g.restore();
+  // 飞天（回响）
+  if(lit){g.globalAlpha=0.75;g.strokeStyle=P.muralWhite;g.lineWidth=2.6;g.lineCap='round';
+    const fx=w*0.2,fy=h*0.26;
+    g.beginPath();g.moveTo(fx-32,fy);g.quadraticCurveTo(fx,fy-26,fx+34,fy-6);g.stroke();
+    g.fillStyle=P.earthRed;g.beginPath();g.ellipse(fx,fy-5,9,12,-0.3,0,7);g.fill();
+    g.fillStyle=P.lapis;g.beginPath();g.arc(fx-3,fy-20,6,0,7);g.fill();
+    // 发光菱格（入画入口）
+    const pulse=0.6+0.35*Math.sin(S.time*3);
+    g.globalAlpha=pulse;
+    g.fillStyle='#F5DCA0';g.beginPath();g.moveTo(w-58,h*0.42);g.lineTo(w-38,h*0.42-11);
+    g.lineTo(w-18,h*0.42);g.lineTo(w-38,h*0.42+11);g.closePath();g.fill();
+    wash(g,w-38,h*0.42,28,28,'#F8E6B4',0.22);
+    // 光尘
+    for(let i=0;i<16;i++)wash(g,20+seeded(i*9)*(w-40),16+seeded(i*17)*(h-32)+Math.sin(S.time+i)*4,
+      2,2,P.muralWhite,0.25+0.15*Math.sin(S.time*2+i));
+  }
+  g.restore();
+}
+
+function drawLightShaft(){
+  const x=D.ARCH[S.light];
+  const strong=S.light===1&&S.muralLit;
+  g.save();
+  const lg=g.createLinearGradient(x,0,x,D.LOWER+10);
+  lg.addColorStop(0,'rgba(250,236,196,0.62)');
+  lg.addColorStop(0.5,'rgba(246,224,168,0.34)');
+  lg.addColorStop(1,'rgba(246,224,168,0.06)');
+  g.fillStyle=lg;g.fillRect(x-34,24,68,D.LOWER-24);
+  g.fillStyle='rgba(255,246,216,0.42)';g.fillRect(x-12,24,24,D.LOWER-24);
+  wash(g,x,D.LOWER-2,58,10,'rgba(247,224,164,0.4)',1);
+  if(strong)wash(g,x,470,120,60,'rgba(250,232,180,0.25)',1);
+  g.restore();
+}
+
+function drawClueNodes(){
+  // 上层图像线索：券顶观察位
+  if(!S.clueImage){
+    const x=D.CLUE_IMAGE_X,y=D.UPPER;
+    g.save();g.globalAlpha=0.85;
+    g.fillStyle=P.muralwhite;g.beginPath();g.moveTo(x,y-58);g.lineTo(x+12,y-40);g.lineTo(x,y-22);g.lineTo(x-12,y-40);g.closePath();g.fill();
+    g.strokeStyle=P.earthYellow;g.lineWidth=2;g.stroke();
+    g.restore();
+  }
+  // 下层色彩线索：右光揭示的颜料龛
+  const cx=D.CLUE_COLOR_X,cy=D.LOWER,shown=S.light===2;
+  g.save();
+  g.fillStyle=shown?'#E6D4AE':'#8A7A60';g.globalAlpha=shown?0.95:0.45;
+  g.beginPath();g.moveTo(cx-36,cy);g.lineTo(cx-36,cy-72);g.quadraticCurveTo(cx,cy-104,cx+36,cy-72);g.lineTo(cx+36,cy);g.closePath();g.fill();
+  g.strokeStyle=shown?P.earthYellow:'#6E6053';g.lineWidth=2.5;g.stroke();
+  if(shown&&!S.clueColor){
+    wash(g,cx-12,cy-46,12,8,P.malachite,0.85);wash(g,cx+12,cy-46,12,8,P.earthRed,0.85);
+    wash(g,cx,cy-60,10,7,P.lapis,0.8);
+  }
+  g.restore();
+}
+
+function drawAmo(){
+  const y=S.plane==='upper'?D.UPPER:D.LOWER;
+  let x=S.x,scale=1,alpha=1;
+  if(S.transition){
+    const t=S.transition.t;
+    scale=t<0.5?1-t*1.2:0.4+(t-0.5)*1.2;
+    alpha=t<0.5?1-t*1.6:(t-0.5)*1.6;
+  }
+  const dh=D.AMO_H,dw=dh*0.5;
+  g.save();g.globalAlpha=Math.max(0,Math.min(1,alpha));
+  g.translate(x,y);g.scale(S.face*scale,scale);
+  wash(g,0,1,dw*0.6,3,'rgba(74,60,52,0.25)',1);
+  const sheet=walking?sprites.walk:sprites.idle;
+  let drawn=false;
+  if(sheet&&sheet.complete&&sheet.naturalWidth>=6*288){
+    const idx=Math.floor(S.time*(walking?8:3))%6;
+    g.drawImage(sheet,idx*288,0,288,576,-dw/2,-dh,dw,dh);drawn=true;
+  }
+  if(!drawn){
+    g.fillStyle=P.earthred;g.beginPath();g.ellipse(0,-dh*0.42,dw*0.28,dh*0.34,0,0,7);g.fill();
+    g.fillStyle=P.malachite;g.beginPath();g.arc(0,-dh*0.84,dw*0.22,0,7);g.fill();
+  }
+  // 火炬
+  const fx=dw*0.4,fy=-dh*0.66+Math.sin(S.time*11)*1.4;
+  g.strokeStyle='#65472F';g.lineWidth=2;g.beginPath();g.moveTo(fx-2,fy+12);g.lineTo(fx,fy);g.stroke();
+  g.fillStyle='#E99A43';g.beginPath();g.arc(fx,fy-2,3.6,0,7);g.fill();
+  g.fillStyle='#FFE8A6';g.beginPath();g.arc(fx,fy-3,1.7,0,7);g.fill();
+  g.restore();
+}
+
+function drawHint(){
+  const t=target();if(!t||S.transition||S.ending>0)return;
+  const txt='[E] '+t.title;
+  g.save();g.font='13px "Songti SC",serif';
+  const tw=g.measureText(txt).width+24,bx=t.x-tw/2,by=t.y-118;
+  g.fillStyle='#2A241EE8';rr(g,bx,by,tw,30,15);g.fill();
+  g.strokeStyle=t.lit===false?'#8C7C69':'#E7C98E';g.lineWidth=1.2;g.stroke();
+  g.fillStyle='#F0E4CF';g.fillText(txt,bx+12,by+20);
+  wash(g,t.x,t.y-16,16,8,t.lit===false?'#8C7C69':'#F0D494',0.35+0.15*Math.sin(S.time*3));
+  g.restore();
+}
+
+function drawHUD(){
+  g.save();
+  // 左上信息板
+  g.fillStyle='#2A241EDB';rr(g,16,14,356,86,9);g.fill();
+  g.strokeStyle='#D5C3A066';g.lineWidth=1;g.stroke();
+  g.fillStyle='#F0E4CF';g.font='14px "Songti SC",serif';
+  g.fillText('序章 · 拱洞穿透 × 光柱贯通',30,38);
+  g.fillStyle='#C7B99E';g.font='11.5px system-ui,sans-serif';
+  const plane=S.plane==='upper'?'断层之上 · 高位回廊':'断层之下 · 主室';
+  g.fillText(`所在：${plane}　光柱：${['左','中','右'][S.light]}拱洞`,30,60);
+  g.fillText(`图像记忆 ${S.clueImage?'✓':'·'}　色彩记忆 ${S.clueColor?'✓':'·'}　壁画 ${S.muralLit?'已苏醒':'残缺'}`,30,82);
+  // 右上操作
+  g.textAlign='right';g.font='11px system-ui,sans-serif';g.fillStyle='#5C4A38';
+  g.fillText('← → 行走　E 互动/穿层　Q 移动光柱　R 重置',D.W-20,32);
+  // 光柱选择器（右上按钮，操作说明移下避免重叠）
+  const labels=['左拱洞','中·壁画','右拱洞'],bx=D.W-278;
+  for(let i=0;i<3;i++){
+    const on=S.light===i;
+    g.fillStyle=on?'#B08A46':'#F2E8D0cc';rr(g,bx+i*88,44,80,26,13);g.fill();
+    g.strokeStyle=on?'#B08A46':'#A18A67';g.lineWidth=1;g.stroke();
+    g.fillStyle=on?'#F5EAD4':'#5C4A38';g.font='11px "Songti SC",serif';g.textAlign='center';
+    g.fillText(labels[i],bx+i*88+40,61);
+  }
+  g.restore();
+}
+
+function drawNotice(){
+  const a=Math.min(1,(S.noticeUntil-S.time)/0.5);
+  g.save();g.globalAlpha=a;g.font='13.5px "Songti SC",serif';
+  const w=Math.min(760,g.measureText(S.notice).width+44);
+  g.fillStyle='#2A241EEC';rr(g,(D.W-w)/2,D.H-96,w,42,9);g.fill();
+  g.strokeStyle='#D5C3A088';g.lineWidth=1;g.stroke();
+  g.fillStyle='#F0E4CF';g.textAlign='center';g.fillText(S.notice,D.W/2,D.H-69);
+  g.restore();
+}
+function drawEnding(){
+  g.save();
+  // 不压住苏醒的壁画：只压暗底部，卡片落在画面下方
+  const w=600,h=126,x=(D.W-w)/2,y=D.H-h-24;
+  const bg=g.createLinearGradient(0,y-70,0,D.H);
+  bg.addColorStop(0,'rgba(42,36,28,0)');bg.addColorStop(1,'rgba(42,36,28,0.55)');
+  g.fillStyle=bg;g.fillRect(0,y-70,D.W,h+94);
+  g.fillStyle='#F2E8D0ef';rr(g,x,y,w,h,12);g.fill();
+  g.strokeStyle='#A18A67';g.lineWidth=1.8;g.stroke();
+  g.textAlign='center';g.fillStyle='#3E322A';g.font='18px "Songti SC",serif';
+  g.fillText('第一章 ·《鹿王森林》壁画苏醒',D.W/2,y+32);
+  g.fillStyle='#6E5C48';g.font='12.5px "Songti SC",serif';
+  g.fillText('光柱贯通菱格，残缺鹿形重披石青、石绿与土红，飞天浮现，森林轻轻呼吸。',D.W/2,y+60);
+  g.fillStyle='#8A4A37';g.font='12.5px "Songti SC",serif';
+  g.fillText('发亮的菱格已化作入口——按 R 重玩。',D.W/2,y+88);
+  g.restore();
+}
+
+// 点击光柱选择器
+c.addEventListener('pointerdown',e=>{
+  if(S.ending>0){if(e){} return;}
+  const rect=c.getBoundingClientRect();
+  const x=(e.clientX-rect.left)/rect.width*D.W, y=(e.clientY-rect.top)/rect.height*D.H;
+  if(y>=40&&y<=72&&x>=D.W-278&&x<=D.W-14){
+    const i=Math.floor((x-(D.W-278))/88);
+    if(i>=0&&i<3&&i!==S.light){S.light=i;audio('light');
+      say('光柱移向'+['左拱洞','中拱洞（壁画）','右拱洞'][i]+'。',2200);}
+  }
+});
+
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);c.width=D.W*dpr;c.height=D.H*dpr;
+  g.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',resize);resize();
+
+function loop(now){const dt=Math.min(2.5,(now-last)/16.67||1);last=now;update(dt);render();requestAnimationFrame(loop);}
+reset();requestAnimationFrame(loop);
+
+window.__archProto={S,D,target,interact,cycleLight,reset,
+  moveTo(x){S.x=x;},setLight(i){S.light=i;},
+  getState(){return {plane:S.plane,x:S.x,light:S.light,clueImage:S.clueImage,
+    clueColor:S.clueColor,muralLit:S.muralLit,ending:S.ending,transition:S.transition,
+    target:target()?target().type:null};}};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>序章 · 龟兹石窟主室 示意图</title>
+<style>
+  :root{
+    --paper:#EFE3C8; --paper-deep:#E3D3B2; --ink:#4A3C34; --muted:#7C6A56;
+    --azurite:#354D67; --lapis:#34436D; --malachite:#52776C; --greycyan:#647B79;
+    --ochre:#895B45; --earthred:#985D4C; --earthyellow:#A18A67; --greyumber:#776B5B;
+    --muralwhite:#C4BBA5; --stone:#B79E78;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#E7DABC;color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif}
+  body{
+    background-image:
+      radial-gradient(1200px 500px at 20% 0%, #F3E8D0 0%, #E7DABC 55%, #DCCBA8 100%);
+    min-height:100vh;padding:22px 20px 40px;
+  }
+  header{max-width:1240px;margin:0 auto 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  h1{font-size:22px;font-weight:500;letter-spacing:.12em;margin:0;color:#3E322A}
+  h1 small{display:block;font-size:11px;letter-spacing:.22em;color:var(--muted);font-weight:400;margin-top:6px}
+  .toggle{border:1px solid #A18A6799;background:#EFE3C8;color:#4A3C34;border-radius:999px;
+    padding:7px 16px;font:13px "Songti SC",serif;letter-spacing:.08em;cursor:pointer;transition:.25s}
+  .toggle:hover{background:#F6EDD8}
+  .toggle .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#776B5B;margin-right:8px;vertical-align:1px;transition:.25s}
+  body.echo .toggle .dot{background:#C9964B;box-shadow:0 0 8px #C9964B88}
+
+  .sheet{max-width:1240px;margin:0 auto;background:#F2E8D0;border:1px solid #C6B18A;
+    border-radius:14px;padding:8px 10px 2px;box-shadow:0 18px 50px #6b5a3f33, inset 0 0 0 1px #fff4;
+    position:relative;overflow:hidden}
+  .sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(#8a7a5f22 1px, transparent 1px);background-size:5px 5px}
+  svg{display:block;width:100%;height:auto}
+
+  .node{cursor:pointer}
+  .node .halo{opacity:.0;transition:.25s}
+  .node:hover .halo,.node.active .halo{opacity:1}
+  .node text{font-size:13px;fill:#F4EAD4;pointer-events:none}
+  .node circle.core{transition:.25s}
+  .node:hover circle.core{fill:#985D4C}
+
+  .reveal{opacity:.22;transition:opacity .6s}
+  body.echo .reveal{opacity:1}
+  .gold-deer{opacity:.3;transition:opacity .6s}
+  body.echo .gold-deer{opacity:1}
+  .echo-glow{opacity:0;transition:opacity .6s}
+  body.echo .echo-glow{opacity:1}
+
+  .legend{max-width:1240px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
+    font:12px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#5f4f3e}
+  .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+  .lg-a{width:30px;height:0;border-top:2.5px dashed var(--azurite)}
+  .lg-b{width:30px;height:0;border-top:2.5px dashed var(--ochre)}
+  .lg-n{width:11px;height:11px;border-radius:50%;background:#7A4B3B}
+  .lg-r{width:14px;height:14px;border:1px solid #A18A67;background:#E6D7B8}
+
+  .cards{max-width:1240px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#F2E8D0cc;border:1px solid #C6B18A;border-radius:10px;padding:14px 16px}
+  .card h3{margin:0 0 8px;font-size:14px;letter-spacing:.12em;color:#3E322A}
+  .card h3 span{font:11px Georgia,serif;letter-spacing:.14em;color:var(--muted);margin-left:8px}
+  .card p{margin:0;font-size:12.5px;line-height:1.75;color:#5b4a3a}
+  .card em{font-style:normal;color:#8a4a37}
+
+  .tip{position:fixed;z-index:20;pointer-events:none;max-width:280px;background:#2A241Ef2;color:#F2E7D2;
+    border:1px solid #C4BBA5aa;border-radius:8px;padding:10px 13px;font:12.5px/1.7 "Songti SC",serif;
+    box-shadow:0 10px 26px #0006;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+  .tip.show{opacity:1;transform:translateY(0)}
+  .tip b{display:block;font-weight:500;letter-spacing:.08em;color:#F0D9A8;margin-bottom:2px}
+  @media(max-width:860px){.cards{grid-template-columns:1fr}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>序章 · 龟兹石窟主室「一室三层 · 两条回环」
+    <small>PROLOGUE · CAVE SECTION SCHEMATIC · 二维剖面示意（非比例）</small></h1>
+  <button class="toggle" id="stateBtn" type="button"><span class="dot"></span><span id="stateLabel">现实状态 · 点击看记忆回响</span></button>
+</header>
+
+<div class="sheet">
+<svg viewBox="0 0 1400 980" role="img" aria-label="龟兹石窟主室三层剖面示意图">
+  <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9DCBE"/><stop offset="1" stop-color="#D9C7A2"/>
+    </linearGradient>
+    <linearGradient id="gMural" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EADCB9"/><stop offset="1" stop-color="#D8C29B"/>
+    </linearGradient>
+    <linearGradient id="gLower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CDB893"/><stop offset="1" stop-color="#B49B75"/>
+    </linearGradient>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#354D67" stroke-width="1.6"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#895B45" stroke-width="1.6"/>
+    </marker>
+  </defs>
+
+  <!-- 纸底 -->
+  <rect x="8" y="8" width="1384" height="964" rx="10" fill="none" stroke="#C9B58E" stroke-width="1"/>
+
+  <!-- ===================== 山体剖面底 ===================== -->
+  <path d="M60 628 Q 92 616 130 622 L 1290 622 Q 1322 616 1340 628 L 1340 940 L 60 940 Z"
+        fill="#CDB58D" opacity=".55"/>
+  <path d="M60 628 Q 92 616 130 622 L 1290 622 Q 1322 616 1340 628" fill="none" stroke="#B29A76" stroke-width="2"/>
+
+  <!-- ===================== 券顶大拱 + 菱格本生 ===================== -->
+  <path d="M316 392 Q 700 140 1100 392" fill="none" stroke="#B49B75" stroke-width="12" stroke-linecap="round" opacity=".95"/>
+  <path d="M316 392 Q 700 140 1100 392" fill="none" stroke="#E6D5B4" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <!-- 沿拱弧的菱格（示意 9 格，手绘不等距） -->
+  <g id="vaultDiamonds" fill="none" stroke="#A18A67" stroke-width="1.8">
+    <path d="M393 347 l16 -11 16 11 -16 11 z"/>
+    <path d="M470 311 l17 -11 17 11 -17 11 z"/>
+    <path d="M548 286 l17 -11 17 11 -17 11 z"/>
+    <path d="M626 271 l17 -11 17 11 -17 11 z"/>
+    <path d="M704 266 l18 -11 18 11 -18 11 z"/>
+    <path d="M783 271 l17 -11 17 11 -17 11 z"/>
+    <path d="M861 286 l17 -11 17 11 -17 11 z"/>
+    <path d="M941 311 l17 -11 17 11 -17 11 z"/>
+    <path d="M1020 347 l16 -11 16 11 -16 11 z"/>
+  </g>
+  <g class="reveal" fill="#985D4C" opacity=".55">
+    <path d="M704 255 l14 -9 14 9 -14 9 z"/><path d="M783 260 l13 -8 13 8 -13 8 z" fill="#52776C"/>
+    <path d="M626 260 l13 -8 13 8 -13 8 z" fill="#354D67"/>
+  </g>
+
+  <!-- ===================== 上层 · 高位观察回廊 ===================== -->
+  <rect x="355" y="392" width="765" height="18" rx="3" fill="#C2A87F"/>
+  <rect x="355" y="392" width="765" height="6" rx="2" fill="#D8C19A"/>
+  <!-- 护栏 -->
+  <g stroke="#A99067" stroke-width="2" opacity=".9">
+    <line x1="368" y1="366" x2="1108" y2="366"/>
+    <line x1="372" y1="366" x2="372" y2="392"/><line x1="420" y1="366" x2="420" y2="392"/>
+    <line x1="468" y1="366" x2="468" y2="392"/><line x1="516" y1="366" x2="516" y2="392"/>
+    <line x1="564" y1="366" x2="564" y2="392"/><line x1="612" y1="366" x2="612" y2="392"/>
+    <line x1="660" y1="366" x2="660" y2="392"/><line x1="708" y1="366" x2="708" y2="392"/>
+    <line x1="756" y1="366" x2="756" y2="392"/><line x1="804" y1="366" x2="804" y2="392"/>
+    <line x1="852" y1="366" x2="852" y2="392"/><line x1="900" y1="366" x2="900" y2="392"/>
+    <line x1="948" y1="366" x2="948" y2="392"/><line x1="996" y1="366" x2="996" y2="392"/>
+    <line x1="1044" y1="366" x2="1044" y2="392"/><line x1="1092" y1="366" x2="1092" y2="392"/>
+  </g>
+
+  <!-- ===================== 左右石阶 ===================== -->
+  <path d="M150 610 L 355 392 L 355 410 L 176 610 Z" fill="#C2A87F"/>
+  <g stroke="#A99067" stroke-width="1.6" opacity=".85">
+    <path d="M150 610 L 355 392" fill="none" stroke="#A99067" stroke-width="2.4"/>
+    <path d="M186 610 v-18 h18 M224 569 v-18 h18 M262 528 v-18 h18 M300 487 v-18 h18 M338 446 v-18 h18" fill="none"/>
+  </g>
+  <path d="M1120 392 L 1276 610 L 1250 610 L 1120 410 Z" fill="#C2A87F"/>
+  <g stroke="#A99067" stroke-width="1.6" opacity=".85">
+    <path d="M1120 392 L 1276 610" fill="none" stroke="#A99067" stroke-width="2.4"/>
+    <path d="M1148 446 v18 h18 M1178 511 v18 h18 M1206 573 v18 h16" fill="none"/>
+  </g>
+
+  <!-- ===================== 主室地面 ===================== -->
+  <rect x="70" y="608" width="1270" height="20" fill="#D9C49E"/>
+  <line x1="70" y1="608" x2="1340" y2="608" stroke="#9F8760" stroke-width="2.6"/>
+  <g stroke="#BFA87F" stroke-width="1" opacity=".7">
+    <line x1="110" y1="628" x2="110" y2="646"/><line x1="260" y1="628" x2="260" y2="642"/>
+    <line x1="1280" y1="628" x2="1280" y2="646"/>
+  </g>
+
+  <!-- ===================== 石柱（遮挡柱 / 支撑回廊） ===================== -->
+  <g>
+    <rect x="500" y="410" width="34" height="198" fill="#BBA37C"/>
+    <rect x="496" y="404" width="42" height="12" rx="3" fill="#A99067"/>
+    <rect x="494" y="596" width="46" height="14" rx="2" fill="#A99067"/>
+    <rect x="956" y="410" width="34" height="198" fill="#BBA37C"/>
+    <rect x="952" y="404" width="42" height="12" rx="3" fill="#A99067"/>
+    <rect x="950" y="596" width="46" height="14" rx="2" fill="#A99067"/>
+    <g stroke="#9C8560" stroke-width="1.2" opacity=".55">
+      <line x1="510" y1="430" x2="510" y2="590"/><line x1="524" y1="430" x2="524" y2="590"/>
+      <line x1="966" y1="430" x2="966" y2="590"/><line x1="980" y1="430" x2="980" y2="590"/>
+    </g>
+  </g>
+
+  <!-- ===================== 中心壁画 ===================== -->
+  <g>
+    <path d="M610 590 L610 452 Q 730 388 850 452 L850 590 Z" fill="url(#gMural)" stroke="#A18A67" stroke-width="3"/>
+    <path d="M624 578 L624 460 Q 730 402 836 460 L836 578 Z" fill="none" stroke="#B9A37B" stroke-width="1.4"/>
+    <!-- 菱格边框 -->
+    <g fill="none" stroke="#B19A72" stroke-width="1.4" id="muralDiamonds">
+      <path d="M640 470 q22 -13 44 0 q-22 13 -44 0z"/>
+      <path d="M692 458 q22 -13 44 0 q-22 13 -44 0z"/>
+      <path d="M744 458 q22 -13 44 0 q-22 13 -44 0z"/>
+    </g>
+    <!-- 山峦（灰调，恒显） -->
+    <g opacity=".55" fill="none" stroke="#9E8A68" stroke-width="1.6">
+      <path d="M640 566 Q 690 512 730 536 Q 770 500 812 566"/>
+      <path d="M660 566 Q 700 534 736 548 Q 772 526 800 566"/>
+      <path d="M780 566 Q 800 536 826 566"/>
+    </g>
+    <!-- 山峦（回响显色） -->
+    <g class="reveal">
+      <path d="M640 566 Q 690 512 730 536 Q 770 500 812 566 Z" fill="#647B79" opacity=".55"/>
+      <path d="M660 566 Q 700 534 736 548 Q 772 526 800 566 Z" fill="#354D67" opacity=".45"/>
+      <path d="M780 566 Q 800 536 826 566 Z" fill="#52776C" opacity=".5"/>
+    </g>
+    <!-- 鹿（朝右）基础线稿 -->
+    <g transform="translate(700,486) scale(1.15)" opacity=".75">
+      <g fill="none" stroke="#8A755A" stroke-width="1.8" stroke-linecap="round">
+        <path d="M-30 6 Q -34 0 -30 -2 Q -16 -12 6 -10 Q 20 -9 24 -18 Q 26 -28 30 -22 Q 36 -20 38 -30 Q 40 -38 44 -34 Q 46 -26 38 -22"/>
+        <path d="M36 -32 Q 30 -42 22 -46 M36 -30 Q 40 -42 48 -46"/>
+        <path d="M-22 8 v22 M-10 10 v22 M 12 8 v22 M 22 6 v22"/>
+        <path d="M-30 -2 Q -40 -6 -44 -16"/>
+      </g>
+    </g>
+    <!-- 鹿（回响着色） -->
+    <g class="reveal" transform="translate(700,486) scale(1.15)">
+      <path d="M-30 4 Q -20 -10 6 -9 Q 20 -9 24 -18 Q 26 -28 30 -22 Q 36 -20 38 -30 Q 40 -38 44 -34 Q 46 -26 38 -22 Q 26 -10 10 -4 Q -10 6 -30 4 Z" fill="#985D4C" opacity=".85"/>
+      <g fill="none" stroke="#34436D" stroke-width="2" stroke-linecap="round">
+        <path d="M36 -32 Q 30 -42 22 -46 M36 -30 Q 40 -42 48 -46"/>
+        <path d="M-22 6 v22 M-10 8 v22 M 12 6 v22 M 22 4 v22"/>
+      </g>
+      <circle cx="40" cy="-27" r="1.6" fill="#2A221E"/>
+    </g>
+    <!-- 飞天弧线（回响显） -->
+    <g class="reveal" fill="none" stroke="#52776C" stroke-width="2" opacity=".8" stroke-linecap="round">
+      <path d="M652 436 Q 690 414 730 424 Q 764 432 788 418"/>
+      <circle cx="650" cy="436" r="7" fill="#985D4C" stroke="none"/>
+    </g>
+  </g>
+
+  <!-- ===================== 下层 · 隐蔽甬道 ===================== -->
+  <!-- 竖井（石柱后入口） -->
+  <rect x="512" y="628" width="40" height="60" fill="#3F342C"/>
+  <path d="M512 628 L 512 688" stroke="#8E7756" stroke-width="2"/>
+  <!-- 甬道本体 -->
+  <path d="M500 700 Q 540 664 600 668 L 980 668 Q 1030 670 1038 700 L 1038 772 L 500 772 Z"
+        fill="url(#gLower)" stroke="#9F8760" stroke-width="2.4"/>
+  <path d="M512 772 L 512 706 Q 548 674 604 678 L 980 678 Q 1022 680 1028 706 L 1028 772"
+        fill="none" stroke="#B9A176" stroke-width="1.6" opacity=".8"/>
+  <!-- 甬道拱肋 -->
+  <g stroke="#B09772" stroke-width="1.4" opacity=".65" fill="none">
+    <path d="M640 772 v-40 Q 656 700 672 700"/>
+    <path d="M820 772 v-40 Q 838 700 856 700"/>
+    <path d="M960 772 v-40 Q 976 700 992 700"/>
+  </g>
+  <!-- 出口竖井（回到主室右侧石柱背后） -->
+  <rect x="1000" y="628" width="38" height="56" fill="#3F342C"/>
+  <path d="M1038 628 L 1038 684" stroke="#8E7756" stroke-width="2"/>
+
+  <!-- 下层隐藏壁画残片 -->
+  <g>
+    <rect x="666" y="706" width="146" height="54" rx="2" fill="#E2D2AE" stroke="#A18A67" stroke-width="1.8"/>
+    <g transform="translate(736,736) scale(.62)" opacity=".8">
+      <g fill="none" stroke="#8A755A" stroke-width="2" stroke-linecap="round">
+        <path d="M-26 4 Q -14 -8 8 -6 Q 18 -6 22 -16 Q 26 -26 32 -18 Q 40 -30 44 -24"/>
+        <path d="M-18 6 v18 M 0 6 v18 M 16 4 v18"/>
+      </g>
+    </g>
+    <g class="reveal" transform="translate(736,736) scale(.62)">
+      <path d="M-26 2 Q -12 -8 8 -6 Q 18 -6 22 -16 Q 26 -26 32 -18 Q 40 -30 44 -24 Q 30 -8 10 -2 Q -8 5 -26 2 Z" fill="#985D4C" opacity=".8"/>
+    </g>
+  </g>
+
+  <!-- ===================== 回环 A（石青）：主室 → 左石阶 → 回廊 → 右石阶 → 主室 ===================== -->
+  <path d="M236 606 L196 606 L344 404 L1090 404 L1244 606 L1214 606"
+        fill="none" stroke="#354D67" stroke-width="2.6" stroke-dasharray="8 7" marker-end="url(#arrA)" opacity=".95"/>
+  <text x="700" y="353" text-anchor="middle" font-size="12.5" fill="#354D67" letter-spacing=".08em">回环 A · 石阶上行 → 高处回廊 → 石阶下行回主室</text>
+
+  <!-- ===================== 回环 B（赭石）：石柱后 → 下层甬道 → 右端出口 ===================== -->
+  <path d="M532 636 L 532 706 L 1006 750 L 1018 690 L 1018 644"
+        fill="none" stroke="#895B45" stroke-width="2.6" stroke-dasharray="8 7" marker-end="url(#arrB)" opacity=".95"/>
+  <text x="770" y="804" text-anchor="middle" font-size="13" fill="#895B45" letter-spacing=".08em">回环 B · 石柱后隐蔽入口 → 低矮甬道 → 右端出口回到石柱背面</text>
+
+  <!-- ===================== 金鹿（记忆回响） ===================== -->
+  <g class="gold-deer">
+    <g transform="translate(1186,606) scale(1.32)">
+      <path d="M-34 8 Q -20 -14 12 -12 Q 34 -12 40 -30 Q 46 -46 56 -36 Q 66 -22 58 -8 Q 60 2 44 10 Q 20 22 -10 20 Q -30 20 -34 8 Z" fill="#D9A95E" opacity=".92"/>
+      <g fill="none" stroke="#E8C17A" stroke-width="2.4" stroke-linecap="round">
+        <path d="M50 -36 Q 42 -54 30 -60 M50 -34 Q 58 -54 70 -60 M30 -60 Q 26 -68 18 -70 M70 -60 Q 76 -68 84 -68"/>
+        <path d="M-24 18 v16 M -8 20 v16 M 16 18 v18 M 32 14 v20"/>
+        <path d="M-34 2 Q -46 -4 -52 -18"/>
+      </g>
+      <circle cx="56" cy="-34" r="2" fill="#6B4A1F"/>
+      <circle cx="0" cy="-6" r="3" fill="#F3E1AF" opacity=".8"/>
+      <circle cx="16" cy="-8" r="2.4" fill="#F3E1AF" opacity=".7"/>
+    </g>
+    <text x="1186" y="636" text-anchor="middle" font-size="12" fill="#A67436">金鹿 · 回响显现</text>
+  </g>
+
+  <!-- ===================== 阿墨（小人） ===================== -->
+  <g transform="translate(292,608)">
+    <ellipse cx="0" cy="0" rx="15" ry="3" fill="#4A3C3422"/>
+    <path d="M-9 0 Q -12 -18 -2 -24 L 2 -24 Q 12 -18 9 0 Z" fill="#985D4C"/>
+    <circle cx="0" cy="-28" r="6" fill="#3E322A"/>
+    <line x1="11" y1="-22" x2="18" y2="-36" stroke="#5A4634" stroke-width="2"/>
+    <circle cx="19" cy="-39" r="3" fill="#E0A64E"/>
+    <text x="0" y="24" text-anchor="middle" font-size="11.5" fill="#7C6A56">阿墨 ≈ 78px</text>
+  </g>
+
+  <!-- ===================== 交互节点（①②③④⑤） ===================== -->
+  <g id="nodes">
+    <g class="node" data-tip="<b>① 中心壁画</b>走近按 E：在现实与记忆回响之间切换。残缺鹿形恢复石青石绿土红，菱格里的飞天浮现。" data-x="946" data-y="470">
+      <circle class="halo" cx="884" cy="470" r="26" fill="#985D4C" opacity=".18"/>
+      <circle class="core" cx="884" cy="470" r="15" fill="#7A4B3B"/>
+      <text x="884" y="475" text-anchor="middle">①</text>
+    </g>
+    <g class="node" data-tip="<b>② 券顶 · 菱格本生</b>站在上层回廊按 E 观察：高处看清券顶菱格与本生故事，与主室中心壁画遥相呼应。" data-x="704" data-y="236">
+      <circle class="halo" cx="704" cy="236" r="24" fill="#985D4C" opacity=".18"/>
+      <circle class="core" cx="704" cy="236" r="14" fill="#7A4B3B"/>
+      <text x="704" y="241" text-anchor="middle">②</text>
+    </g>
+    <g class="node" data-tip="<b>③ 石柱后 · 隐蔽入口</b>走到左侧石柱后按 E：沿竖井进入下层低矮甬道（前后景通道）。" data-x="560" data-y="660">
+      <circle class="halo" cx="532" cy="660" r="22" fill="#985D4C" opacity=".18"/>
+      <circle class="core" cx="532" cy="660" r="13" fill="#7A4B3B"/>
+      <text x="532" y="665" text-anchor="middle">③</text>
+    </g>
+    <g class="node" data-tip="<b>④ 下层 · 隐藏壁画残片</b>按 E 查看：残片上鹿朝右，与主室壁画是同一段故事——获得线索。" data-x="880" data-y="736">
+      <circle class="halo" cx="838" cy="736" r="22" fill="#985D4C" opacity=".18"/>
+      <circle class="core" cx="838" cy="736" r="13" fill="#7A4B3B"/>
+      <text x="838" y="741" text-anchor="middle">④</text>
+    </g>
+    <g class="node" data-tip="<b>⑤ 甬道右端 · 出口</b>按 E 上行：走出来才发现自己回到了刚才那根石柱的背面——空间记忆的回收。" data-x="1096" data-y="650">
+      <circle class="halo" cx="1062" cy="650" r="22" fill="#985D4C" opacity=".18"/>
+      <circle class="core" cx="1062" cy="650" r="13" fill="#7A4B3B"/>
+      <text x="1062" y="655" text-anchor="middle">⑤</text>
+    </g>
+  </g>
+
+  <!-- ===================== 区域标签 ===================== -->
+  <g font-size="13" fill="#5C4A38" letter-spacing=".1em">
+    <text x="72" y="150" font-size="14" fill="#7A6650">上层 · 高位观察回廊</text>
+    <text x="72" y="170" font-size="11.5" fill="#90806A">俯瞰主室、近看券顶菱格与远处壁画</text>
+    <text x="72" y="360" font-size="14" fill="#7A6650">中层 · 主室</text>
+    <text x="72" y="380" font-size="11.5" fill="#90806A">石窟最开阔处：中心壁画、石柱、千佛小龛</text>
+    <text x="72" y="866" font-size="14" fill="#7A6650">下层 · 隐蔽甬道</text>
+    <text x="72" y="886" font-size="11.5" fill="#90806A">低矮岩顶、隐藏壁画残片、被遮住的记忆</text>
+  </g>
+
+  <!-- 尺寸标注 -->
+  <g stroke="#A18A67" stroke-width="1" fill="#8E7C63" font-size="11">
+    <line x1="70" y1="922" x2="1340" y2="922"/>
+    <line x1="70" y1="916" x2="70" y2="928"/><line x1="1340" y1="916" x2="1340" y2="928"/>
+    <text x="705" y="914" text-anchor="middle">世界 3200 × 2400 · 逻辑视口 1280 × 720 · 四层视差（远 0.15 / 中 0.35 / 近 1.00 / 前 1.22）</text>
+  </g>
+</svg>
+</div>
+
+<div class="legend">
+  <span><i class="lg-a"></i>回环 A · 纵向石阶回环（主室 ↔ 上层）</span>
+  <span><i class="lg-b"></i>回环 B · 前后景通道回环（主室 ↔ 下层）</span>
+  <span><i class="lg-n"></i>交互节点 ①–⑤（悬停看说明）</span>
+  <span><i class="lg-r"></i>墙体 / 剖面填充</span>
+</div>
+
+<section class="cards">
+  <div class="card">
+    <h3>上层 · 高位观察回廊<span>UPPER</span></h3>
+    <p>沿主室左侧石阶上行。在这里能<em>俯瞰整个主室</em>，看清券顶菱格本生故事的构图，并发现主室壁画与券顶的呼应。这是玩家第一次"从高处重新理解同一面墙"。</p>
+  </div>
+  <div class="card">
+    <h3>中层 · 主室<span>MAIN</span></h3>
+    <p>石窟最开阔的空间。巨型鹿形壁画、石柱、千佛小龛与侧室拱门在雾里展开。走近壁画按 <em>E</em>，残缺的颜色与飞天一起回来——这是整座洞窟的情绪高点。</p>
+  </div>
+  <div class="card">
+    <h3>下层 · 隐蔽甬道<span>LOWER</span></h3>
+    <p>从左侧石柱后钻下去：岩顶压低、脚步声变短。甬道里有被遮住的壁画残片，走到另一端出口，会发现自己<em>回到了刚才那根石柱的背面</em>。</p>
+  </div>
+</section>
+
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+  'use strict';
+  const body = document.body, tip = document.getElementById('tip');
+  const btn = document.getElementById('stateBtn'), label = document.getElementById('stateLabel');
+
+  btn.addEventListener('click', () => {
+    const on = body.classList.toggle('echo');
+    label.textContent = on ? '记忆回响 · 点击回到现实' : '现实状态 · 点击看记忆回响';
+  });
+
+  document.querySelectorAll('.node').forEach(g => {
+    const show = e => {
+      tip.innerHTML = g.dataset.tip;
+      tip.classList.add('show');
+      move(e);
+    };
+    const move = e => {
+      const w = tip.offsetWidth || 260, h = tip.offsetHeight || 90;
+      let x = e.clientX + 16, y = e.clientY + 14;
+      if (x + w > innerWidth - 12) x = e.clientX - w - 14;
+      if (y + h > innerHeight - 12) y = e.clientY - h - 14;
+      tip.style.left = Math.max(8, x) + 'px';
+      tip.style.top = Math.max(8, y) + 'px';
+    };
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('mousemove', move);
+    g.addEventListener('mouseleave', () => tip.classList.remove('show'));
+    g.addEventListener('click', () => { g.classList.add('active'); show({ clientX: innerWidth / 2, clientY: innerHeight / 2 }); });
+  });
+})();
+</script>
+</body>
+</html>

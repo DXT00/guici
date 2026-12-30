@@ -435,6 +435,19 @@ function draw(){
 }
 function loop(now){let dt=Math.min(2.5,(now-last)/16.67||1);last=now;t=now/1000;update(dt);draw();requestAnimationFrame(loop)}
 $('restart').onclick=()=>{scene=0;ink=false;shards=0;fawnHelp=false;kingFound=false;restored=false;muralLit=false;memoryMode=false;collected.fill(false);player={x:120,y:ground,vx:0,vy:0,face:1,on:true,step:0};$('ending').classList.remove('show');$('progress').textContent='序章 · 苏醒';text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。','向右走，靠近石窟深处')};
-text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她手中的小灯，亮起一点微光。','← → 行走 · 空格跳跃 · E 互动');requestAnimationFrame(loop);
+/* 与序章石窟（cave_exploration_prototype.html）衔接：在石窟主室触碰鹿王壁画入画后，
+   以 ?from=mural&start=forest 进入本页：跳过本页自带的石窟序章，直接落在森林入口（阶段3 墨迹感知），
+   其后七阶段故事与原流程完全一致；走完返回现实点亮壁画后，结局面板按钮变为「回到石窟」，
+   带着“第一章已点亮”回到序章石窟。不带参数时本页行为与原来完全相同。 */
+const caveLinkParams=new URLSearchParams(location.search),fromCaveMural=caveLinkParams.get('from')==='mural';
+if(fromCaveMural){
+ const muralFade=document.createElement('div');
+ muralFade.style.cssText='position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 46%,#f8e6bb 0%,#e3c28d 32%,#b08057 64%,#4a3324 100%);opacity:1;transition:opacity 1.2s ease';
+ document.body.appendChild(muralFade);requestAnimationFrame(()=>requestAnimationFrame(()=>{muralFade.style.opacity='0';setTimeout(()=>muralFade.remove(),1400)}));
+ $('restart').textContent='回到石窟 · 第一章已点亮';
+}
+if(fromCaveMural&&caveLinkParams.get('start')==='forest'){setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
+$('restart').addEventListener('click',()=>{if(fromCaveMural)location.href='cave_exploration_prototype.html?ch1=lit';});
+if(!fromCaveMural)text('PROLOGUE','阿墨在古老石窟中醒来。尘埃从穹顶落下，远处有一面几乎褪尽颜色的壁画。她手中的小灯，亮起一点微光。','← → 行走 · 空格跳跃 · E 互动');requestAnimationFrame(loop);
 })();
 </script></body></html>

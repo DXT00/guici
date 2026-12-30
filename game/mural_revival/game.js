@@ -7,6 +7,26 @@
   const c = document.getElementById("proto"), g = c.getContext("2d");
   const W = D.VIEW.W, H = D.VIEW.H, GROUND = D.GROUND;
 
+  // 与序章石窟（cave_exploration_prototype.html）的衔接：
+  // ?from=mural&start=forest 时跳过本页自带的现实洞窟「观察壁画→入画」，
+  // 直接落在有小鹿引导的画中森林入口；走完森林剧情唤醒壁画后，
+  // 结局面板提供「回到石窟 · 第一章已点亮」按钮返回序章。
+  // 不带参数时本页行为与原来完全相同。
+  const caveLinkParams = new URLSearchParams(location.search);
+  const fromCaveMural = caveLinkParams.get("from") === "mural";
+  const startInForest = fromCaveMural && caveLinkParams.get("start") === "forest";
+  const veil = document.getElementById("veil");
+  const returnBar = document.getElementById("returnBar");
+  if (fromCaveMural && veil) {
+    veil.classList.add("show");
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => veil.classList.remove("show"), 120)));
+  }
+  if (returnBar) {
+    returnBar.addEventListener("click", () => {
+      location.href = "cave_exploration_prototype.html?ch1=lit";
+    });
+  }
+
   const bus = new S.EventBus();
   const store = new S.StateStore(D);
   const memory = new S.MemorySystem(store, bus);
@@ -29,7 +49,12 @@
   bus.on("puzzle:solved", () => { audio.cue("puzzle"); memory.checkDiscoveries(); mural.evaluate(); });
   bus.on("mural:awakened", e => {
     say("壁画复苏：" + e.recall, 4500); audio.awakenChord();
-    setTimeout(() => { if (store.get().mural.awakened) store.get().endingShown = true; }, 1600);
+    setTimeout(() => {
+      if (store.get().mural.awakened) {
+        store.get().endingShown = true;
+        if (fromCaveMural && returnBar) returnBar.classList.add("show");
+      }
+    }, 1600);
   });
 
   loader.load({
@@ -125,7 +150,11 @@
       }));
   });
 
-  function reset() { store.reset(); say("原型已重置。"); }
+  function reset() {
+    store.reset();
+    if (startInForest) scenes.enterMural();
+    say(startInForest ? "森林剧情已重置，小鹿仍在岩壁前等待。" : "原型已重置。");
+  }
 
   function update(dt) {
     const s = store.get();
@@ -211,6 +240,11 @@
     getStats: () => stats.codex()
   };
 
-  say("靠近右侧壁画按 E 观察，找出鹿原本的朝向。", 4200);
+  if (startInForest) {
+    scenes.enterMural();
+    say("阿墨踏入了画中的鹿王森林。小鹿守在前方岩壁前，跟随它、循着线索唤醒壁画。", 5200);
+  } else {
+    say("靠近右侧壁画按 E 观察，找出鹿原本的朝向。", 4200);
+  }
   requestAnimationFrame(loop);
 })();

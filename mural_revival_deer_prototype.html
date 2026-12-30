@@ -14,9 +14,15 @@ canvas{display:block;width:100vw;height:100vh;width:100dvw;height:100dvh;object-
 .key{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1px solid #d5c3a077;background:#2b2622aa;color:#f0e4cf;font:18px "Songti SC",serif;backdrop-filter:blur(6px)}
 .key:active{background:#6b5544cc}
 .tag{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font:10px Georgia;letter-spacing:.2em;color:#c7b99e;background:#26251e88;border:1px solid #d5c3a055;padding:5px 12px;border-radius:14px;opacity:.9}
+#veil{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,#f8e6bb 0%,#e3c28d 30%,#b08057 62%,#4a3324 100%);transition:opacity .7s ease,transform 1.05s ease;transform:scale(1)}
+#veil.show{opacity:1;transform:scale(1.18)}
+#returnBar{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);z-index:10;display:none;pointer-events:auto;border:1px solid #e1b58b;background:#b87960;color:#fff4df;font:14px "Songti SC",serif;letter-spacing:.14em;padding:10px 26px;border-radius:24px;cursor:pointer;box-shadow:0 6px 24px #0006}
+#returnBar.show{display:block}
 @media(orientation:landscape) and (max-width:900px){.key{width:50px;height:50px;font-size:16px}.tag{display:none}}
 </style></head><body>
 <div id="stage"><canvas id="proto" width="1280" height="720" aria-label="鹿王壁画复活玩法原型"></canvas></div>
+<div id="veil" aria-hidden="true"></div>
+<button id="returnBar" type="button">回到石窟 · 第一章已点亮</button>
 <div class="tag">MURAL REVIVAL PROTOTYPE · 鹿王壁画复活 · 独立玩法原型</div>
 <div class="pad">
   <div class="group left"><button class="key" data-k="left">◀</button><button class="key" data-k="right">▶</button></div>
