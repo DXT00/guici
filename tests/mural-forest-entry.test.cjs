@@ -17,18 +17,21 @@ test("the main cave mural entry opens Chapter 1 forest", () => {
 });
 
 test("the forest entrance encounter has initialized companion state", () => {
-  assert.match(data, /id: "fawn_meet", type: "companion", x: 690/);
+  assert.match(data, /id: "fawn_meet", type: "companion", x: 350/);
   assert.match(systems, /companion: \{ helped: false, following: false, x: 690/);
   assert.match(systems, /if \(node\.type === "companion"\)/);
   assert.match(game, /if \(!s\.companion\.helped\) p\.x = Math\.min\(p\.x, 860\)/);
   assert.match(game, /companion\.update\(dt\)/);
 });
 
-test("the existing three stone steps are rendered and used for companion traversal", () => {
-  assert.equal((data.match(/stair: [123]/g) || []).length, 3);
-  assert.match(render, /const stair = !!p\.stair/);
-  assert.match(systems, /for \(const pl of D\.PLATFORMS\)/);
-  assert.match(systems, /c\.vy = -11\.5/);
+test("three fragments unlock the dedicated seven-pad 3-B stair route", () => {
+  assert.match(data, /const FRAGMENTS = Object\\.freeze/);
+  assert.match(data, /const STAIR_PLATFORMS = Object\\.freeze/);
+  assert.equal((data.match(/type: "step", id: "step_pad_/g) || []).length, 7);
+  assert.match(game, /s\\.fragmentsCollected === 3 && scenes\\.enterForest3B\\(\\)/);
+  assert.match(render, /function drawForest3B/);
+  assert.match(systems, /const platforms = s\\.chapterStage === "3B_STAIRS" \\? D\\.STAIR_PLATFORMS/);
+  assert.match(systems, /c\\.vy = -11\\.5/);
 });
 
 test("fawn idle and walk animations use a shared display anchor", () => {
