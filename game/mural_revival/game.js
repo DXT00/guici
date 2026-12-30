@@ -195,6 +195,8 @@
     const s = store.get();
     if (s.observationOpen || s.codexOpen) { keys.jump = false; return; }
     const p = s.player, speed = 5.2;
+    const prevX = p.x;
+    const wasGrounded = p.onGround && !keys.jump;
     let a = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     if (s.world === D.WORLD.REAL_CAVE) a = Math.max(-1, Math.min(1, a));
     p.vx = a * speed; p.x += p.vx * dt;
@@ -215,7 +217,7 @@
       if (s.chapterStage === "STAGE4_FRAGMENTS") {
         D.FRAGMENTS.forEach((fragment, index) => {
           if (s.fragments[index]) return;
-          if (Math.abs(p.x - fragment.x) <= fragment.radius && Math.abs(p.y - GROUND) < 76) {
+          if (Math.abs(p.x - fragment.x) <= fragment.radius && Math.abs((p.y - 70) - fragment.y) <= fragment.radius) {
             s.fragments[index] = true;
             s.fragmentsCollected += 1;
             say("壁画碎片 " + s.fragmentsCollected + " / 3", 1800);
@@ -267,7 +269,19 @@
         p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
         if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
         let landed = false;
-        if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
+        // 古树倒下后成为真实可攀爬斜坡。行走时沿斜面贴合，跳跃/下落时按顶面进行落地判定。
+        const ramp = s.mural.puzzles.forestPath ? D.TREE_RAMP : null;
+        if (ramp && p.x >= ramp.x1 && p.x <= ramp.x2) {
+          const surfaceAt = x => ramp.y1 + (x - ramp.x1) * (ramp.y2 - ramp.y1) / (ramp.x2 - ramp.x1);
+          const surfaceY = surfaceAt(p.x);
+          const prevSurfaceY = surfaceAt(Math.max(ramp.x1, Math.min(ramp.x2, prevX)));
+          const steppedOntoRamp = wasGrounded && prevX <= ramp.x2 && prevX >= ramp.x1 - 24;
+          const crossedRampTop = p.vy >= 0 && prevY <= prevSurfaceY + 5 && p.y >= surfaceY;
+          if (steppedOntoRamp || crossedRampTop) {
+            p.y = surfaceY; p.vy = 0; p.onGround = true; landed = true;
+          }
+        }
+        if (!landed && p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
         if (!landed && p.vy >= 0) {
           for (const pl of D.PLATFORMS) {
             if (p.x >= pl.x - 14 && p.x <= pl.x + pl.w + 14 && prevY <= pl.y + 3 && p.y >= pl.y) {
