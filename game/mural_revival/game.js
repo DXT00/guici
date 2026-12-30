@@ -163,52 +163,93 @@
   function reset() {
     store.reset();
     if (startInForest) scenes.enterMural();
-    say(startInForest ? "森林剧情已重置，小鹿仍在岩壁前等待。" : "原型已重置。");
+    say(startInForest ? "森林剧情已重置：先帮助林缘小鹿，再收集三枚碎片。" : "原型已重置。");
   }
 
   function update(dt) {
     const s = store.get();
     if (s.observationOpen || s.codexOpen) { keys.jump = false; return; }
-    const p = s.player;
-    const speed = 5.2;
+    const p = s.player, speed = 5.2;
     let a = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     if (s.world === D.WORLD.REAL_CAVE) a = Math.max(-1, Math.min(1, a));
-    p.vx = a * speed;
-    p.x += p.vx * dt;
+    p.vx = a * speed; p.x += p.vx * dt;
     if (a) p.face = a;
     if (keys.jump && p.onGround) { p.vy = -14.2; p.onGround = false; }
     keys.jump = false;
     p.vy = Math.min(15, p.vy + 0.56 * dt);
-    const prevY = p.y;
-    p.y += p.vy * dt;
+    const prevY = p.y; p.y += p.vy * dt;
 
     if (s.world === D.WORLD.REAL_CAVE) {
       p.x = Math.max(50, Math.min(1100, p.x));
       p.y = GROUND; p.vy = 0; p.onGround = true;
     } else if (s.world === D.WORLD.MURAL_WORLD) {
-      p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
-      // 3-A 森林入口：先与小鹿建立同行关系，才开放通往 3-B 石阶的路线。
-      if (!s.companion.helped) p.x = Math.min(p.x, 860);
-      // 区域 3：石闸未开时河流阻断通行
-      if (!s.mural.puzzles.riverFlow && p.y >= 500 && p.x > 2030 && p.x < 2400) p.x = 2030;
-      // 单向平台：上一帧脚底在平台面之上（含容差）、当前下落穿过平台面时吸附
-      let landed = false;
-      if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
-      if (!landed && p.vy >= 0) {
-        for (const pl of D.PLATFORMS) {
-          if (pl.hidden && !s.mural.puzzles.forestPath) continue;
-          if (p.x >= pl.x - 14 && p.x <= pl.x + pl.w + 14 && prevY <= pl.y + 3 && p.y >= pl.y) {
-            p.y = pl.y; p.vy = 0; p.onGround = true; landed = true; break;
+      if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
+      if (s.chapterStage === "3A_FRAGMENTS") p.x = Math.min(p.x, 900);
+
+      // 帮助小鹿后自动收集三枚碎片，3/3 直接切入独立的 3-B 场景。
+      if (s.chapterStage === "3A_FRAGMENTS") {
+        D.FRAGMENTS.forEach((fragment, index) => {
+          if (s.fragments[index]) return;
+          if (Math.abs(p.x - fragment.x) <= fragment.radius && Math.abs(p.y - GROUND) < 76) {
+            s.fragments[index] = true;
+            s.fragmentsCollected += 1;
+            say("壁画碎片 " + s.fragmentsCollected + " / 3", 1800);
+            audio.cue("collected");
           }
+        });
+        if (s.fragmentsCollected === 3 && scenes.enterForest3B()) {
+          say("三枚壁画碎片重新汇聚。墨迹引向前方山道——进入 3-B 横向石阶。小鹿继续跟随阿墨。", 4400);
+          audio.cue("discovered");
         }
       }
-      if (!landed) p.onGround = false;
-      // 小鹿使用独立二维跟随状态机；同一地面/石阶可达时追随，遇到高差时跳跃，无法到达则停在安全位置。
-      companion.update(dt);
-      s.cameraX = Math.max(0, Math.min(D.WORLD_WIDTH - W, p.x - W / 2));
+
+      if (s.chapterStage === "3B_STAIRS") {
+        // 3-B 只使用独立平台碰撞；平台间隙是真实落差，不铺连续地面。
+        p.x = Math.max(1000, Math.min(3650, p.x));
+        let landed = false;
+        if (p.vy >= 0) {
+          for (const pl of D.STAIR_PLATFORMS) {
+            if (p.x >= pl.x1 - 10 && p.x <= pl.x2 + 10 && prevY <= pl.y + 4 && p.y >= pl.y) {
+              p.y = pl.y; p.vy = 0; p.onGround = true; landed = true; break;
+            }
+          }
+        }
+        if (!landed) p.onGround = false;
+        if (p.y > H + 100) {
+          const safe = p.lastSafe || { x: 1370, y: GROUND };
+          p.x = safe.x; p.y = safe.y; p.vy = 0; p.onGround = true;
+          say("留意石阶间距，阿墨回到了上一处稳固落脚点。", 2400);
+        }
+        if (p.onGround) {
+          const safePlatform = D.STAIR_PLATFORMS.find(pl => p.x >= pl.x1 + 10 && p.x <= pl.x2 - 10 && Math.abs(p.y - pl.y) < 1);
+          if (safePlatform) p.lastSafe = { x: Math.max(safePlatform.x1 + 24, Math.min(safePlatform.x2 - 24, p.x)), y: safePlatform.y };
+        }
+        companion.update(dt);
+        s.cameraX = Math.max(0, Math.min(3650 - W, p.x - 390));
+        if (p.x > 3460 && scenes.completeForest3B()) {
+          say("阿墨沿着横向石阶走到山道尽头。远处传来溪水声，进入 3-C「溪流渡口」。", 5000);
+          audio.cue("discovered");
+        }
+      } else {
+        p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
+        if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
+        if (s.chapterStage === "3A_FRAGMENTS") p.x = Math.min(p.x, 900);
+        let landed = false;
+        if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
+        if (!landed && p.vy >= 0) {
+          for (const pl of D.PLATFORMS) {
+            if (p.x >= pl.x - 14 && p.x <= pl.x + pl.w + 14 && prevY <= pl.y + 3 && p.y >= pl.y) {
+              p.y = pl.y; p.vy = 0; p.onGround = true; landed = true; break;
+            }
+          }
+        }
+        if (!landed) p.onGround = false;
+        if (s.chapterStage === "3C_RIVER" && !s.mural.puzzles.riverFlow && p.y >= 500 && p.x > 2030 && p.x < 2400) p.x = 2030;
+        companion.update(dt);
+        s.cameraX = Math.max(0, Math.min(D.WORLD_WIDTH - W, p.x - W / 2));
+      }
     }
   }
-
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     c.width = W * dpr; c.height = H * dpr;
@@ -225,7 +266,8 @@
     if (s.world === D.WORLD.REAL_CAVE) {
       R.drawCave(g, s, t, assets, nearby);
     } else {
-      R.drawMuralWorld(g, s, t, assets, nearby, companion.getBehavior());
+      if (s.sceneId === "forest_3b_stairs") R.drawForest3B(g, s, t, assets, companion.getBehavior());
+      else R.drawMuralWorld(g, s, t, assets, nearby, companion.getBehavior());
       // 前景框景层（仅作边缘装饰）
       if (assets.bgForeground && s.player.x < 2700) {
         g.save(); g.globalAlpha = 0.5; g.drawImage(assets.bgForeground, 0, 0, W, H); g.restore();
@@ -256,7 +298,7 @@
 
   if (startInForest) {
     scenes.enterMural();
-    say("阿墨踏入画中森林。林缘的小鹿正迷路等待帮助；靠近它并按 E 建立同行关系，再沿石阶前进。", 5600);
+    say("阿墨踏入森林入口。先找到并帮助迷路的小鹿，再收集三枚壁画碎片；集齐后自动进入 3-B 横向石阶。", 6000);
   } else {
     say("靠近右侧壁画按 E 观察，找出鹿原本的朝向。", 4200);
   }
