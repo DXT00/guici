@@ -39,6 +39,7 @@
   const audio = new S.AudioSystem();
   const loader = new S.AssetManifestLoader("");
   const assets = { fawnIdle: [], fawnWalk: [] };
+  let fawnDialogueStep = 0;
 
   let notice = "", noticeUntil = 0, t = 0, last = 0;
   function say(msg, ms) { notice = msg; noticeUntil = performance.now() + (ms || 2600); }
@@ -126,6 +127,23 @@
     if (s.codexOpen || s.observationOpen) return;
     const node = discovery.nearbyNode();
     if (!node) { audio.cue("error"); return; }
+    if (node.id === "fawn_meet" && !s.companion.helped) {
+      if (fawnDialogueStep === 0) {
+        fawnDialogueStep = 1;
+        say("阿墨：小鹿，你怎么一个人在这里？你的鹿群呢？", 4200);
+        return;
+      }
+      if (fawnDialogueStep === 1) {
+        fawnDialogueStep = 2;
+        say("小鹿：我和鹿群走散了……这里的路我不认识，我找不到回去的方向。", 4800);
+        const joined = discovery.interact(node);
+        if (joined === "companion:helped") {
+          say("阿墨：那我陪你一起找路。小鹿轻轻点头，开始跟在阿墨身后。", 4200);
+          audio.cue("portal");
+        }
+        return;
+      }
+    }
     const res = discovery.interact(node);
     if (res === "companion:helped") {
       say("阿墨停下脚步，轻轻回应小鹿。小鹿决定跟在她身后，一起寻找鹿王。", 4200);
@@ -185,9 +203,9 @@
       p.y = GROUND; p.vy = 0; p.onGround = true;
     } else if (s.world === D.WORLD.MURAL_WORLD) {
       if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
-      if (s.chapterStage === "STAGE4_FRAGMENTS") p.x = Math.min(p.x, 900);
+      // 3-A-1 延续森林入口原有玩法：三枚碎片、古树机关与河流改道均在同一森林背景中完成。
 
-      // 帮助小鹿后自动收集三枚碎片，3/3 直接切入独立的 3-B 场景。
+      // 3-A-1 保留三枚碎片收集；完成后继续探索古树与河流，不立即切换场景。
       if (s.chapterStage === "STAGE4_FRAGMENTS") {
         D.FRAGMENTS.forEach((fragment, index) => {
           if (s.fragments[index]) return;
@@ -198,8 +216,16 @@
             audio.cue("collected");
           }
         });
-        if (s.fragmentsCollected === 3 && scenes.enterForest3B()) {
-          say("三枚壁画碎片重新汇聚。墨迹引向前方山道——进入 3-B 横向石阶。小鹿继续跟随阿墨。", 4400);
+      }
+
+      // 必须完成三枚碎片、推倒古树形成通路、拨动石闸让河流改道，
+      // 再沿森林路线走到出口，才进入独立的 3-B 横向石阶场景。
+      if (s.chapterStage === "STAGE4_FRAGMENTS") {
+        const forestTasksDone = s.fragmentsCollected === 3
+          && s.mural.puzzles.forestPath && s.mural.puzzles.riverFlow;
+        if (!forestTasksDone) p.x = Math.min(p.x, 2500);
+        if (forestTasksDone && p.x > 2550 && scenes.enterForest3B()) {
+          say("碎片已收集，古树倒下让出道路，河水也已改道。沿着墨迹继续前行——进入 3-B 横向石阶。小鹿仍与你同行。", 5200);
           audio.cue("discovered");
         }
       }
@@ -234,7 +260,6 @@
       } else {
         p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
         if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
-        if (s.chapterStage === "STAGE4_FRAGMENTS") p.x = Math.min(p.x, 900);
         let landed = false;
         if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
         if (!landed && p.vy >= 0) {
