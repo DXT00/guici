@@ -34,6 +34,6 @@ test("the existing three stone steps are rendered and used for companion travers
 test("fawn idle and walk animations use a shared display anchor", () => {
   assert.match(game, /assets\.fawnIdle = \[/);
   assert.match(game, /assets\.fawnWalk = \[/);
-  assert.match(render, /const walking = state === "walk"/);
+  assert.match(render, /const walking = !!state && state.state === "walk"/);
   assert.match(render, /同一显示宽高与地面锚点/);
 });
