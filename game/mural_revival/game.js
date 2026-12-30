@@ -184,10 +184,10 @@
       p.y = GROUND; p.vy = 0; p.onGround = true;
     } else if (s.world === D.WORLD.MURAL_WORLD) {
       if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
-      if (s.chapterStage === "3A_FRAGMENTS") p.x = Math.min(p.x, 900);
+      if (s.chapterStage === "STAGE4_FRAGMENTS") p.x = Math.min(p.x, 900);
 
       // 帮助小鹿后自动收集三枚碎片，3/3 直接切入独立的 3-B 场景。
-      if (s.chapterStage === "3A_FRAGMENTS") {
+      if (s.chapterStage === "STAGE4_FRAGMENTS") {
         D.FRAGMENTS.forEach((fragment, index) => {
           if (s.fragments[index]) return;
           if (Math.abs(p.x - fragment.x) <= fragment.radius && Math.abs(p.y - GROUND) < 76) {
@@ -233,7 +233,7 @@
       } else {
         p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
         if (s.chapterStage === "3A_FAWN" && !s.companion.helped) p.x = Math.min(p.x, 430);
-        if (s.chapterStage === "3A_FRAGMENTS") p.x = Math.min(p.x, 900);
+        if (s.chapterStage === "STAGE4_FRAGMENTS") p.x = Math.min(p.x, 900);
         let landed = false;
         if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; p.onGround = true; landed = true; }
         if (!landed && p.vy >= 0) {
