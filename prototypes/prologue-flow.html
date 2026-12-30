@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211d1a">
+<title>龟兹：壁中梦｜三层沉睡石窟 · 互动空间原型</title>
+<style>
+:root{color-scheme:dark;--ink:#e7dcc8;--muted:#b7a991;--line:#92795755;--panel:#211d1a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#171512;color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif}
+body{padding:16px;display:grid;place-items:center}.app{width:min(1600px,100%);display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:2px 3px 12px}.eyebrow{font:11px Georgia,serif;letter-spacing:.25em;color:#b99a76}.heading{font-size:clamp(20px,2.4vw,30px);letter-spacing:.14em;font-weight:500;margin:5px 0 0}.sub{font-size:11px;color:#aa9d89;line-height:1.7;text-align:right}
+.canvas-wrap{position:relative;overflow:hidden;border:1px solid #9b82644f;box-shadow:0 18px 60px #0008;background:#29231e}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:pan-y}
+.overlay{position:absolute;inset:0;pointer-events:none}.scene-copy{position:absolute;left:3%;top:4%;max-width:min(390px,46%);padding:12px 15px;background:#211d1ad9;border-left:2px solid #b18e67;backdrop-filter:blur(5px)}
+.scene-copy small{font:10px Georgia,serif;letter-spacing:.2em;color:#c2a27c}.scene-copy h2{font-size:clamp(15px,1.8vw,23px);font-weight:500;letter-spacing:.12em;margin:7px 0}.scene-copy p{font-size:clamp(10px,1vw,13px);line-height:1.8;color:#d2c4ad;margin:0}
+.status{position:absolute;right:2.5%;top:3%;padding:7px 10px;background:#211d1acc;border:1px solid #9a805744;font-size:10px;letter-spacing:.1em;color:#d2c1a5}
+.tag{position:absolute;padding:5px 8px;background:#211d1ad9;border:1px solid #9a805744;font-size:10px;letter-spacing:.08em;color:#d6c5a9;pointer-events:none}
+.tag.t1{left:3%;bottom:4%}.tag.t2{left:8%;top:44%}.tag.t3{left:46%;top:8%}
+.tag.lock{color:#b7a991;border-style:dashed}
+.hint{position:absolute;right:2.5%;bottom:3%;font-size:10px;color:#d0bea1;background:#211d1acc;padding:6px 9px}
+.sidebar{background:#24201c;border:1px solid #806b5144;padding:16px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.section-title{font-size:11px;letter-spacing:.18em;color:#c7aa83}.stage-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stage-btn,.control-btn{font:inherit;color:#c9bba4;background:#302923;border:1px solid #8c785133;padding:9px 8px;text-align:left;cursor:pointer}
+.stage-btn strong{font-size:11px;font-weight:500;display:block}.stage-btn small{font-size:9px;color:#968875;display:block;margin-top:4px}
+.stage-btn.active{background:#6e5b4533;border-color:#b3946b99;color:#f0dfc5}.stage-btn:focus-visible,.control-btn:focus-visible{outline:2px solid #d2b27f;outline-offset:2px}
+.control-row{display:flex;gap:6px;flex-wrap:wrap}.control-btn{font-size:10px;text-align:center;flex:1;min-width:65px}.control-btn.active{background:#6a5947;border-color:#c1a17a;color:#fff0d8}
+.explain{padding:12px;background:#191714;border-left:2px solid #a88861;min-height:100px}.explain h3{font-size:13px;font-weight:500;margin:0 0 7px}.explain p{font-size:10px;line-height:1.8;color:#b9ad9a;margin:0}
+.unlock{padding:11px;background:#2b2620;border:1px solid #a1845a55}.unlock label{display:flex;gap:8px;align-items:center;font-size:11px;color:#e0d0b5;cursor:pointer}.unlock input{accent-color:#9b805d;width:16px;height:16px}.unlock p{font-size:9px;color:#9d907e;line-height:1.65;margin:7px 0 0}
+.legend{display:grid;gap:6px;font-size:10px;color:#aa9e8b}.legend div{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#a48a67}.dot.play{background:#769184}.dot.locked{background:#77706a}
+.movement{display:flex;gap:6px}.movement button{flex:1;padding:10px 4px}.foot{font-size:9px;line-height:1.7;color:#837969;border-top:1px solid #77644a33;padding-top:10px;margin-top:auto}
+@media(max-width:900px){body{padding:8px}.app{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.stage-list{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.explain{min-height:unset}.foot{grid-column:1/-1}.legend{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){header{align-items:start}.sub{display:none}.sidebar{grid-template-columns:1fr}.stage-list{grid-template-columns:repeat(2,1fr)}.canvas-wrap{border-radius:2px}.scene-copy{max-width:62%;padding:7px 9px}.scene-copy p{font-size:9px}.tag{font-size:8px;padding:4px 5px}.status{font-size:8px}.legend{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+<header><div><div class="eyebrow">GUCI · PROLOGUE / SPACE STUDY</div><h1 class="heading">三层沉睡石窟 · 互动空间原型</h1></div><div class="sub">Canvas 原生绘制 · 无外部图片素材<br>镜头 / 角色 / 壁画 / 解锁状态均可交互</div></header>
+<div class="canvas-wrap">
+<canvas id="world" width="1600" height="900" aria-label="三层沉睡石窟互动场景"></canvas>
+<div class="overlay">
+<div class="scene-copy"><small id="sceneNo">PROLOGUE 01 / AWAKEN</small><h2 id="sceneTitle">石窟深处 · 苏醒</h2><p id="sceneText">阿墨在第一层入口醒来。狭窄的岩壁框住视线，前方只露出主室的一角。</p></div>
+<div class="status" id="status">第一层开放 · 上层沉睡</div>
+<div class="tag t1">第一层 · 主室探索区</div><div class="tag t2" id="tag2">第二层 · 高位侧廊</div><div class="tag t3" id="tag3">第三层 · 深窟远景</div>
+<div class="hint" id="hint">点击场景中的微光标记进行观察</div>
+</div>
+</div>
+</main>
+<aside class="sidebar">
+<div class="section-title">镜头节点 · 序章流程</div>
+<nav class="stage-list" id="stageList">
+<button class="stage-btn active" data-stage="0"><strong>01 苏醒</strong><small>狭窄入口</small></button>
+<button class="stage-btn" data-stage="1"><strong>02 走入主室</strong><small>空间打开</small></button>
+<button class="stage-btn" data-stage="2"><strong>03 三层显现</strong><small>全景揭示</small></button>
+<button class="stage-btn" data-stage="3"><strong>04 第一层探索</strong><small>移动与观察</small></button>
+<button class="stage-btn" data-stage="4"><strong>05 发现壁画</strong><small>靠近壁画</small></button>
+<button class="stage-btn" data-stage="5"><strong>06 进入画中</strong><small>衔接鹿王森林</small></button>
+</nav>
+<div class="section-title">观察视角</div>
+<div class="control-row" id="cameraControls">
+<button class="control-btn active" data-camera="entry">入口</button><button class="control-btn" data-camera="overview">三层全景</button><button class="control-btn" data-camera="ground">第一层</button><button class="control-btn" data-camera="mural">壁画近景</button>
+</div>
+<section class="explain"><h3 id="detailTitle">01 · 苏醒入口</h3><p id="detailText">镜头贴近阿墨，近处岩壁形成天然框景。玩家先感受到局促与安静，随后才发现主室的巨大尺度。</p></section>
+<div class="unlock">
+<label><input type="checkbox" id="unlockToggle"> 演示：第一章已完成并点亮壁画</label>
+<p>仅用于预览解锁后的空间状态，不会写入游戏存档。正式条件：完成《鹿王森林》既定七阶段，返回现实并点亮第一章壁画。</p>
+</div>
+<div class="section-title">角色移动 · 第一层</div>
+<div class="movement"><button class="control-btn" id="left">← 左移</button><button class="control-btn" id="interact">观察 / 互动</button><button class="control-btn" id="right">右移 →</button></div>
+<div class="legend"><div><i class="dot play"></i>第一层：初始可探索</div><div><i class="dot locked"></i>第二、三层：初始锁定</div><div><i class="dot"></i>壁画：现实与故事的接口</div></div>
+<div class="foot">这是空间与交互验证原型。背景、建筑、人物和壁画均由 Canvas 代码绘制，采用低饱和石青、石绿、赭石、土红与灰褐水彩层次；不是最终手绘资产，也不是某一座具体洞窟的测绘复原。</div>
+</aside>
+</div>
+<script>
+(function(){
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const W=1600,H=900;
+const C={ink:'#211d1a',deep:'#292522',stone:'#57493d',mid:'#776657',ochre:'#a18a67',pale:'#c4bba5',blue:'#354d67',lapis:'#34436d',green:'#52776c',red:'#985d4c',brown:'#776b5b',mist:'#647b79'};
+const stages=[
+{no:'PROLOGUE 01 / AWAKEN',title:'石窟深处 · 苏醒',text:'阿墨在第一层入口醒来。狭窄的岩壁框住视线，前方只露出主室的一角。',detail:'镜头贴近阿墨，近处岩壁形成天然框景。玩家先感受到局促与安静，随后才发现主室的巨大尺度。',camera:'entry'},
+{no:'PROLOGUE 02 / THRESHOLD',title:'穿过入口 · 看见主室',text:'阿墨向前走，入口边缘逐渐退出画面。高耸主室、侧墙和远处廊道逐渐进入视野。',detail:'利用镜头拉开与建筑遮挡，让玩家从狭窄入口自然走进巨大主室；第二层依附侧墙，不做悬空平台。',camera:'ground'},
+{no:'PROLOGUE 03 / REVEAL',title:'三层沉睡石窟 · 全景揭示',text:'镜头缓慢拉远并上移：主室、错位侧廊与更高处的深窟同时显现。中央纵向空腔贯穿三层。',detail:'三层不是三条平行横线。回廊与墙体、石柱相连；斜向石桥被前景遮挡；第三层退入低对比远景。',camera:'overview'},
+{no:'PROLOGUE 04 / EXPLORE',title:'回到第一层 · 自由探索',text:'镜头落回阿墨所在高度。第一层地面可行走；高处空间暂时锁定，但仍能看见通路和建筑细节。',detail:'阿墨可在第一层左右移动、观察壁龛和壁画。第二、第三层此时不开放交互；解锁后才成为真正可探索空间。',camera:'ground'},
+{no:'PROLOGUE 05 / MURAL',title:'壁画发现区 · 靠近与凝视',text:'阿墨走近第一层侧壁。鹿王故事以残存的菱格壁画形式出现在灰泥和矿物颜料之间。',detail:'壁画不是贴在墙上的矩形海报，而是墙面的一部分。火炬光只轻轻显出残存颜料，故事图像作为游戏原创示意。',camera:'mural'},
+{no:'PROLOGUE 06 / CROSSING',title:'触碰壁画 · 进入鹿王森林',text:'壁画中的林木与鹿形逐渐清晰，现实石窟与画中世界在构图上衔接。序章结束，进入第一章。',detail:'此处只演示壁画入境的视觉关系。第一章七阶段、返回现实和点亮壁画的正式完成条件不在本原型中改写。',camera:'mural'}
+];
+let stage=0,camera='entry',unlocked=false,playerX=385,playerLevel=0,lookPulse=0,storyBlend=0,selectedUpper='';
+const $=id=>document.getElementById(id);
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function path(points,fill,stroke=null,lw=1){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}}
+function ellipse(x,y,rx,ry,fill,stroke=null,lw=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}}
+function line(points,color,width=2){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+function arch(x,y,w,h,wall,inner){ctx.fillStyle=wall;ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+h*.45);ctx.bezierCurveTo(x,y-h*.15,x+w,y-h*.15,x+w,y+h*.45);ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fill();ctx.fillStyle=inner;ctx.beginPath();ctx.moveTo(x+w*.16,y+h);ctx.lineTo(x+w*.16,y+h*.48);ctx.bezierCurveTo(x+w*.16,y+h*.02,x+w*.84,y+h*.02,x+w*.84,y+h*.48);ctx.lineTo(x+w*.84,y+h);ctx.closePath();ctx.fill()}
+function texture(seed=17,count=500){let s=seed;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};for(let i=0;i<count;i++){let x=rnd()*W,y=rnd()*H,r=.5+rnd()*2.8;ctx.globalAlpha=.035+rnd()*.055;ctx.fillStyle=rnd()>.5?'#d8c5a1':'#171513';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+function drawCeiling(){let g=ctx.createLinearGradient(0,0,0,400);g.addColorStop(0,'#29231f');g.addColorStop(.65,'#55483c');g.addColorStop(1,'#75634f');path([[0,0],[1600,0],[1600,250],[1440,275],[1290,205],[1130,290],[950,215],[790,300],[620,215],[440,285],[250,215],[0,280]],g,'#9b826455',4);for(let i=0;i<7;i++){let x=100+i*230;line([[x,20],[x+80,95],[x+155,130]],'#c0a77b22',5)}}
+function drawFarCave(){let g=ctx.createRadialGradient(850,280,40,850,330,900);g.addColorStop(0,'#6d6b5b');g.addColorStop(.4,'#41413b');g.addColorStop(1,'#282521');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);drawCeiling();
+ // distant third-level chambers and broken bridges
+ arch(710,90,510,270,'#5b5044','#252522');arch(1030,145,350,220,'#635546','#292724');
+ path([[570,365],[690,330],[840,348],[965,300],[1120,325],[1270,280],[1375,300],[1375,345],[1260,330],[1110,370],[965,350],[835,400],[700,385],[570,410]],'#625646','#b09a7655',3);
+ // distant aperture
+ ellipse(950,195,90,65,'#a9a18a22');ellipse(950,195,48,38,'#c5b89a15');
+}
+function drawSideGallery(){// attached wall gallery in broken perspective
+ path([[0,485],[175,420],[375,430],[540,375],[710,395],[875,325],[1040,350],[1195,300],[1370,325],[1600,270],[1600,415],[1380,470],[1190,455],[1040,510],[865,490],[700,550],[520,520],[355,570],[170,550],[0,605]],'#4d4136','#a48b6b66',4);
+ // gallery upper walking edge, clearly wall-bound
+ path([[0,480],[175,415],[375,425],[540,370],[710,390],[875,320],[1040,345],[1195,295],[1370,320],[1600,265],[1600,302],[1370,362],[1195,338],[1040,390],[875,365],[710,435],[540,415],[375,468],[175,458],[0,520]],'#a18a67','#d1b58a66',3);
+ // arch niches in wall
+ for(const [x,y,w,h] of [[175,320,165,130],[540,280,150,122],[920,225,145,120],[1280,210,150,110]])arch(x,y,w,h,'#88745b','#292623');
+ // pillars integrated with wall masses
+ for(const [x,top,bottom,width] of [[300,425,715,58],[685,392,695,70],[1100,350,670,62],[1450,310,640,72]]){path([[x,top],[x+width,top-8],[x+width+12,bottom],[x-8,bottom+10]],'#665544','#b49a7355',3);line([[x+12,top+10],[x+8,bottom-10]],'#d1b58a22',7)}
+ // diagonal connecting stair/bridge behind a foreground pillar
+ path([[360,470],[500,420],[625,438],[485,500]],'#8e785d','#c5aa8066',3);path([[485,500],[625,438],[625,455],[487,520]],'#443a31');
+ path([[1090,375],[1220,330],[1320,350],[1190,405]],'#8e785d','#c5aa8066',3);
+}
+function drawFirstHall(){// back wall
+ let g=ctx.createLinearGradient(0,470,0,850);g.addColorStop(0,'#75624e');g.addColorStop(.5,'#665443');g.addColorStop(1,'#514437');path([[0,510],[170,470],[330,500],[520,455],[700,485],[900,440],[1100,475],[1300,430],[1600,465],[1600,850],[0,850]],g,'#b39a7455',3);
+ // wall panels and niches
+ for(const [x,y,w,h] of [[80,570,185,205],[430,545,180,225],[790,535,200,250],[1250,510,230,280]]){arch(x,y,w,h,'#8a755a','#413a32');}
+ // wall pilasters
+ for(let x of [360,730,1160]){path([[x,500],[x+35,490],[x+47,840],[x-10,840]],'#7d6952','#c0a37a44',2);line([[x+13,530],[x+8,815]],'#d5bd9820',5)}
+ // floor plane
+ let fg=ctx.createLinearGradient(0,790,0,900);fg.addColorStop(0,'#8a7457');fg.addColorStop(.25,'#655441');fg.addColorStop(1,'#39312a');path([[0,790],[250,765],[540,780],[820,750],[1120,770],[1390,745],[1600,765],[1600,900],[0,900]],fg,'#c1a37b66',4);
+ for(let i=0;i<16;i++){let x=i*110-20,y=815+(i%3)*23;line([[x,y],[x+70,y-8],[x+125,y+2]],'#d2bb9222',2)}
+}
+function drawFrontOcclusion(){// nearer rock masses create layered frame
+ path([[0,0],[165,0],[205,150],[175,360],[240,560],[180,900],[0,900]],'#2c2621','#8c755733',4);
+ path([[1450,0],[1600,0],[1600,900],[1500,900],[1460,650],[1515,410],[1455,210]],'#302923','#a18a6733',4);
+ // foreground near column partly masks gallery
+ path([[520,345],[590,335],[610,900],[470,900]],'#534538','#b29a7655',4);path([[500,350],[610,335],[622,365],[490,380]],'#90795e');
+}
+function drawMural(){const x=1110,y=560,w=280,h=245;
+ // recess integrated in wall, no poster frame
+ ctx.save();ctx.shadowColor='#171411';ctx.shadowBlur=24;ctx.fillStyle='#44392f';ctx.beginPath();ctx.roundRect(x-24,y-20,w+48,h+45,14);ctx.fill();ctx.restore();
+ path([[x-10,y-8],[x+w+10,y-8],[x+w+4,y+h+16],[x-6,y+h+16]],'#9b8261','#c2a77e88',5);
+ let mg=ctx.createLinearGradient(x,y,x+w,y+h);mg.addColorStop(0,'#8e775a');mg.addColorStop(.5,'#a18a67');mg.addColorStop(1,'#645342');ctx.fillStyle=mg;ctx.fillRect(x,y,w,h);
+ // diamond narrative compartments, pigment wear
+ ctx.save();ctx.beginPath();ctx.rect(x+12,y+12,w-24,h-24);ctx.clip();
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){let cx=x+45+c*92,cy=y+43+r*73;ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.strokeStyle=['#354d67','#52776c','#985d4c'][ (r+c)%3 ];ctx.globalAlpha=.72;ctx.lineWidth=4;ctx.strokeRect(-28,-28,56,56);ctx.restore()}
+ // stylized deer motif, mural-flat not cute/cartoon
+ const dx=x+145,dy=y+130;ellipse(dx,dy,43,19,'#8e5546');ellipse(dx+39,dy-18,12,13,'#8e5546');line([[dx+42,dy-29],[dx+52,dy-48],[dx+61,dy-52],[dx+55,dy-39],[dx+67,dy-42]],'#8e5546',5);line([[dx+33,dy-28],[dx+28,dy-48],[dx+20,dy-53],[dx+26,dy-39],[dx+15,dy-42]],'#8e5546',4);line([[dx-20,dy+12],[dx-25,dy+42],[dx-34,dy+46]],'#8e5546',6);line([[dx+8,dy+13],[dx+13,dy+42],[dx+22,dy+45]],'#8e5546',6);line([[dx-40,dy-4],[dx-59,dy-20],[dx-68,dy-13]],'#8e5546',4);
+ // pigment loss patches
+ for(let i=0;i<23;i++){let px=x+20+(i*47%235),py=y+17+(i*67%205);ellipse(px,py,5+(i%4)*3,3+(i%3)*2,'#d0c2a544')}
+ ctx.restore();
+ // faded painted border
+ ctx.strokeStyle='#d0bd9888';ctx.lineWidth=2;ctx.strokeRect(x+9,y+9,w-18,h-18);
+}
+function drawTorch(){let x=1020,y=630;line([[x,y],[x+4,y-58]],'#45372b',9);ellipse(x+4,y-67,11,17,'#b28b5c');ellipse(x+4,y-70,6,12,'#d1b17b');ellipse(x+4,y-73,3,7,'#e0c99c');let g=ctx.createRadialGradient(x+4,y-60,4,x+4,y-60,210);g.addColorStop(0,'#b48b552c');g.addColorStop(1,'#b48b5500');ctx.fillStyle=g;ctx.fillRect(x-220,y-260,440,420)}
+function drawGirl(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // cast shadow
+ ellipse(0,0,25,6,'#201a16aa');
+ // ribbon
+ ctx.strokeStyle='#52776c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-2,-68);ctx.bezierCurveTo(-32,-88,-38,-48,-56,-56);ctx.bezierCurveTo(-38,-24,-17,-42,-12,-28);ctx.stroke();
+ // skirt
+ path([[-12,-68],[10,-68],[25,-5],[-25,-5]],'#89504d','#c08a7166',2);
+ // bodice
+ path([[-10,-76],[9,-76],[13,-44],[-14,-44]],'#985d4c','#c08a7166',2);
+ // arm and torch arm
+ line([[8,-72],[24,-58],[28,-78]],'#b18a70',7);line([[-8,-72],[-17,-53]],'#b18a70',6);
+ // head side profile
+ ellipse(0,-91,12,14,'#b98e70');path([[7,-96],[17,-92],[8,-87]],'#b98e70');
+ // green-blue hair bun and back hair
+ ellipse(-4,-102,13,11,'#52776c');ellipse(-12,-96,8,12,'#354d67');ellipse(7,-105,7,7,'#52776c');
+ // feet
+ line([[-10,-5],[-13,0]],'#342b25',4);line([[10,-5],[13,0]],'#342b25',4);
+ // torch
+ line([[24,-76],[32,-111]],'#6e5138',3);ellipse(33,-116,5,9,'#c1a06a');ellipse(33,-119,2,5,'#e0c99c');
+ ctx.restore()}
+function drawLockedOverlay(){if(unlocked)return;ctx.save();ctx.globalAlpha=.52;path([[210,410],[390,350],[570,365],[740,300],[920,315],[1100,265],[1320,290],[1500,240],[1500,510],[1320,545],[1100,550],[920,580],[740,565],[570,600],[390,585],[210,620]],'#201e1b');ctx.restore();
+ // understated lock glyphs
+ for(const [x,y] of [[470,415],[1190,335]]){ellipse(x,y,18,18,'#282521','#b19a7855',2);ctx.strokeStyle='#c2ad8c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-4,7,Math.PI,0);ctx.stroke();ctx.strokeRect(x-8,y-4,16,13)}
+}
+function drawHotspot(x,y,active){if(!active)return;let r=12+Math.sin(lookPulse)*3;ellipse(x,y,r,r,'#c4a16c44','#e1c99c',2);ellipse(x,y,4,4,'#ead7b4')}
+function drawScene(){ctx.clearRect(0,0,W,H);let zoom=camera==='entry'?1.18:camera==='mural'?1.1:camera==='ground'?1.03:.93;
+ctx.save();if(camera==='entry'){ctx.translate(-105,-35)}else if(camera==='mural'){ctx.translate(-65,-55)}else if(camera==='overview'){ctx.translate(35,20)}ctx.scale(zoom,zoom);
+drawFarCave();drawSideGallery();drawFirstHall();drawMural();drawTorch();drawFrontOcclusion();
+if(!unlocked)drawLockedOverlay();
+let px=camera==='entry'?Math.min(playerX,510):camera==='mural'?900:playerX;
+let py=playerLevel===0?790:playerLevel===1?455:300;drawGirl(px,py,playerLevel===0?1.05:.78);
+drawHotspot(1240,665,stage>=3);drawHotspot(790,455,stage>=2);drawHotspot(1380,390,unlocked);
+if(unlocked){drawHotspot(510,460,true);drawHotspot(1280,355,true)}
+// gentle dusty pigment grain
+texture(19,240);
+ctx.restore();
+ // atmospheric vignette
+let vg=ctx.createRadialGradient(800,430,280,800,430,920);vg.addColorStop(.55,'#17151200');vg.addColorStop(1,'#17151288');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function render(){lookPulse+=.045;drawScene();requestAnimationFrame(render)}
+function setStage(i){stage=clamp(i,0,5);let s=stages[stage];$('sceneNo').textContent=s.no;$('sceneTitle').textContent=s.title;$('sceneText').textContent=s.text;$('detailTitle').textContent=String(stage+1).padStart(2,'0')+' · '+['苏醒入口','走入主室','三层全景揭示','第一层探索','壁画发现','进入画中世界'][stage];$('detailText').textContent=s.detail;document.querySelectorAll('.stage-btn').forEach((b,n)=>b.classList.toggle('active',n===stage));setCamera(s.camera);if(stage===0)playerX=385;if(stage===1)playerX=530;if(stage===2)playerX=470;if(stage===3)playerX=690;if(stage===4)playerX=1030;if(stage===5)storyBlend=1;$('hint').textContent=stage>=4?'靠近壁画，点击壁画区域或按“观察 / 互动”':'点击场景中的微光标记进行观察';}
+function setCamera(name){camera=name;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('active',b.dataset.camera===name));}
+function setUnlock(v){unlocked=v;if(!v){playerLevel=0;playerX=385;selectedUpper=''}$('status').textContent=unlocked?'第一章完成 · 三层空间已解锁':'第一层开放 · 上层沉睡';$('tag2').classList.toggle('lock',!unlocked);$('tag3').classList.toggle('lock',!unlocked);$('hint').textContent=unlocked?'上层路线已开放：点击第二层或第三层标记观察':'上层空间处于锁定状态；完成第一章并点亮壁画后开放';}
+function move(dx){if(playerLevel>0&&!unlocked){playerLevel=0;playerX=385}if(camera==='overview'||camera==='mural')setCamera('ground');playerX=clamp(playerX+dx,playerLevel===0?260:260,playerLevel===0?1370:1450);$('hint').textContent=playerLevel===0?'阿墨正在第一层主室移动；上层路线不会因跳跃自动开放':'阿墨正在'+(playerLevel===1?'第二层侧廊':'第三层深窟')+'移动。此处为解锁后的空间路线演示。';}
+function interact(){if(stage>=4||camera==='mural'){setStage(5);$('hint').textContent='壁画入境演示：现实石窟的颜料轮廓与画中森林构图相互衔接';return}if(unlocked&&selectedUpper){$('detailTitle').textContent='上层探索 · '+selectedUpper;$('detailText').textContent='解锁后，这里可以作为真实可探索空间继续设计：侧廊绕行、斜向石桥、洞室观察与视角错觉。当前仅验证空间连通关系，不添加新的任务条件。';return}setCamera('overview');$('detailTitle').textContent='空间观察';$('detailText').textContent='观察中央空腔、墙体支撑、错位桥梁和前后遮挡。视错觉负责引导观察，真实通行路线仍需明确。';}
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H; if(unlocked&&y<600&&y>260){playerLevel=y<380?2:1;selectedUpper=playerLevel===1?'第二层环形侧廊':'第三层深窟';playerX=clamp(x,300,1450);$('detailTitle').textContent=selectedUpper+' · 已解锁';$('detailText').textContent='阿墨已进入'+selectedUpper+'。可用左右键或下方按钮沿廊道移动；点击另一层可切换观察。正式关卡仍需进一步确定连通路线与碰撞边界。';setCamera('overview');return}if(x>1080&&y>520&&y<840){setStage(4);return}if(x>600&&x<1000&&y<550){setCamera('overview');$('detailTitle').textContent='中央纵向空腔';$('detailText').textContent='从第一层抬头可看到更高处的洞室；第二层廊道横跨局部空间，第三层退入远景。';return}if(x<480&&y>500){setCamera('entry');return}setCamera('ground')});
+document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>setStage(Number(b.dataset.stage))));
+document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.camera)));
+$('unlockToggle').addEventListener('change',e=>setUnlock(e.target.checked));
+$('left').addEventListener('click',()=>move(-65));$('right').addEventListener('click',()=>move(65));$('interact').addEventListener('click',interact);
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){move(-32);e.preventDefault()}if(['ArrowRight','d','D'].includes(e.key)){move(32);e.preventDefault()}if(e.key===' '||e.key==='Enter'){interact();e.preventDefault()}});
+setStage(0);setUnlock(false);render();
+})();
+</script>
+</body>
+</html>
