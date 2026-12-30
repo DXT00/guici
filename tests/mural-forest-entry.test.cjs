@@ -29,7 +29,10 @@ test("three fragments unlock the dedicated seven-pad 3-B stair route", () => {
   assert.ok(data.includes("const FRAGMENTS = Object.freeze(["));
   assert.ok(data.includes("const STAIR_PLATFORMS = Object.freeze(["));
   assert.equal((data.match(/type: "step", id: "step_pad_/g) || []).length, 7);
-  assert.ok(game.includes("s.fragmentsCollected === 3 && scenes.enterForest3B()"));
+  assert.ok(game.includes("forestTasksDone && p.x > 2550 && scenes.enterForest3B()"));
+  assert.ok(game.includes("阿墨：小鹿，你怎么一个人在这里？"));
+  assert.ok(game.includes("小鹿：我和鹿群走散了"));
+  assert.ok(render.includes("bgW * assets.bgStairs.naturalHeight / assets.bgStairs.naturalWidth"));
   assert.ok(render.includes("function drawForest3B"));
   assert.ok(systems.includes("const platforms = s.chapterStage === \"3B_STAIRS\" ? D.STAIR_PLATFORMS"));
   assert.ok(systems.includes("c.vy = -11.5"));
