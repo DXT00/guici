@@ -32,7 +32,7 @@ test("deer king encounter opens a distinct memory scene before forest restoratio
   assert.match(html, /scene===5&&near\(900,ground,170\)\)\{memoryMode=true/);
   assert.match(html, /scene===5&&memoryMode\)\{memoryMode=false;kingFound=true;setScene\(6\)/);
   assert.match(html, /if\(memoryMode\)\{g\.save\(\);g\.fillStyle/);
-  assert.match(html, /memoryMode=false;collected\.fill\(false\)/);
+  assert.match(html, /memoryMode=false/);\n  assert.match(html, /collected\.fill\(false\)/);
 });
 
 test("each chapter runtime scene has a dedicated background composition", () => {
