@@ -209,8 +209,14 @@
     update(dt) {
       const s = this.store.get(), c = s.companion, p = s.player;
       if (s.world !== D.WORLD.MURAL_WORLD || !c.following) return;
-      const targetX = p.x - (p.face || 1) * 82;
+      let targetX = p.x - (p.face || 1) * 82;
       const targetY = p.onGround ? p.y : D.GROUND;
+      // 阿墨站在石阶上时，小鹿先对准同一踏台的安全落脚区，再起跳；不向踏台下方空跳。
+      if (targetY < D.GROUND - 40) {
+        const landing = D.PLATFORMS.find(pl => (!pl.hidden || s.mural.puzzles.forestPath)
+          && Math.abs(pl.y - targetY) < 14);
+        if (landing) targetX = Math.max(landing.x + 22, Math.min(landing.x + landing.w - 22, targetX));
+      }
       const dx = targetX - c.x, dy = targetY - c.y;
       const prevY = c.y;
       const canClimb = targetY < c.y - 38 && Math.abs(dx) < 190;
@@ -221,7 +227,7 @@
       const speed = 5.6;
       if (Math.abs(dx) > 30) {
         c.vx = Math.sign(dx) * speed;
-        c.face = Math.sign(dx);
+        c.face = p.face || Math.sign(dx);
         c.state = "walk";
       } else {
         c.vx = 0;
