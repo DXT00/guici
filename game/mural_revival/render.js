@@ -264,24 +264,30 @@
     if (assets.bgDistant) drawParallaxLayer(ctx, assets.bgDistant, cam, 0.10, 0.92, W, H);
     if (assets.bgMidground) drawParallaxLayer(ctx, assets.bgMidground, cam, 0.18, 0.78, W, H);
     ctx.save(); ctx.translate(-cam, 0);
-    const cliff = ctx.createLinearGradient(0, 150, 0, 600);
-    cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
-    ctx.fillStyle = cliff;
-    ctx.beginPath();
-    ctx.moveTo(900, 590); ctx.lineTo(900, 390);
-    ctx.quadraticCurveTo(1220, 260, 1510, 365);
-    ctx.quadraticCurveTo(1850, 440, 2110, 330);
-    ctx.quadraticCurveTo(2480, 210, 2740, 300);
-    ctx.quadraticCurveTo(3100, 365, 3710, 250);
-    ctx.lineTo(3710, 590); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#D9C7A2AA"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(990, 480); ctx.quadraticCurveTo(1510, 365, 1890, 415);
-    ctx.quadraticCurveTo(2400, 450, 2760, 335); ctx.quadraticCurveTo(3100, 315, 3620, 300); ctx.stroke();
-    const ground = ctx.createLinearGradient(0, 570, 0, H);
-    ground.addColorStop(0, "#8A795F"); ground.addColorStop(1, "#554A3A");
-    ctx.fillStyle = ground; ctx.fillRect(980, 590, 680, 130); ctx.fillRect(2990, 452, 660, 268);
-    ctx.strokeStyle = "#C8B58E99"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(980, 590); ctx.lineTo(1645, 590); ctx.moveTo(2990, 452); ctx.lineTo(3650, 452); ctx.stroke();
+    if (assets.bgStairs && assets.bgStairs.complete && assets.bgStairs.naturalWidth) {
+      // 完整水彩背景仅负责视觉层；碰撞与可站立平台仍由 STAIR_PLATFORMS 独立控制。
+      ctx.drawImage(assets.bgStairs, 900, 0, 2750, H);
+    } else {
+      const cliff = ctx.createLinearGradient(0, 150, 0, 600);
+      cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
+      ctx.fillStyle = cliff;
+      ctx.beginPath();
+      ctx.moveTo(900, 590); ctx.lineTo(900, 390);
+      ctx.quadraticCurveTo(1220, 260, 1510, 365);
+      ctx.quadraticCurveTo(1850, 440, 2110, 330);
+      ctx.quadraticCurveTo(2480, 210, 2740, 300);
+      ctx.quadraticCurveTo(3100, 365, 3710, 250);
+      ctx.lineTo(3710, 590); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#D9C7A2AA"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(990, 480); ctx.quadraticCurveTo(1510, 365, 1890, 415);
+      ctx.quadraticCurveTo(2400, 450, 2760, 335); ctx.quadraticCurveTo(3100, 315, 3620, 300); ctx.stroke();
+      const ground = ctx.createLinearGradient(0, 570, 0, H);
+      ground.addColorStop(0, "#8A795F"); ground.addColorStop(1, "#554A3A");
+      ctx.fillStyle = ground; ctx.fillRect(980, 590, 680, 130); ctx.fillRect(2990, 452, 660, 268);
+      ctx.strokeStyle = "#C8B58E99"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(980, 590); ctx.lineTo(1645, 590); ctx.moveTo(2990, 452); ctx.lineTo(3650, 452); ctx.stroke();
+  
+    }
     for (const p of D.STAIR_PLATFORMS) {
       if (p.type !== "step") continue;
       const x = p.x1, w = p.x2 - p.x1, y = p.y, h = 18;
