@@ -198,7 +198,7 @@ function interact(){
  else if(scene===5&&memoryMode){memoryMode=false;kingFound=true;setScene(6);text('THE LOTUS LIGHT','记忆渐渐淡去。阿墨看见鹿王并未离开森林，而是以自己的选择守护了那只母鹿。远处的溪水重新响起。','走向森林深处的光点');}
  else if(scene===0&&player.x>760){setScene(1);text('THE MURAL','石窟深处，一面壁画被风沙遮住。阿墨伸出手，墙上的颜色像水一样轻轻荡开。','靠近壁画，按 E / 触碰');}
  else if(scene===1&&near(920,ground,170)){playAmoOneShot('interact','torch',performance.now(),1200);setScene(2);ink=true;text('INK SENSE','壁画的墨迹在她眼前浮起。树木、溪流与远处的鹿影，指向一座沉睡的森林。','向右走，跟随浮起的墨迹');}
- else if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
+ else if(scene===2&&player.x>1030&&fawnCompanion.following){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  else if(scene===3&&shards>=3){setScene(4);text('FOLLOW THE FAWN','三枚壁画碎片重新汇聚。阿墨没有独自离开，小鹿仍紧紧跟在她身后。她们循着墨迹与林间回声继续寻找鹿王。','向右探索，小鹿会一路跟随');}
  else if(scene===4&&player.x>850){setScene(5);text('THE DEER KING','小鹿带着阿墨来到森林深处。鹿王静静伫立在林间，终于出现在她们面前。','走到鹿王面前，按 E / 倾听');}
  else if(scene===5&&near(900,ground,170)){memoryMode=true;text('A MEMORY IN THE MURAL','壁画中的时间缓缓展开：一只怀孕的母鹿面临危险，鹿王选择替她承担。阿墨没有改变故事，只是走进这段记忆，见证鹿王的决定。','按 E / 继续见证这段记忆');}
@@ -208,7 +208,7 @@ function interact(){
 }
 function update(dt){
  // 墨迹感知阶段：沿着浮起的墨迹走到森林深处后自动进入碎片收集，不再要求玩家额外按一次互动键。
- if(scene===2&&player.x>1030){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
+ if(scene===2&&player.x>1030&&fawnCompanion.following){setScene(3);text('LOST FRAGMENTS','风把壁画撕成了几片。碎片散落在森林各处，像微弱的星子，在树影间呼吸。','触碰三枚漂浮的壁画碎片');}
  let a=(key.right?1:0)-(key.left?1:0);player.vx=a*5.2;player.x+=player.vx*dt;if(a)player.face=a;
  if(Math.abs(player.vx)>.2)player.step+=Math.abs(player.vx)*.12;
  if(key.jump&&player.on){player.vy=-11;player.on=false;jumpStarted=performance.now()}
