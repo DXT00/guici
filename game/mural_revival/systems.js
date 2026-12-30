@@ -318,7 +318,7 @@
         this.companionHelped = true;
         s.companion.helped = true;
         s.companion.following = true;
-        s.chapterStage = "3A_FRAGMENTS";
+        s.chapterStage = "STAGE4_FRAGMENTS";
         s.companion.state = "walk";
         s.usedNodes.push(node.id);
         this.bus.emit("companion:joined", { x: s.companion.x, y: s.companion.y });
