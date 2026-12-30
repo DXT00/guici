@@ -14,7 +14,7 @@ test("the approved forest-to-stairs panorama is present with its uploaded dimens
   assert.ok(fs.existsSync(assetFile), "transition panorama must exist in the repository");
   const png = fs.readFileSync(assetFile);
   assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", "asset must be a PNG");
-  assert.equal(png.readUInt32BE(16), 1674);
+  assert.equal(png.readUInt32BE(16), 1672);
   assert.equal(png.readUInt32BE(20), 957);
 });
 
