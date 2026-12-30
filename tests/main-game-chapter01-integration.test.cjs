@@ -6,6 +6,7 @@ const path = require("node:path");
 const read = (name) => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 const entry = read("index.html");
 const cave = read("cave_exploration_prototype.html");
+const caveGame = read("game/cave_exploration/game.js");
 const chapter = read("mural_revival_deer_prototype.html");
 const data = read("game/mural_revival/data.js");
 const systems = read("game/mural_revival/systems.js");
@@ -14,7 +15,8 @@ const render = read("game/mural_revival/render.js");
 
 test("the published entry leads from the cave mural into the integrated first chapter", () => {
   assert.match(entry, /cave_exploration_prototype\.html/);
-  assert.match(cave, /mural_revival_deer_prototype\.html\?from=mural&start=forest/);
+  assert.match(cave, /game\/cave_exploration\/game\.js/);
+  assert.match(caveGame, /mural_revival_deer_prototype\.html\?from=mural&start=forest/);
   assert.match(chapter, /game\/mural_revival\/game\.js/);
 });
 
