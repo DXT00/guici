@@ -76,16 +76,21 @@
     ctx.restore();
   }
 
-  /* ---------- 小鹿（复用现有 361×442 六帧 idle） ---------- */
-  function drawFawn(ctx, x, y, scale, t, assets) {
-    const frames = assets.fawnIdle || [];
-    const ready = frames.filter(i => i && i.complete && i.naturalWidth);
+  /* ---------- 小鹿（idle / walk 共用底部锚点与显示基准） ---------- */
+  function drawFawn(ctx, x, y, scale, t, assets, state) {
+    const idle = (assets.fawnIdle || []).filter(i => i && i.complete && i.naturalWidth);
+    const walking = state === "walk";
+    const actionFrames = walking ? (assets.fawnWalk || []) : (assets.fawnIdle || []);
+    const ready = actionFrames.filter(i => i && i.complete && i.naturalWidth);
+    const base = idle[0] || ready[0];
     const h = 96 * (scale || 1);
-    ctx.save(); ctx.translate(x, y);
-    wash(ctx, 0, 2, h * 0.34, 4, "#463B3430", 1);
+    const w = base ? h * (base.naturalWidth / base.naturalHeight) : h * 0.92;
+    ctx.save(); ctx.translate(x, y); ctx.scale(state && state.face === -1 ? -1 : 1, 1);
+    wash(ctx, 0, 2, w * 0.34, 4, "#463B3430", 1);
     if (ready.length) {
-      const f = ready[Math.floor(t * 3) % ready.length];
-      const w = h * (f.naturalWidth / f.naturalHeight);
+      const fps = walking ? 8 : 3;
+      const f = ready[Math.floor(t * fps) % ready.length];
+      // idle / walk 始终使用同一显示宽高与地面锚点，避免动作切换时忽大忽小。
       ctx.drawImage(f, -w / 2, -h, w, h);
     } else {
       ctx.fillStyle = P.muralWhite; ctx.beginPath(); ctx.ellipse(0, -30, 28, 14, 0, 0, 7); ctx.fill();
@@ -316,14 +321,33 @@
     ctx.beginPath(); ctx.moveTo(4175, D.GROUND); ctx.lineTo(4180, 370);
     ctx.quadraticCurveTo(4250, 300, 4320, 370); ctx.lineTo(4320, D.GROUND); ctx.closePath(); ctx.fill();
 
-    // 平台
+    // 3-B 横向石阶：独立小型踏台，仅出现在上行区域；平路不额外铺设台阶。
     for (const p of D.PLATFORMS) {
       if (p.hidden && !state.mural.puzzles.forestPath) continue;
-      ctx.fillStyle = inDiamond ? P.lapis : P.greyBrown;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.w, p.y);
-      ctx.lineTo(p.x + p.w - 12, p.y + 16); ctx.lineTo(p.x + 12, p.y + 16); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.earthYellow + "88"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(p.x + 4, p.y + 2); ctx.lineTo(p.x + p.w - 4, p.y + 2); ctx.stroke();
+      const stair = !!p.stair;
+      const side = stair ? "#5B5045" : (inDiamond ? "#34436D" : P.greyBrown);
+      const top = stair ? "#A18D70" : (inDiamond ? "#647B91" : "#8B7A63");
+      ctx.save();
+      ctx.fillStyle = side;
+      ctx.beginPath(); ctx.moveTo(p.x + 5, p.y + 5); ctx.lineTo(p.x + p.w, p.y + 5);
+      ctx.lineTo(p.x + p.w - 9, p.y + 24); ctx.lineTo(p.x + 13, p.y + 24); ctx.closePath(); ctx.fill();
+      const stone = ctx.createLinearGradient(p.x, p.y, p.x, p.y + 9);
+      stone.addColorStop(0, stair ? "#C1AD8B" : top);
+      stone.addColorStop(1, top);
+      ctx.fillStyle = stone;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.w - 5, p.y);
+      ctx.lineTo(p.x + p.w, p.y + 5); ctx.lineTo(p.x + 5, p.y + 5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = stair ? "#D0B99599" : P.earthYellow + "88";
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x + 7, p.y + 2);
+      ctx.lineTo(p.x + p.w - 9, p.y + 2); ctx.stroke();
+      if (stair) {
+        ctx.strokeStyle = "#75634F88"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(p.x + p.w * 0.34, p.y + 7);
+        ctx.lineTo(p.x + p.w * 0.31, p.y + 15);
+        ctx.moveTo(p.x + p.w * 0.72, p.y + 7);
+        ctx.lineTo(p.x + p.w * 0.76, p.y + 13); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // 交互节点视觉
@@ -331,7 +355,7 @@
 
     // 小鹿（行为线索）
     if (companion && companion.visible) {
-      drawFawn(ctx, companion.x, companion.y, 1, t, assets);
+      drawFawn(ctx, companion.x, companion.y, 1, t, assets, companion);
     }
     // 阿墨（世界坐标）
     const moving = Math.abs(state.player.vx) > 0.2;
@@ -347,7 +371,13 @@
       if ((n.requiresPuzzles || []).some(p => !state.mural.puzzles[p])) continue;
       const done = state.usedNodes.includes(n.id);
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + n.x * 0.01);
-      if (n.type === "clue") {
+      if (n.type === "companion") {
+        if (done) continue;
+        ctx.save(); ctx.globalAlpha = 0.62 + 0.25 * pulse;
+        ctx.strokeStyle = P.earthYellow; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(n.x, n.y - 34, 18 + 3 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (n.type === "clue") {
         if (done) continue;
         wash(ctx, n.x, n.y - 8, 10, 5, P.muralWhite, 0.2 + 0.25 * pulse);
         ctx.fillStyle = "#E7D9BC"; ctx.beginPath(); ctx.arc(n.x, n.y - 22, 3.5, 0, 7); ctx.fill();
