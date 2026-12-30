@@ -1,5 +1,5 @@
-/* 《龟兹：壁中梦》鹿王壁画复活原型 · 关卡数据定义
- * 仅作独立玩法原型，不修改第一章正式流程与叙事状态。
+/* 《龟兹：壁中梦》第一章《鹿王森林》主流程 · 关卡数据定义
+ * 由石窟主入口进入；森林入口初遇小鹿后，接续横向石阶探索。
  * 浏览器挂到 window.GuiciMuralData；Node.js 可 require 做数据测试。
  */
 (function (root, factory) {
@@ -50,9 +50,10 @@
 
   // 单向平台：从上方落下可站立，可向上穿过。落差控制在 ~60px、水平重叠便于起跳。
   const PLATFORMS = Object.freeze([
-    { x: 990,  y: 510, w: 240, region: "ancient_tree" },
-    { x: 1270, y: 450, w: 250, region: "ancient_tree" },
-    { x: 1500, y: 380, w: 260, region: "ancient_tree", hidden: true }, // 树枝落下后形成
+    // 3-B 横向石阶：只在上行区域放置三块独立踏台，平路保持连续地面。
+    { x: 960,  y: 520, w: 150, region: "ancient_tree", stair: 1 },
+    { x: 1190, y: 450, w: 150, region: "ancient_tree", stair: 2 },
+    { x: 1420, y: 380, w: 160, region: "ancient_tree", stair: 3, hidden: true }, // 树根机关开启后显现
     { x: 2730, y: 490, w: 230, region: "diamond_world" },
     { x: 2960, y: 420, w: 250, region: "diamond_world" },
     { x: 3200, y: 470, w: 240, region: "diamond_world" },
@@ -62,6 +63,9 @@
 
   // 可交互节点：线索、机关、记忆、进出壁画。
   const NODES = Object.freeze([
+    // 3-A：森林入口初遇。必须先与小鹿互动，才可继续前往 3-B 石阶。
+    { id: "fawn_meet", type: "companion", x: 690, y: GROUND, region: "forest_entry",
+      title: "与迷路的小鹿同行", hint: "小鹿终于愿意靠近阿墨。她决定陪它一起寻找鹿王。", label: "小鹿初遇" },
     // 区域 1：图像记忆线索链（小鹿行为引导）
     { id: "clue_prints", type: "clue", x: 420, y: GROUND, region: "forest_entry", source: "observe",
       title: "观察地面", hint: "泥地上有一串细小的鹿蹄印，朝岩壁方向延伸", label: "鹿蹄印" },
