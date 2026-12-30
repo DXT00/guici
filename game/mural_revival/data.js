@@ -68,6 +68,9 @@
     { x1: 2990, x2: 3650, y: 452, type: "flat", id: "upper_path" }
   ]);
 
+  // 古树倒下后形成可攀爬斜坡。碰撞顶面与渲染树干共用此几何数据。
+  const TREE_RAMP = Object.freeze({ x1: 1128, y1: 578, x2: 1680, y2: 430, thickness: 42 });
+
   // 3-C 及后续森林区域的平台。
   const PLATFORMS = Object.freeze([
     { x: 2730, y: 490, w: 230, region: "diamond_world" },
@@ -187,7 +190,7 @@
 
   return Object.freeze({
     WORLD, MURAL_STATES, MEMORY_TYPES, MEMORY_TYPE_KEYS, DISCOVERY_SOURCES,
-    WORLD_WIDTH, GROUND, VIEW, REGIONS, FRAGMENTS, STAIR_PLATFORMS, PLATFORMS, NODES, CAVE_NODES,
+    WORLD_WIDTH, GROUND, VIEW, REGIONS, FRAGMENTS, STAIR_PLATFORMS, TREE_RAMP, PLATFORMS, NODES, CAVE_NODES,
     MURALS, MEMORIES, PUZZLES
   });
 });
