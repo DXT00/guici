@@ -40,11 +40,14 @@
       return {
         world: this.data.WORLD.REAL_CAVE,
         sceneId: "cave_01",
+        chapterStage: "3A_FAWN",
+        fragments: [false, false, false],
+        fragmentsCollected: 0,
         timeState: "present", // past | present | future（菱格世界）
         player: { x: 160, y: this.data.GROUND, vy: 0, face: 1, onGround: true },
         cameraX: 0,
         // 第一章 3-A：小鹿在林缘等待互动；帮助后由 CompanionSystem 独立跟随。
-        companion: { helped: false, following: false, x: 690, y: this.data.GROUND, vx: 0, vy: 0, onGround: true, face: 1, state: "idle", waitAt: null },
+        companion: { helped: false, following: false, x: 350, y: this.data.GROUND, vx: 0, vy: 0, onGround: true, face: 1, state: "idle", waitAt: null },
         mural,
         memories,
         clues: [],             // 已发现线索 id
@@ -213,15 +216,16 @@
       if (s.world !== D.WORLD.MURAL_WORLD || !c.following) return;
       let targetX = p.x - (p.face || 1) * 82;
       const targetY = p.onGround ? p.y : D.GROUND;
+      const platforms = s.chapterStage === "3B_STAIRS" ? D.STAIR_PLATFORMS : D.PLATFORMS;
       // 阿墨站在石阶上时，小鹿先对准同一踏台的安全落脚区，再起跳；不向踏台下方空跳。
       if (targetY < D.GROUND - 40) {
-        const landing = D.PLATFORMS.find(pl => (!pl.hidden || s.mural.puzzles.forestPath)
+        const landing = platforms.find(pl => (!pl.hidden || s.mural.puzzles.forestPath)
           && Math.abs(pl.y - targetY) < 14);
         if (landing) targetX = Math.max(landing.x + 22, Math.min(landing.x + landing.w - 22, targetX));
       }
       const dx = targetX - c.x, dy = targetY - c.y;
       const prevY = c.y;
-      const canClimb = targetY < c.y - 38 && Math.abs(dx) < 190;
+      const canClimb = targetY < c.y - (s.chapterStage === "3B_STAIRS" ? 12 : 38) && Math.abs(dx) < (s.chapterStage === "3B_STAIRS" ? 260 : 190);
       if (c.onGround && canClimb) {
         c.vy = -11.5; c.onGround = false; c.state = "walk";
         c.waitAt = null;
@@ -244,7 +248,7 @@
           c.y = D.GROUND; c.vy = 0; c.onGround = true; landed = true;
         }
         if (!landed) {
-          for (const pl of D.PLATFORMS) {
+          for (const pl of platforms) {
             if (pl.hidden && !s.mural.puzzles.forestPath) continue;
             if (c.x >= pl.x - 12 && c.x <= pl.x + pl.w + 12
               && prevY <= pl.y + 4 && c.y >= pl.y) {
@@ -254,7 +258,17 @@
         }
       }
       if (!landed && c.y < D.GROUND) c.onGround = false;
-      if (c.y >= D.GROUND) { c.y = D.GROUND; c.vy = 0; c.onGround = true; }
+      if (s.chapterStage !== "3B_STAIRS" && c.y >= D.GROUND) { c.y = D.GROUND; c.vy = 0; c.onGround = true; }
+      if (s.chapterStage === "3B_STAIRS") {
+        if (c.y > D.VIEW.H + 100) {
+          const safe = c.lastSafe || { x: 1288, y: D.GROUND };
+          c.x = safe.x; c.y = safe.y; c.vy = 0; c.onGround = true;
+        }
+        if (c.onGround) {
+          const safePlatform = platforms.find(pl => c.x >= pl.x1 + 8 && c.x <= pl.x2 - 8 && Math.abs(c.y - pl.y) < 1);
+          if (safePlatform) c.lastSafe = { x: Math.max(safePlatform.x1 + 18, Math.min(safePlatform.x2 - 18, c.x)), y: safePlatform.y };
+        }
+      }
       if (!c.onGround) c.state = "walk";
       // 若阿墨已越过较高落差，小鹿留在最近的安全踏面，不瞬移、不穿越平台。
       c.waitAt = Math.abs(dx) > 300 ? { x: c.x, y: c.y } : null;
@@ -282,7 +296,7 @@
           return Math.abs(s.player.x - n.x) < 62;
         }) || null;
       }
-      if (s.world !== D.WORLD.MURAL_WORLD) return null;
+      if (s.world !== D.WORLD.MURAL_WORLD || s.chapterStage === "3B_STAIRS") return null;
       return D.NODES.find(n => {
         if (Math.abs(s.player.x - n.x) > 72 || Math.abs(s.player.y - n.y) > 75) return false;
         if (n.timeState && n.timeState !== s.timeState) return false;
@@ -304,6 +318,7 @@
         this.companionHelped = true;
         s.companion.helped = true;
         s.companion.following = true;
+        s.chapterStage = "3A_FRAGMENTS";
         s.companion.state = "walk";
         s.usedNodes.push(node.id);
         this.bus.emit("companion:joined", { x: s.companion.x, y: s.companion.y });
@@ -364,6 +379,30 @@
       s.player.x = 120; s.player.y = D.GROUND; s.player.vy = 0; s.player.onGround = true;
       s.cameraX = 0; s.timeState = "present";
       this.bus.emit("scene:changed", { world: s.world });
+      return true;
+    }
+    enterForest3B() {
+      const s = this.store.get();
+      if (!s.companion.helped || s.fragmentsCollected !== 3) return false;
+      s.chapterStage = "3B_STAIRS";
+      s.sceneId = "forest_3b_stairs";
+      s.player.x = 1370; s.player.y = D.GROUND; s.player.vy = 0; s.player.onGround = true;
+      s.player.lastSafe = { x: 1370, y: D.GROUND };
+      s.cameraX = 980;
+      s.companion.x = 1288; s.companion.y = D.GROUND; s.companion.vy = 0; s.companion.onGround = true;
+      this.bus.emit("scene:changed", { world: s.world, sceneId: s.sceneId, chapterStage: s.chapterStage });
+      return true;
+    }
+    completeForest3B() {
+      const s = this.store.get();
+      if (s.chapterStage !== "3B_STAIRS") return false;
+      s.chapterStage = "3C_RIVER";
+      s.sceneId = "mural_forest";
+      s.player.x = 1800; s.player.y = D.GROUND; s.player.vy = 0; s.player.onGround = true;
+      s.player.lastSafe = { x: 1800, y: D.GROUND };
+      s.companion.x = 1718; s.companion.y = D.GROUND; s.companion.vy = 0; s.companion.onGround = true;
+      s.cameraX = Math.max(0, s.player.x - D.VIEW.W / 2);
+      this.bus.emit("scene:changed", { world: s.world, sceneId: s.sceneId, chapterStage: s.chapterStage });
       return true;
     }
     exitMural() { return this.returnToCave(); }
