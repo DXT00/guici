@@ -375,12 +375,32 @@
       ctx.fillStyle = P.greyBrown; roundRect(ctx, 1256, D.GROUND - 26, 48, 26, 5); ctx.fill();
       ctx.strokeStyle = P.earthYellow; ctx.lineWidth = 2; ctx.stroke();
     } else {
-      // 古树机关完成后，树干横倒在林地上，作为已清出的通路视觉反馈。
-      ctx.save(); ctx.translate(1128, D.GROUND - 12); ctx.rotate(-0.08);
-      ctx.strokeStyle = P.greyBrown; ctx.lineWidth = 28; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(90, -18, 190, -4); ctx.stroke();
-      ctx.strokeStyle = "#9A785B"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(28, -7); ctx.lineTo(78, -12); ctx.moveTo(112, -8); ctx.lineTo(154, -2); ctx.stroke();
+      // 倒下的古树延伸至高处碎片平台；树干上缘与 D.TREE_RAMP 碰撞斜面完全共用坐标。
+      const ramp = D.TREE_RAMP;
+      const dx = ramp.x2 - ramp.x1, dy = ramp.y2 - ramp.y1;
+      const len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+      const cx1 = ramp.x1 + nx * ramp.thickness / 2;
+      const cy1 = ramp.y1 + ny * ramp.thickness / 2;
+      const cx2 = ramp.x2 + nx * ramp.thickness / 2;
+      const cy2 = ramp.y2 + ny * ramp.thickness / 2;
+      ctx.save();
+      ctx.strokeStyle = "#4B4038"; ctx.lineWidth = ramp.thickness + 8; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ramp.x1, ramp.y1 + 9); ctx.lineTo(ramp.x2, ramp.y2 + 9); ctx.stroke();
+      ctx.strokeStyle = P.greyBrown; ctx.lineWidth = ramp.thickness; 
+      ctx.beginPath(); ctx.moveTo(cx1, cy1); ctx.lineTo(cx2, cy2); ctx.stroke();
+      // 树皮纹理沿树干方向铺开，避免看起来像一条平直的程序线。
+      ctx.strokeStyle = "#A58A68"; ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const u = 0.12 + i * 0.105;
+        const x = ramp.x1 + dx * u, y = ramp.y1 + dy * u;
+        ctx.beginPath(); ctx.moveTo(x - 12, y + 11); ctx.lineTo(x + 15, y + 5); ctx.stroke();
+      }
+      // 残枝从树干下缘伸出，保留古树倒伏的自然形态。
+      ctx.strokeStyle = "#5C4B3C"; ctx.lineWidth = 13; ctx.lineCap = "round";
+      for (const u of [0.22, 0.43, 0.68]) {
+        const x = ramp.x1 + dx * u, y = ramp.y1 + dy * u + 20;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 18, y + 38); ctx.stroke();
+      }
       ctx.restore();
       wash(ctx, 1290, D.GROUND - 42, 54, 14, P.stoneGreen, 0.28);
     }
