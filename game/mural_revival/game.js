@@ -68,6 +68,7 @@
     bgNear: "assets/chapter01/backgrounds/forest_entry/near/forest_entry_near.png",
     bgMist: "assets/chapter01/backgrounds/forest_entry/atmosphere/forest_entry_mist.png",
     bgForeground: "assets/chapter01/backgrounds/forest_entry/foreground/forest_entry_foreground.png",
+    bgTransition: "assets/chapter01/backgrounds/forest_3a1_to_3b_transition/forest_3a1_to_3b_transition_concept_v02.png",
     bgStairs: "assets/chapter01/backgrounds/forest_3b_stairs/forest_3b_stairs_background.png"
   }).then(() => {
     // 小鹿 idle / walk 两组均加载六帧；绘制时共用同一显示高度与底部锚点。

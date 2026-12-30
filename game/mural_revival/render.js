@@ -264,13 +264,16 @@
     if (assets.bgDistant) drawParallaxLayer(ctx, assets.bgDistant, cam, 0.10, 0.92, W, H);
     if (assets.bgMidground) drawParallaxLayer(ctx, assets.bgMidground, cam, 0.18, 0.78, W, H);
     ctx.save(); ctx.translate(-cam, 0);
-    if (assets.bgStairs && assets.bgStairs.complete && assets.bgStairs.naturalWidth) {
-      // 按原图宽高比绘制，禁止把 16:9 背景横向压扁/拉长。
-      // 背景覆盖 3-B 的长场景范围；超出画布的上下部分自然裁切，碰撞仍由 STAIR_PLATFORMS 控制。
+    // 新上传的森林→石阶全景优先作为 3-B 背景；加载失败时回退到原石阶背景。
+    const transitionBg = assets.bgTransition && assets.bgTransition.complete && assets.bgTransition.naturalWidth
+      ? assets.bgTransition : assets.bgStairs;
+    if (transitionBg && transitionBg.complete && transitionBg.naturalWidth) {
+      // 按原图宽高比绘制，避免横向压扁/拉长；垂直超出部分自然裁切。
+      // 背景只负责美术表现，七块跳台与碰撞仍由 STAIR_PLATFORMS 独立控制。
       const bgW = 2750;
-      const bgH = bgW * assets.bgStairs.naturalHeight / assets.bgStairs.naturalWidth;
+      const bgH = bgW * transitionBg.naturalHeight / transitionBg.naturalWidth;
       const bgY = (H - bgH) / 2;
-      ctx.drawImage(assets.bgStairs, 900, bgY, bgW, bgH);
+      ctx.drawImage(transitionBg, 900, bgY, bgW, bgH);
     } else {
       const cliff = ctx.createLinearGradient(0, 150, 0, 600);
       cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
