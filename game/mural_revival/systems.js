@@ -197,29 +197,66 @@
     getState() { return this.store.get().mural.state; }
   }
 
-  /* ---------- 6. CompanionSystem（小鹿行为状态机） ---------- */
+  /* ---------- 6. CompanionSystem（同行小鹿：等待、追随与石阶跳跃） ---------- */
   class CompanionSystem {
     constructor(store, bus) { this.store = store; this.bus = bus; }
-    /** 小鹿通过停留位置表达线索，而非随时可控工具 */
+    help() {
+      const c = this.store.get().companion;
+      c.helped = true; c.following = true; c.state = "walk"; c.waitAt = null;
+      this.bus.emit("companion:joined", { x: c.x, y: c.y });
+      return true;
+    }
+    update(dt) {
+      const s = this.store.get(), c = s.companion, p = s.player;
+      if (s.world !== D.WORLD.MURAL_WORLD || !c.following) return;
+      const targetX = p.x - (p.face || 1) * 82;
+      const targetY = p.onGround ? p.y : D.GROUND;
+      const dx = targetX - c.x, dy = targetY - c.y;
+      const prevY = c.y;
+      const canClimb = targetY < c.y - 38 && Math.abs(dx) < 190;
+      if (c.onGround && canClimb) {
+        c.vy = -11.5; c.onGround = false; c.state = "walk";
+        c.waitAt = null;
+      }
+      const speed = 5.6;
+      if (Math.abs(dx) > 30) {
+        c.vx = Math.sign(dx) * speed;
+        c.face = Math.sign(dx);
+        c.state = "walk";
+      } else {
+        c.vx = 0;
+        if (c.onGround) c.state = "idle";
+      }
+      c.x += c.vx * dt;
+      c.vy = Math.min(14, c.vy + 0.56 * dt);
+      c.y += c.vy * dt;
+      let landed = false;
+      if (c.vy >= 0) {
+        if (prevY <= D.GROUND + 4 && c.y >= D.GROUND) {
+          c.y = D.GROUND; c.vy = 0; c.onGround = true; landed = true;
+        }
+        if (!landed) {
+          for (const pl of D.PLATFORMS) {
+            if (pl.hidden && !s.mural.puzzles.forestPath) continue;
+            if (c.x >= pl.x - 12 && c.x <= pl.x + pl.w + 12
+              && prevY <= pl.y + 4 && c.y >= pl.y) {
+              c.y = pl.y; c.vy = 0; c.onGround = true; landed = true; break;
+            }
+          }
+        }
+      }
+      if (!landed && c.y < D.GROUND) c.onGround = false;
+      if (c.y >= D.GROUND) { c.y = D.GROUND; c.vy = 0; c.onGround = true; }
+      if (!c.onGround) c.state = "walk";
+      // 若阿墨已越过较高落差，小鹿留在最近的安全踏面，不瞬移、不穿越平台。
+      c.waitAt = Math.abs(dx) > 300 ? { x: c.x, y: c.y } : null;
+    }
     getBehavior() {
       const s = this.store.get();
       if (s.world !== D.WORLD.MURAL_WORLD) return { visible: false };
-      const x = s.player.x;
-      if (x < 900) {
-        return { visible: true, x: 690, y: D.GROUND, state: "linger_at_clue",
-          note: "小鹿守在岩壁前，不肯离开" };
-      }
-      if (x < 1800) {
-        return { visible: true, x: 1120, y: D.GROUND, state: "linger_at_clue",
-          note: "小鹿停在古树根旁，低头望着松动的石头" };
-      }
-      if (x < 2700) return { visible: false };
-      if (x < 3600) {
-        const pos = { past: [2830, 490], present: [3080, 420], future: [3330, 470] }[s.timeState];
-        return { visible: true, x: pos[0], y: pos[1], state: "time_memory",
-          note: "同一只小鹿，在不同时刻出现在不同位置" };
-      }
-      return { visible: true, x: 3820, y: D.GROUND, state: "react", note: "小鹿安静地望向复原中的壁画" };
+      const c = s.companion;
+      return { visible: true, x: c.x, y: c.y, face: c.face,
+        state: c.state, following: c.following, helped: c.helped, note: c.following ? "小鹿跟在阿墨身后" : "小鹿在森林入口等待阿墨" };
     }
   }
 
@@ -253,6 +290,16 @@
         s.observationOpen = true;
         this.bus.emit("scene:observe_open", {});
         return "observe";
+      }
+      if (node.type === "companion") {
+        if (s.companion.helped) return "companion:already_joined";
+        this.companionHelped = true;
+        s.companion.helped = true;
+        s.companion.following = true;
+        s.companion.state = "walk";
+        s.usedNodes.push(node.id);
+        this.bus.emit("companion:joined", { x: s.companion.x, y: s.companion.y });
+        return "companion:helped";
       }
       if (node.type === "clue") {
         this.memory.addClue(node.id);
