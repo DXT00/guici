@@ -38,7 +38,7 @@
   const stats = new S.ProgressStats(store, memory, mural);
   const audio = new S.AudioSystem();
   const loader = new S.AssetManifestLoader("");
-  const assets = { fawnIdle: [] };
+  const assets = { fawnIdle: [], fawnWalk: [] };
 
   let notice = "", noticeUntil = 0, t = 0, last = 0;
   function say(msg, ms) { notice = msg; noticeUntil = performance.now() + (ms || 2600); }
@@ -61,20 +61,25 @@
     amoIdle: "assets/amo/idle/amo_idle.png",
     amoWalk: "assets/amo/walk/amo_walk.png",
     fawnIdle: "assets/chapter01/characters/fawn/idle/fawn_idle_01.png",
+    fawnWalk: "assets/chapter01/characters/fawn/walk/fawn_walk_01.png",
     bgDistant: "assets/chapter01/backgrounds/forest_entry/distant/forest_entry_distant.png",
     bgMidground: "assets/chapter01/backgrounds/forest_entry/midground/forest_entry_midground.png",
     bgNear: "assets/chapter01/backgrounds/forest_entry/near/forest_entry_near.png",
     bgMist: "assets/chapter01/backgrounds/forest_entry/atmosphere/forest_entry_mist.png",
     bgForeground: "assets/chapter01/backgrounds/forest_entry/foreground/forest_entry_foreground.png"
   }).then(() => {
-    // 加载其余小鹿 idle 帧
+    // 小鹿 idle / walk 两组均加载六帧；绘制时共用同一显示高度与底部锚点。
     const extra = {};
-    for (let i = 2; i <= 6; i++) extra["fawn" + i] = `assets/chapter01/characters/fawn/idle/fawn_idle_0${i}.png`;
+    for (let i = 2; i <= 6; i++) {
+      extra["fawn" + i] = `assets/chapter01/characters/fawn/idle/fawn_idle_0${i}.png`;
+      extra["fawnWalk" + i] = `assets/chapter01/characters/fawn/walk/fawn_walk_0${i}.png`;
+    }
     return loader.load(extra);
   }).then(() => {
     const imgs = loader.images;
     Object.assign(assets, imgs);
     assets.fawnIdle = [imgs.fawnIdle, imgs.fawn2, imgs.fawn3, imgs.fawn4, imgs.fawn5, imgs.fawn6];
+    assets.fawnWalk = [imgs.fawnWalk, imgs.fawnWalk2, imgs.fawnWalk3, imgs.fawnWalk4, imgs.fawnWalk5, imgs.fawnWalk6];
   });
 
   const keys = { left: false, right: false, jump: false };
@@ -121,6 +126,11 @@
     const node = discovery.nearbyNode();
     if (!node) { audio.cue("error"); return; }
     const res = discovery.interact(node);
+    if (res === "companion:helped") {
+      say("阿墨停下脚步，轻轻回应小鹿。小鹿决定跟在她身后，一起寻找鹿王。", 4200);
+      audio.cue("portal");
+      return;
+    }
     if (res === "observe") return;
     if (res === "not_ready") { say("还缺少对应的记忆或环境线索。", 2200); audio.cue("error"); return; }
     if (res === "portal:enter_mural") { scenes.enterMural(); say("你踏入了画中的鹿王森林。"); audio.cue("portal"); return; }
@@ -177,6 +187,8 @@
       p.y = GROUND; p.vy = 0; p.onGround = true;
     } else if (s.world === D.WORLD.MURAL_WORLD) {
       p.x = Math.max(50, Math.min(D.WORLD_WIDTH - 50, p.x));
+      // 3-A 森林入口：先与小鹿建立同行关系，才开放通往 3-B 石阶的路线。
+      if (!s.companion.helped) p.x = Math.min(p.x, 860);
       // 区域 3：石闸未开时河流阻断通行
       if (!s.mural.puzzles.riverFlow && p.y >= 500 && p.x > 2030 && p.x < 2400) p.x = 2030;
       // 单向平台：上一帧脚底在平台面之上（含容差）、当前下落穿过平台面时吸附
@@ -191,6 +203,8 @@
         }
       }
       if (!landed) p.onGround = false;
+      // 小鹿使用独立二维跟随状态机；同一地面/石阶可达时追随，遇到高差时跳跃，无法到达则停在安全位置。
+      companion.update(dt);
       s.cameraX = Math.max(0, Math.min(D.WORLD_WIDTH - W, p.x - W / 2));
     }
   }
