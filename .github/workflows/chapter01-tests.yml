@@ -3,10 +3,16 @@ name: Chapter 01 regression tests
 on:
   push:
     branches:
+      - main
       - feature/chapter01-multi-scene-flow
   pull_request:
     paths:
       - "deer_king_chapter_demo.html"
+      - "mural_revival_deer_prototype.html"
+      - "game/mural_revival/**"
+      - "game/cave_exploration/**"
+      - "index.html"
+      - "cave_exploration_prototype.html"
       - "game/data/narrative/**"
       - "tests/**"
       - ".github/workflows/chapter01-tests.yml"
