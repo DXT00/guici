@@ -258,6 +258,61 @@
   }
 
   /* ---------- 画中森林（五区域横版） ---------- */
+  function drawForest3B(ctx, state, t, assets, companion) {
+    const W = 1280, H = 720, cam = state.cameraX;
+    ctx.fillStyle = "#B8B09B"; ctx.fillRect(0, 0, W, H);
+    if (assets.bgDistant) drawParallaxLayer(ctx, assets.bgDistant, cam, 0.10, 0.92, W, H);
+    if (assets.bgMidground) drawParallaxLayer(ctx, assets.bgMidground, cam, 0.18, 0.78, W, H);
+    ctx.save(); ctx.translate(-cam, 0);
+    const cliff = ctx.createLinearGradient(0, 150, 0, 600);
+    cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
+    ctx.fillStyle = cliff;
+    ctx.beginPath();
+    ctx.moveTo(900, 590); ctx.lineTo(900, 390);
+    ctx.quadraticCurveTo(1220, 260, 1510, 365);
+    ctx.quadraticCurveTo(1850, 440, 2110, 330);
+    ctx.quadraticCurveTo(2480, 210, 2740, 300);
+    ctx.quadraticCurveTo(3100, 365, 3710, 250);
+    ctx.lineTo(3710, 590); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#D9C7A2AA"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(990, 480); ctx.quadraticCurveTo(1510, 365, 1890, 415);
+    ctx.quadraticCurveTo(2400, 450, 2760, 335); ctx.quadraticCurveTo(3100, 315, 3620, 300); ctx.stroke();
+    const ground = ctx.createLinearGradient(0, 570, 0, H);
+    ground.addColorStop(0, "#8A795F"); ground.addColorStop(1, "#554A3A");
+    ctx.fillStyle = ground; ctx.fillRect(980, 590, 680, 130); ctx.fillRect(2990, 452, 660, 268);
+    ctx.strokeStyle = "#C8B58E99"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(980, 590); ctx.lineTo(1645, 590); ctx.moveTo(2990, 452); ctx.lineTo(3650, 452); ctx.stroke();
+    for (const p of D.STAIR_PLATFORMS) {
+      if (p.type !== "step") continue;
+      const x = p.x1, w = p.x2 - p.x1, y = p.y, h = 18;
+      ctx.fillStyle = "rgba(55,45,34,.24)";
+      ctx.beginPath(); ctx.ellipse(x + w / 2, y + 8, w * .58, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y - 2); ctx.lineTo(x + w * .22, y - 7); ctx.lineTo(x + w * .48, y - 5);
+      ctx.lineTo(x + w * .76, y - 8); ctx.lineTo(x + w - 5, y - 3);
+      ctx.lineTo(x + w - 10, y + h); ctx.lineTo(x + w * .68, y + h + 3);
+      ctx.lineTo(x + w * .35, y + h + 1); ctx.lineTo(x + 3, y + h - 2); ctx.closePath();
+      const side = ctx.createLinearGradient(0, y, 0, y + h + 3);
+      side.addColorStop(0, "#8F8065"); side.addColorStop(1, "#625744"); ctx.fillStyle = side; ctx.fill();
+      ctx.strokeStyle = "#4E4739AA"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y - 2); ctx.lineTo(x + w * .22, y - 7); ctx.lineTo(x + w * .48, y - 5);
+      ctx.lineTo(x + w * .76, y - 8); ctx.lineTo(x + w - 5, y - 3);
+      ctx.lineTo(x + w - 12, y + 4); ctx.lineTo(x + w * .70, y + 6);
+      ctx.lineTo(x + w * .34, y + 5); ctx.lineTo(x + 3, y + 4); ctx.closePath();
+      const top = ctx.createLinearGradient(0, y - 8, 0, y + 7);
+      top.addColorStop(0, "#C6B58E"); top.addColorStop(.55, "#AA9874"); top.addColorStop(1, "#8F8065");
+      ctx.fillStyle = top; ctx.fill(); ctx.strokeStyle = "#E0CFAA99"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = "rgba(91,112,94,.42)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 18, y + 1); ctx.quadraticCurveTo(x + 27, y - 2, x + 39, y); ctx.stroke();
+      ctx.strokeStyle = "rgba(75,65,51,.35)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x + w * .62, y + 1); ctx.lineTo(x + w * .66, y + 4); ctx.lineTo(x + w * .72, y + 2); ctx.stroke();
+    }
+    if (companion && companion.visible) drawFawn(ctx, companion.x, companion.y, 1, t, assets, companion);
+    drawAmo(ctx, state.player.x, state.player.y, state.player.face, Math.abs(state.player.vx || 0) > .2, t, assets);
+    ctx.restore();
+  }
+
   function drawMuralWorld(ctx, state, t, assets, nearby, companion) {
     const W = 1280, H = 720, cam = state.cameraX;
     const inDiamond = state.player.x >= 2700 && state.player.x < 3600;
@@ -350,6 +405,18 @@
       ctx.restore();
     }
 
+    if (state.chapterStage === "3A_FRAGMENTS") {
+      D.FRAGMENTS.forEach((fragment, index) => {
+        if (state.fragments[index]) return;
+        const bob = Math.sin(t * 2.4 + index * 1.7) * 7;
+        ctx.save(); ctx.translate(fragment.x, fragment.y + bob); ctx.rotate(Math.sin(t + index) * .12);
+        ctx.fillStyle = ["#A9B9A0", "#C9A66B", "#7E9E9A"][index];
+        ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(16, -4); ctx.lineTo(8, 18); ctx.lineTo(-13, 10); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#F0E4CF"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(0, 0, 28 + Math.sin(t * 2 + index) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      });
+    }
     // 交互节点视觉
     drawWorldNodes(ctx, state, t);
 
@@ -426,7 +493,8 @@
     ctx.font = '14px "Songti SC",serif'; ctx.fillStyle = "#F0E4CF";
     ctx.fillText("鹿王壁画 · " + { damaged: "残缺", emerging: "显现", restored: "复原", echoing: "回响" }[state.mural.state], 36, 42);
     ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = "#C7B99E";
-    ctx.fillText(`记忆 ${hud.collected}/${hud.total}　线索 ${hud.cluesFound}　${region ? region.name : "现实洞窟"}`, 36, 64);
+    const stageLabel = state.chapterStage === "3B_STAIRS" ? "3-B 横向石阶" : state.chapterStage === "3A_FRAGMENTS" ? `3-A 碎片 ${state.fragmentsCollected}/3` : state.chapterStage === "3C_RIVER" ? "3-C 溪流渡口" : "3-A 林缘初醒";
+    ctx.fillText(`${stageLabel}　记忆 ${hud.collected}/${hud.total}　${region ? region.name : "现实洞窟"}`, 36, 64);
     // 五类记忆图标
     let ix = 392;
     for (const k of D.MEMORY_TYPE_KEYS) {
@@ -575,7 +643,7 @@
   }
 
   return Object.freeze({
-    P, drawCave, drawMuralWorld, drawDeerMural, drawAmo, drawFawn,
+    P, drawCave, drawMuralWorld, drawForest3B, drawDeerMural, drawAmo, drawFawn,
     drawHUD, drawObservation, drawCodex, drawEnding, drawNotice
   });
 });
