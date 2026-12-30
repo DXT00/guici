@@ -397,7 +397,7 @@
       const s = this.store.get();
       if (s.chapterStage !== "3B_STAIRS") return false;
       s.chapterStage = "3C_RIVER";
-      s.sceneId = "mural_forest";
+      s.sceneId = "mural_river_3c";
       s.player.x = 1800; s.player.y = D.GROUND; s.player.vy = 0; s.player.onGround = true;
       s.player.lastSafe = { x: 1800, y: D.GROUND };
       s.companion.x = 1718; s.companion.y = D.GROUND; s.companion.vy = 0; s.companion.onGround = true;

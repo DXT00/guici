@@ -321,9 +321,10 @@
       R.drawCave(g, s, t, assets, nearby);
     } else {
       if (s.sceneId === "forest_3b_stairs") R.drawForest3B(g, s, t, assets, companion.getBehavior());
+      else if (s.sceneId === "mural_river_3c") R.drawRiver3C(g, s, t, assets, nearby, companion.getBehavior());
       else R.drawMuralWorld(g, s, t, assets, nearby, companion.getBehavior());
-      // 前景框景层（仅作边缘装饰）
-      if (s.sceneId !== "forest_3b_stairs" && assets.bgForeground && s.player.x < 2700) {
+      // 森林入口前景只属于森林入口场景；3-B/3-C 不叠加旧森林框景。
+      if (s.sceneId === "mural_forest" && assets.bgForeground && s.player.x < 2700) {
         g.save(); g.globalAlpha = 0.5; g.drawImage(assets.bgForeground, 0, 0, W, H); g.restore();
       }
     }

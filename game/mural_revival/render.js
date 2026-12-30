@@ -260,9 +260,8 @@
   /* ---------- 画中森林（五区域横版） ---------- */
   function drawForest3B(ctx, state, t, assets, companion) {
     const W = 1280, H = 720, cam = state.cameraX;
+    // 3-B 使用整张森林→石阶全景作为唯一背景底图；禁止叠加森林入口视差层。
     ctx.fillStyle = "#B8B09B"; ctx.fillRect(0, 0, W, H);
-    if (assets.bgDistant) drawParallaxLayer(ctx, assets.bgDistant, cam, 0.10, 0.92, W, H);
-    if (assets.bgMidground) drawParallaxLayer(ctx, assets.bgMidground, cam, 0.18, 0.78, W, H);
     ctx.save(); ctx.translate(-cam, 0);
     // 新上传的森林→石阶全景优先作为 3-B 背景；加载失败时回退到原石阶背景。
     const transitionBg = assets.bgTransition && assets.bgTransition.complete && assets.bgTransition.naturalWidth
@@ -270,10 +269,11 @@
     if (transitionBg && transitionBg.complete && transitionBg.naturalWidth) {
       // 按原图宽高比绘制，避免横向压扁/拉长；垂直超出部分自然裁切。
       // 背景只负责美术表现，七块跳台与碰撞仍由 STAIR_PLATFORMS 独立控制。
-      const bgW = 2750;
+      const bgW = 3650;
       const bgH = bgW * transitionBg.naturalHeight / transitionBg.naturalWidth;
-      const bgY = (H - bgH) / 2;
-      ctx.drawImage(transitionBg, 900, bgY, bgW, bgH);
+      // 以世界左边界和地面基线统一定位整张全景，避免 x=900 处出现垂直硬切口。
+      const bgY = D.GROUND - bgH;
+      ctx.drawImage(transitionBg, 0, bgY, bgW, bgH);
     } else {
       const cliff = ctx.createLinearGradient(0, 150, 0, 600);
       cliff.addColorStop(0, "#B5A88C"); cliff.addColorStop(.58, "#9A8B70"); cliff.addColorStop(1, "#756852");
@@ -324,6 +324,45 @@
     if (companion && companion.visible) drawFawn(ctx, companion.x, companion.y, 1, t, assets, companion);
     drawAmo(ctx, state.player.x, state.player.y, state.player.face, Math.abs(state.player.vx || 0) > .2, t, assets);
     ctx.restore();
+  }
+
+  /* ---------- 3-C 溪流渡口：独立 2D 场景背景 ---------- */
+  function drawRiver3C(ctx, state, t, assets, nearby, companion) {
+    const W = 1280, H = 720, cam = state.cameraX;
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#C8C0A8"); sky.addColorStop(0.58, "#AAB4A5"); sky.addColorStop(1, "#778A7D");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // 远处山脊：低对比矿物色水彩块面，不复用森林入口图片图层。
+    ctx.save(); ctx.translate(-cam * 0.16, 0);
+    for (let i = 0; i < 7; i++) {
+      const x = i * 260 - 180, base = 440 + (i % 3) * 22;
+      ctx.fillStyle = ["#89998F", "#9AA797", "#7D9087"][i % 3]; ctx.globalAlpha = 0.34 + (i % 2) * 0.08;
+      ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x + 100, base - 170 - (i % 3) * 18, x + 205, base - 24);
+      ctx.quadraticCurveTo(x + 245, base + 12, x + 290, base); ctx.lineTo(x + 290, 720); ctx.lineTo(x, 720); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(-cam, 0);
+    // 两岸岩壁收束成渡口；水面、岸线与角色地面分层绘制。
+    ctx.fillStyle = "#8C806C"; ctx.beginPath(); ctx.moveTo(1650, 590); ctx.lineTo(1680, 390);
+    ctx.quadraticCurveTo(1770, 320, 1880, 410); ctx.lineTo(1960, 590); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#A89A7D"; ctx.beginPath(); ctx.moveTo(2320, 590); ctx.lineTo(2380, 350);
+    ctx.quadraticCurveTo(2490, 280, 2600, 395); ctx.lineTo(2660, 590); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 18; i++) wash(ctx, 1670 + i * 54, 410 + (i % 4) * 38, 20 + (i % 3) * 8, 8 + (i % 2) * 5, i % 2 ? "#C3B18D" : "#6D7F73", 0.16);
+    const water = ctx.createLinearGradient(0, 500, 0, 720); water.addColorStop(0, "#6F9189"); water.addColorStop(1, "#526F6B");
+    ctx.fillStyle = water; ctx.globalAlpha = state.mural.puzzles.riverFlow ? 0.78 : 0.92;
+    ctx.beginPath(); ctx.moveTo(1900, 535); ctx.quadraticCurveTo(2110, 495, 2320, 535);
+    ctx.quadraticCurveTo(2490, 565, 2660, 525); ctx.lineTo(2660, 720); ctx.lineTo(1900, 720); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = "#D9D9C3AA"; ctx.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { const x = 1940 + i * 78, y = 558 + (i % 3) * 23 + Math.sin(t * 1.2 + i) * 3;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 24, y - 7, x + 52, y + 1); ctx.stroke(); }
+    for (let i = 0; i < 22; i++) wash(ctx, 1680 + i * 46, 584 + (i % 3) * 7, 14 + (i % 3) * 5, 5, i % 2 ? "#A99576" : "#697A69", 0.48);
+    ctx.fillStyle = "#7C795F"; ctx.fillRect(1500, D.GROUND, 1450, H - D.GROUND);
+    ctx.strokeStyle = "#C6B18A99"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(1500, D.GROUND); ctx.lineTo(1900, D.GROUND); ctx.moveTo(2660, D.GROUND); ctx.lineTo(2950, D.GROUND); ctx.stroke();
+    drawWorldNodes(ctx, state, t);
+    if (companion && companion.visible) drawFawn(ctx, companion.x, companion.y, 1, t, assets, companion);
+    drawAmo(ctx, state.player.x, state.player.y, state.player.face, Math.abs(state.player.vx || 0) > .2, t, assets);
+    ctx.restore(); drawNodeHints(ctx, state, nearby);
   }
 
   function drawMuralWorld(ctx, state, t, assets, nearby, companion) {
@@ -685,7 +724,7 @@
   }
 
   return Object.freeze({
-    P, drawCave, drawMuralWorld, drawForest3B, drawDeerMural, drawAmo, drawFawn,
+    P, drawCave, drawMuralWorld, drawForest3B, drawRiver3C, drawDeerMural, drawAmo, drawFawn,
     drawHUD, drawObservation, drawCodex, drawEnding, drawNotice
   });
 });
